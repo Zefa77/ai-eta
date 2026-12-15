@@ -86,14 +86,22 @@ function makeSnapshot(overrides: Partial<DashboardSnapshot> = {}): DashboardSnap
 }
 
 describe('Terminal HUD renderer', () => {
-  it('renders All Done By header, top-to-bottom hierarchy, and Overrunning label cleanly', () => {
+  it('renders All Done By header, top-to-bottom hierarchy, aligned rounded borders, and Overrunning label cleanly', () => {
     const plain = stripAnsi(renderHudFrame(makeSnapshot(), 96, 'http://localhost:4310'));
     assert.ok(plain.includes('ALL DONE BY'));
     assert.ok(plain.includes('Antigravity'));
     assert.ok(plain.includes('gemini-4-neon-medium'));
     assert.ok(plain.includes('62%'));
     assert.ok(plain.includes('Overrunning (+2m)'));
+    assert.ok(plain.includes('╭') && plain.includes('╰'));
     assert.ok(!plain.includes('00:00'));
+
+    // Every boxed row must align to exact frame width (96)
+    const boxedLines = plain.split('\n').filter((l) => l.startsWith('╭') || l.startsWith('│') || l.startsWith('╰'));
+    assert.ok(boxedLines.length > 10);
+    for (const line of boxedLines) {
+      assert.equal(line.length, 96, `Misaligned HUD line: ${line}`);
+    }
   });
 
   it('handles narrow terminal widths (60 cols) and empty idle state without throwing', () => {
