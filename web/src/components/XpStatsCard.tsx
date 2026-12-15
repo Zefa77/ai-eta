@@ -62,11 +62,11 @@ function exportStatsPng(
   // Brand title
   ctx.fillStyle = '#f03854';
   ctx.font = '700 28px Inter, system-ui, sans-serif';
-  ctx.fillText('ai-eta', 96, 120);
+  ctx.fillText('Lynxpace', 96, 120);
 
   ctx.fillStyle = '#a8999d';
   ctx.font = '500 20px Inter, system-ui, sans-serif';
-  ctx.fillText('Local AI Coding Flight Telemetry', 194, 120);
+  ctx.fillText('Local AI Coding Flight Telemetry', 242, 120);
 
   // Level headline
   ctx.fillStyle = '#f5eff0';
@@ -134,7 +134,7 @@ function exportStatsPng(
   ctx.fillText(`Tracked locally: ${toolsText}`, 96, 536);
 
   const link = document.createElement('a');
-  link.download = `ai-eta-level-${xp.level}-stats.png`;
+  link.download = `lynxpace-level-${xp.level}-stats.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 }

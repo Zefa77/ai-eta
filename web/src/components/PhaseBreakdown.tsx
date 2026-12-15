@@ -117,7 +117,7 @@ export function PhaseBreakdown({ sessions, recentRuns }: PhaseBreakdownProps) {
 
       {items.length === 0 ? (
         <div className="empty-inline">
-          Complete a run or launch <code>ai-eta --demo</code> to see per-phase time breakdowns.
+          Complete a run or launch <code>lynxpace --demo</code> to see per-phase time breakdowns.
         </div>
       ) : (
         <div className="phase-list">

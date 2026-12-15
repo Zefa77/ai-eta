@@ -1,4 +1,4 @@
-# Design System — `ai-eta`
+# Design System — `Lynxpace`
 
 **Surface Mode:** `Operate` (live developer telemetry dashboard)
 **Physical Use Scene:** Developer coding workstation or side-by-side monitor in a dark-mode IDE environment; must remain scannable in under two seconds at both full desktop width and narrow half-screen windows.

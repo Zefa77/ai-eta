@@ -203,7 +203,7 @@ export function renderHudFrame(
     heroRight = `${FG_MUTED}${truncatePlain(dashboardUrl, 28)}${RESET}`;
   }
 
-  const heroLeft = `${FG_CRIMSON_BRIGHT}${BOLD}◆ ai-eta${RESET}  ${modeTag}`;
+  const heroLeft = `${FG_CRIMSON_BRIGHT}${BOLD}◆ Lynxpace${RESET}  ${modeTag}`;
   lines.push(frameRow(splitRow(heroLeft, heroRight, inner), width, BG_HEADER));
   lines.push(frameDivider(width));
 

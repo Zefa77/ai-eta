@@ -32,4 +32,20 @@ const builtHtml = rawHtml.replace(
 );
 await fs.writeFile(path.join(outDir, 'index.html'), builtHtml, 'utf8');
 
+const assetsDir = path.join(rootDir, 'assets');
+for (const assetName of [
+  'logo-transparent.png',
+  'logo-dark.png',
+  'favicon.png',
+  'favicon.ico',
+  'apple-touch-icon.png',
+]) {
+  const srcAsset = path.join(assetsDir, assetName);
+  try {
+    await fs.copyFile(srcAsset, path.join(outDir, assetName));
+  } catch {
+    // Ignore missing optional asset
+  }
+}
+
 console.log('Built web dashboard -> dist/web/');

@@ -109,7 +109,7 @@ async function runApp(options: CliOptions): Promise<void> {
     hud.render(tracker.tick());
   } else {
     console.log(
-      `ai-eta (${isDemo ? 'demo' : 'live'}) running at ${server.url}`
+      `Lynxpace (${isDemo ? 'demo' : 'live'}) running at ${server.url}`
     );
   }
 
@@ -123,7 +123,7 @@ async function runApp(options: CliOptions): Promise<void> {
 const program = new Command();
 
 program
-  .name('ai-eta')
+  .name('lynxpace')
   .description(
     '100% local, zero-API-key flight tracker & ETA speedometer for AI coding agents'
   )
@@ -150,6 +150,6 @@ program
   });
 
 program.parseAsync(process.argv).catch((err) => {
-  console.error('ai-eta error:', err instanceof Error ? err.message : err);
+  console.error('Lynxpace error:', err instanceof Error ? err.message : err);
   process.exit(1);
 });

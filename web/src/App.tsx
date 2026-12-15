@@ -48,8 +48,14 @@ export function App() {
     <div className="shell">
       <header className="topbar">
         <div className="topbar__brand">
-          <span className="brand-mark" aria-hidden="true" />
-          <h1 className="brand-title">ai-eta</h1>
+          <img
+            src="/logo-transparent.png"
+            alt="Lynxpace mascot"
+            className="brand-logo"
+            width={28}
+            height={28}
+          />
+          <h1 className="brand-title">Lynxpace</h1>
           {snapshot?.mode === 'demo' && (
             <span className="mode-pill mode-pill--demo">Demo</span>
           )}

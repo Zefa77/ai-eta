@@ -17,7 +17,7 @@ export {
 } from './stats.js';
 
 export function defaultDbPath(homeDir: string = os.homedir()): string {
-  return path.join(homeDir, '.ai-eta', 'history.db');
+  return path.join(homeDir, '.lynxpace', 'history.db');
 }
 
 export function createStore(dbPath: string = defaultDbPath()): EtaStore {

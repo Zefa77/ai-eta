@@ -1,8 +1,14 @@
-# ai-eta
+<div align="center">
+
+<img src="assets/logo-transparent.png" alt="Lynxpace mascot" width="88" height="88" />
+
+# Lynxpace
 
 **100% local, zero-API-key flight tracker & ETA speedometer for AI coding agents.**
 
-`ai-eta` watches your local coding agent transcripts read-only and gives you a live ANSI terminal HUD plus a smooth dark-red & obsidian web dashboard showing what each agent is doing, honest adaptive ETA ranges, wall-clock finish times, phase breakdowns, and tool-by-model speed leaderboards.
+</div>
+
+`Lynxpace` watches your local coding agent transcripts read-only and gives you a live ANSI terminal HUD plus a smooth dark-red & obsidian web dashboard showing what each agent is doing, honest adaptive ETA ranges, wall-clock finish times, phase breakdowns, and tool-by-model speed leaderboards.
 
 ---
 
@@ -11,13 +17,13 @@
 Preview all 5 AI tools immediately in live replay mode:
 
 ```bash
-npx ai-eta --demo --open
+npx lynxpace --demo --open
 ```
 
 Watch your real local AI coding sessions:
 
 ```bash
-npx ai-eta --open
+npx lynxpace --open
 ```
 
 ---
@@ -32,7 +38,7 @@ npx ai-eta --open
 | **Gemini CLI** | `~/.gemini/tmp/**/chats/*.jsonl` |
 | **Cursor** | `~/.cursor/projects/**/agent-transcripts/**/*.jsonl` |
 
-On first launch, `ai-eta` automatically backfills up to the last **50 sessions per detected tool** into a local SQLite database (`~/.ai-eta/history.db`, using Node's built-in `node:sqlite` with a JSON fallback) so baselines, accuracy tracking, leaderboards, and XP work immediately.
+On first launch, `Lynxpace` automatically backfills up to the last **50 sessions per detected tool** into a local SQLite database (`~/.lynxpace/history.db`, using Node's built-in `node:sqlite` with a JSON fallback) so baselines, accuracy tracking, leaderboards, and XP work immediately.
 
 ---
 
@@ -51,7 +57,7 @@ On first launch, `ai-eta` automatically backfills up to the last **50 sessions p
 ## CLI Options
 
 ```text
-ai-eta [watch] [options]
+lynxpace [watch] [options]
 
 Options:
   --demo             Replay live simulated sessions across all 5 AI tools
