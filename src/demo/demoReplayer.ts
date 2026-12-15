@@ -33,7 +33,7 @@ export class DemoReplayer {
       this.store.recordRun(run);
     }
 
-    for (const script of DEMO_SESSIONS) {
+    for (const script of DEMO_SESSIONS.slice(0, 3)) {
       this.launchScript(script, nowMs);
     }
 

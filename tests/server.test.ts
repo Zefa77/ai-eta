@@ -27,7 +27,7 @@ describe('Local HTTP + WebSocket server', () => {
       assert.equal(stateRes.status, 200);
       const state = (await stateRes.json()) as { mode: string; activeCount: number };
       assert.equal(state.mode, 'demo');
-      assert.ok(state.activeCount >= 4);
+      assert.ok(state.activeCount >= 3);
 
       const estRes = await fetch(
         `${server.url}/api/estimate?tool=antigravity&size=medium`

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { AllDoneByHeader } from './components/AllDoneByHeader';
 import { EstimateCalculator } from './components/EstimateCalculator';
 import { IconVolumeOff, IconVolumeOn } from './components/Icons';
 import { PhaseBreakdown } from './components/PhaseBreakdown';
@@ -9,6 +8,7 @@ import { ToolLogo } from './components/ToolLogo';
 import { XpStatsCard } from './components/XpStatsCard';
 import { useDashboardSocket } from './hooks/useDashboardSocket';
 import type { ToolId } from './types';
+import { formatWallClock } from './utils/format';
 
 const ALL_TOOL_IDS: ToolId[] = [
   'antigravity',
@@ -18,11 +18,12 @@ const ALL_TOOL_IDS: ToolId[] = [
   'cursor',
 ];
 
+type TabId = 'live' | 'estimate' | 'analytics';
+
 export function App() {
   const { snapshot, connected, toggleMute } = useDashboardSocket();
-  const [activeTab, setActiveTab] = useState<'live' | 'analytics'>('live');
+  const [activeTab, setActiveTab] = useState<TabId>('live');
 
-  // Keyboard shortcut: 'm' toggles mute chime (when not typing in a form control)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -37,6 +38,12 @@ export function App() {
 
   const completedCount = snapshot?.xp.completedRuns ?? 0;
 
+  // Determine the single clearest headline ETA for the Live screen
+  const heroTimeIso =
+    snapshot && snapshot.activeCount >= 2
+      ? snapshot.allDoneByIso
+      : snapshot?.sessions.find((s) => s.finishAtIso)?.finishAtIso ?? null;
+
   return (
     <div className="shell">
       <header className="topbar">
@@ -44,12 +51,12 @@ export function App() {
           <span className="brand-mark" aria-hidden="true" />
           <h1 className="brand-title">ai-eta</h1>
           {snapshot?.mode === 'demo' && (
-            <span className="mode-pill mode-pill--demo">Demo Replay</span>
+            <span className="mode-pill mode-pill--demo">Demo</span>
           )}
           {snapshot?.mode === 'live' && (
             <span className="mode-pill mode-pill--live">
               <span className={`conn-dot ${connected ? 'conn-dot--on' : ''}`} />
-              Local Live
+              Live
             </span>
           )}
         </div>
@@ -60,7 +67,7 @@ export function App() {
             className={`nav-tab ${activeTab === 'live' ? 'nav-tab--active' : ''}`}
             onClick={() => setActiveTab('live')}
           >
-            Flight Deck
+            Now
             {snapshot && snapshot.sessions.length > 0 && (
               <span className="nav-tab__count tabular-nums">
                 {snapshot.sessions.length}
@@ -69,19 +76,21 @@ export function App() {
           </button>
           <button
             type="button"
+            className={`nav-tab ${activeTab === 'estimate' ? 'nav-tab--active' : ''}`}
+            onClick={() => setActiveTab('estimate')}
+          >
+            Estimate
+          </button>
+          <button
+            type="button"
             className={`nav-tab ${activeTab === 'analytics' ? 'nav-tab--active' : ''}`}
             onClick={() => setActiveTab('analytics')}
           >
-            Speed &amp; Calibration
+            Speed &amp; XP
           </button>
         </nav>
 
         <div className="topbar__actions">
-          {snapshot?.accuracy7d.accuracyPct !== null && snapshot && (
-            <span className="accuracy-chip tabular-nums">
-              {snapshot.accuracy7d.accuracyPct}% accurate (7d)
-            </span>
-          )}
           <button
             type="button"
             className={`icon-btn ${snapshot?.muted ? 'icon-btn--muted' : ''}`}
@@ -89,7 +98,7 @@ export function App() {
             aria-label={snapshot?.muted ? 'Unmute completion chime' : 'Mute completion chime'}
             title={snapshot?.muted ? 'Chime muted (press M)' : 'Chime enabled (press M)'}
           >
-            {snapshot?.muted ? <IconVolumeOff size={16} /> : <IconVolumeOn size={16} />}
+            {snapshot?.muted ? <IconVolumeOff size={15} /> : <IconVolumeOn size={15} />}
             <span>{snapshot?.muted ? 'Muted' : 'Chime'}</span>
           </button>
         </div>
@@ -103,12 +112,26 @@ export function App() {
           </div>
         ) : activeTab === 'live' ? (
           <div className="view-stack">
-            {snapshot.activeCount >= 2 && snapshot.allDoneByIso && (
-              <AllDoneByHeader
-                allDoneByIso={snapshot.allDoneByIso}
-                activeCount={snapshot.activeCount}
-                waitingCount={snapshot.waitingCount}
-              />
+            {heroTimeIso && snapshot.sessions.length > 0 && (
+              <section className="hero-strip" aria-live="polite">
+                <div className="hero-strip__main">
+                  <span className="hero-strip__label">
+                    {snapshot.activeCount >= 2 ? 'All agents done around' : 'Done around'}
+                  </span>
+                  <strong className="hero-strip__time tabular-nums">
+                    {formatWallClock(heroTimeIso)}
+                  </strong>
+                </div>
+                <div className="hero-strip__meta tabular-nums">
+                  <span>{snapshot.activeCount} running</span>
+                  {snapshot.waitingCount > 0 && (
+                    <>
+                      <span className="sep">·</span>
+                      <span className="text-waiting">{snapshot.waitingCount} waiting</span>
+                    </>
+                  )}
+                </div>
+              </section>
             )}
 
             <section aria-label="Active AI coding sessions">
@@ -121,13 +144,12 @@ export function App() {
                       </span>
                     ))}
                   </div>
-                  <h2 className="empty-deck__title">Watching local AI coding sessions</h2>
+                  <h2 className="empty-deck__title">No AI agents running right now</h2>
                   <p className="empty-deck__body">
-                    Start a prompt in Antigravity, Codex CLI, Claude Code, Gemini CLI, or Cursor.
-                    Sessions appear here automatically with live ETA ranges and wall-clock finish times.
+                    Start a prompt in Antigravity, Codex CLI, Claude Code, Gemini CLI, or Cursor and it will appear here automatically.
                   </p>
                   <p className="empty-deck__hint">
-                    Want to preview all 5 agents right away? Run <code>npx ai-eta --demo</code>
+                    Preview with <code>node dist/cli.js --demo</code>
                   </p>
                 </div>
               ) : (
@@ -138,32 +160,19 @@ export function App() {
                 </div>
               )}
             </section>
-
-            <div className="split-grid">
-              <EstimateCalculator refreshKey={completedCount} />
-              <XpStatsCard
-                xp={snapshot.xp}
-                accuracy7d={snapshot.accuracy7d}
-                detectedTools={snapshot.detectedTools}
-              />
-            </div>
-
-            <PhaseBreakdown
-              sessions={snapshot.sessions}
-              recentRuns={snapshot.recentRuns}
-            />
+          </div>
+        ) : activeTab === 'estimate' ? (
+          <div className="view-stack view-stack--narrow">
+            <EstimateCalculator refreshKey={completedCount} />
           </div>
         ) : (
           <div className="view-stack">
+            <XpStatsCard
+              xp={snapshot.xp}
+              accuracy7d={snapshot.accuracy7d}
+              detectedTools={snapshot.detectedTools}
+            />
             <SpeedLeaderboard refreshKey={completedCount} />
-            <div className="split-grid">
-              <EstimateCalculator refreshKey={completedCount} />
-              <XpStatsCard
-                xp={snapshot.xp}
-                accuracy7d={snapshot.accuracy7d}
-                detectedTools={snapshot.detectedTools}
-              />
-            </div>
             <PhaseBreakdown
               sessions={snapshot.sessions}
               recentRuns={snapshot.recentRuns}
@@ -173,9 +182,9 @@ export function App() {
       </main>
 
       <footer className="site-footer">
-        <span>100% local · Zero API keys · Read-only transcript watcher</span>
+        <span>100% local · Read-only</span>
         <span className="tabular-nums">
-          {snapshot ? `${snapshot.detectedTools.length}/5 tools detected` : ''}
+          {snapshot ? `Lv.${snapshot.xp.level} · ${snapshot.xp.totalHours}h tracked` : ''}
         </span>
       </footer>
     </div>

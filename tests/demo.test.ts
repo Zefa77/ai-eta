@@ -17,7 +17,7 @@ describe('DemoReplayer (--demo mode)', () => {
       const snap = tracker.tick(now + 1000);
       assert.equal(snap.mode, 'demo');
       assert.equal(snap.detectedTools.length, 5);
-      assert.ok(snap.activeCount >= 4);
+      assert.ok(snap.activeCount >= 3);
       assert.ok(snap.allDoneByIso !== null);
       assert.ok(snap.xp.completedRuns >= 15);
       assert.ok(snap.accuracy7d.accuracyPct !== null);
