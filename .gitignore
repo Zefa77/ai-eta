@@ -1,6 +1,7 @@
 # Dependencies & build output
 node_modules/
 dist/
+dist-test/
 coverage/
 
 # Local SQLite & runtime data

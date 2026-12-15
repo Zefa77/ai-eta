@@ -1,0 +1,40 @@
+{
+  "name": "ai-eta",
+  "version": "0.1.0",
+  "description": "100% local, zero-API-key flight tracker & ETA speedometer for AI coding agents",
+  "type": "module",
+  "bin": {
+    "ai-eta": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "PRODUCT.md",
+    "DESIGN.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "npm run build:cli && npm run build:web",
+    "build:cli": "tsc -p tsconfig.json",
+    "build:web": "node scripts/build-web.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/*.test.js"
+  },
+  "dependencies": {
+    "chokidar": "^4.0.3",
+    "commander": "^13.1.0",
+    "ws": "^8.18.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/ws": "^8.18.1",
+    "esbuild-wasm": "^0.25.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "typescript": "^5.8.3"
+  }
+}
