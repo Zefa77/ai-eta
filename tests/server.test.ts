@@ -72,4 +72,31 @@ describe('Local HTTP + WebSocket server', () => {
       store.close();
     }
   });
+
+  it('automatically falls back to the next free port on EADDRINUSE', async () => {
+    const store = new SqliteEtaStore(':memory:');
+    const tracker = new SessionTracker(store, { mode: 'demo' });
+    const first = await startServer({
+      port: 0,
+      tracker,
+      store,
+      webDistDir: path.resolve('dist/web'),
+      onToggleMute: () => tracker.toggleMute(),
+    });
+    const second = await startServer({
+      port: first.port,
+      tracker,
+      store,
+      webDistDir: path.resolve('dist/web'),
+      onToggleMute: () => tracker.toggleMute(),
+    });
+    try {
+      assert.notEqual(second.port, first.port);
+      assert.ok(second.port > first.port);
+    } finally {
+      await second.close();
+      await first.close();
+      store.close();
+    }
+  });
 });

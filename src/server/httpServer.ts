@@ -133,18 +133,38 @@ export async function startServer(opts: {
     fs.createReadStream(filePath).pipe(res);
   });
 
+  let actualPort = port;
+  const maxAttempts = port === 0 ? 1 : 20;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const candidate = port === 0 ? 0 : port + attempt;
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const onError = (err: NodeJS.ErrnoException) => {
+          server.off('listening', onListening);
+          reject(err);
+        };
+        const onListening = () => {
+          server.off('error', onError);
+          resolve();
+        };
+        server.once('error', onError);
+        server.once('listening', onListening);
+        server.listen(candidate, '127.0.0.1');
+      });
+      const addr = server.address();
+      actualPort = typeof addr === 'object' && addr ? addr.port : candidate;
+      break;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException | undefined)?.code;
+      if (code === 'EADDRINUSE' && attempt < maxAttempts - 1) {
+        continue;
+      }
+      throw err;
+    }
+  }
+
   hub = new WsHub(server, () => tracker.tick());
-
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(port, '127.0.0.1', () => {
-      server.off('error', reject);
-      resolve();
-    });
-  });
-
-  const addr = server.address();
-  const actualPort = typeof addr === 'object' && addr ? addr.port : port;
   const url = `http://localhost:${actualPort}`;
 
   return {
