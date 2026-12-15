@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+
+# Local SQLite & runtime data
+*.db
+*.db-shm
+*.db-wal
+.ai-eta/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local agent skills & machine-local impeccable config
+.agents/
+.codex/
+.impeccable/config.local.json
