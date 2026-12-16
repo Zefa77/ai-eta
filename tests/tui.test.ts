@@ -86,29 +86,32 @@ function makeSnapshot(overrides: Partial<DashboardSnapshot> = {}): DashboardSnap
 }
 
 describe('Terminal HUD renderer', () => {
-  it('renders All Done By header, top-to-bottom hierarchy, aligned rounded borders, and Overrunning label cleanly', () => {
-    const plain = stripAnsi(renderHudFrame(makeSnapshot(), 96, 'http://localhost:4310'));
+  it('renders full-screen borderless HUD with All Done By header, Braille Lynx backdrop, and exact width alignment', () => {
+    const plain = stripAnsi(renderHudFrame(makeSnapshot(), 104, 'http://localhost:4310', 28));
     assert.ok(plain.includes('ALL DONE BY'));
     assert.ok(plain.includes('Antigravity'));
     assert.ok(plain.includes('gemini-4-neon-medium'));
     assert.ok(plain.includes('62%'));
     assert.ok(plain.includes('Overrunning (+2m)'));
-    assert.ok(plain.includes('╭') && plain.includes('╰'));
     assert.ok(!plain.includes('00:00'));
+    // Borderless full-viewport design (no cramped outer box)
+    assert.ok(!plain.includes('╭') && !plain.includes('╰'));
+    // Contains Unicode Braille Lynx backdrop characters
+    assert.ok(/[\u2801-\u28ff]/.test(plain));
 
-    // Every boxed row must align to exact frame width (96)
-    const boxedLines = plain.split('\n').filter((l) => l.startsWith('╭') || l.startsWith('│') || l.startsWith('╰'));
-    assert.ok(boxedLines.length > 10);
-    for (const line of boxedLines) {
-      assert.equal(line.length, 96, `Misaligned HUD line: ${line}`);
+    // Every rendered row must align cleanly to exact terminal width (104)
+    const rows = plain.split('\n');
+    assert.ok(rows.length >= 24);
+    for (const line of rows) {
+      assert.equal(line.length, 104, `Misaligned HUD line: ${line}`);
     }
   });
 
   it('handles narrow terminal widths (60 cols) and empty idle state without throwing', () => {
-    const narrow = stripAnsi(renderHudFrame(makeSnapshot(), 60, 'http://localhost:4310'));
+    const narrow = stripAnsi(renderHudFrame(makeSnapshot(), 60, 'http://localhost:4310', 26));
     assert.ok(narrow.length > 0);
     const empty = stripAnsi(
-      renderHudFrame(makeSnapshot({ sessions: [], activeCount: 0, allDoneByIso: null }), 60)
+      renderHudFrame(makeSnapshot({ sessions: [], activeCount: 0, allDoneByIso: null }), 60, 'http://localhost:4310', 26)
     );
     assert.ok(empty.includes('Watching local AI coding sessions'));
   });

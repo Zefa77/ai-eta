@@ -33,8 +33,9 @@ export class TerminalHud {
   }
 
   render(snapshot: DashboardSnapshot): void {
-    const cols = process.stdout.columns || 96;
-    const frame = renderHudFrame(snapshot, cols, this.dashboardUrl);
+    const cols = process.stdout.columns || 104;
+    const rows = process.stdout.rows || 28;
+    const frame = renderHudFrame(snapshot, cols, this.dashboardUrl, rows);
     if (!process.stdout.isTTY) {
       return;
     }
