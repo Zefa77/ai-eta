@@ -3,11 +3,14 @@
    ========================================================================== */
 
 (() => {
-  // 1. Floating header scroll state
+  // 1. Floating header scroll state + hide scroll cue once scrolled
   const header = document.getElementById('site-header');
-  if (header) {
+  const scrollCue = document.querySelector('.shader-hero__scroll-cue');
+  if (header || scrollCue) {
     const syncHeader = () => {
-      header.classList.toggle('is-scrolled', window.scrollY > 36);
+      const scrolled = window.scrollY > 36;
+      if (header) header.classList.toggle('is-scrolled', scrolled);
+      if (scrollCue) scrollCue.classList.toggle('is-hidden', scrolled);
     };
     syncHeader();
     window.addEventListener('scroll', syncHeader, { passive: true });
@@ -233,24 +236,35 @@ void main(void) {
       .join('');
 
     if (hudPre) {
+      const doneClock = fmtClockOffset(maxEta);
       const hudRows = mockSessions
         .map((s) => {
           const filled = Math.round((s.pct / 100) * 24);
-          const bar = `<span class="hud-ice">${'━'.repeat(filled)}</span><span class="hud-muted">${'─'.repeat(24 - filled)}</span>`;
-          return (
-            `│ <span class="hud-ice">●</span> ${s.tool.padEnd(12)} ${s.chat.padEnd(26)} <span class="hud-muted">${s.model}</span>\n` +
-            `│   ${s.task.padEnd(40)} ${String(s.pct).padStart(3)}%\n` +
-            `│   ${bar}  Est. ${s.etaMin}–${s.etaMax}m · Done ~${fmtClockOffset(s.etaMax)}`
-          );
+          const barHtml = `<span class="hud-ice">${'━'.repeat(filled)}</span><span class="hud-muted">${'─'.repeat(24 - filled)}</span>`;
+          return `
+            <div class="hud-session">
+              <div class="hud-line">
+                <span><span class="hud-ice">●</span> ${s.tool} <span class="hud-muted">· ${s.chat}</span></span>
+                <span class="hud-muted">${s.model}</span>
+              </div>
+              <div class="hud-line hud-line--indent">
+                <span>${s.task}</span>
+                <span class="hud-ice tabular-nums">${s.pct}%</span>
+              </div>
+              <div class="hud-line hud-line--indent">
+                <span>${barHtml}</span>
+                <span class="hud-muted tabular-nums">Est. ${s.etaMin}–${s.etaMax}m · Done ~${fmtClockOffset(s.etaMax)}</span>
+              </div>
+            </div>`;
         })
-        .join('\n│\n');
+        .join('');
 
       hudPre.innerHTML =
-        `╭──────────────────────────────────────────────────────────────────────╮\n` +
-        `│ <span class="hud-ice">◆ Lynxpace</span>  <span class="hud-green">LIVE</span>                      ALL DONE BY <span class="hud-ice">${fmtClockOffset(maxEta)}</span> (3 running) │\n` +
-        `├──────────────────────────────────────────────────────────────────────┤\n` +
-        `${hudRows}\n` +
-        `╰──────────────────────────────────────────────────────────────────────╯`;
+        `<div class="hud-bar-head">` +
+          `<span><span class="hud-ice">◆ Lynxpace</span>  <span class="hud-green">LIVE</span></span>` +
+          `<span class="tabular-nums">ALL DONE BY <span class="hud-ice">${doneClock}</span> <span class="hud-muted">(3 running)</span></span>` +
+        `</div>` +
+        `<div class="hud-body">${hudRows}</div>`;
     }
   }
 
@@ -283,15 +297,30 @@ void main(void) {
     });
   });
 
-  // 4. Interactive Pre-Run ETA Calculator Bento
-  const calcPresets = {
-    quick: { range: '45s – 1m 40s', offsetMin: 2, conf: 'High confidence (42 runs)' },
-    medium: { range: '3 – 6 min', offsetMin: 5, conf: 'High confidence (28 runs)' },
-    long: { range: '12 – 19 min', offsetMin: 16, conf: 'Medium confidence (11 runs)' },
+  // 4. Interactive Pre-Run ETA Calculator Bento (Tool + Task Size)
+  const calcMatrix = {
+    antigravity: {
+      quick: { range: '40s – 1m 30s', offsetMin: 2, conf: 'High confidence (42 runs)' },
+      medium: { range: '2 – 5 min', offsetMin: 4, conf: 'High confidence (28 runs)' },
+      long: { range: '10 – 16 min', offsetMin: 13, conf: 'Medium confidence (11 runs)' },
+    },
+    codex: {
+      quick: { range: '50s – 1m 45s', offsetMin: 2, conf: 'High confidence (35 runs)' },
+      medium: { range: '3 – 6 min', offsetMin: 5, conf: 'High confidence (24 runs)' },
+      long: { range: '12 – 18 min', offsetMin: 15, conf: 'Medium confidence (9 runs)' },
+    },
+    'claude-code': {
+      quick: { range: '1m 05s – 2m 00s', offsetMin: 2, conf: 'High confidence (31 runs)' },
+      medium: { range: '4 – 7 min', offsetMin: 6, conf: 'High confidence (19 runs)' },
+      long: { range: '14 – 22 min', offsetMin: 18, conf: 'Medium confidence (8 runs)' },
+    },
   };
 
-  function updateCalc(size) {
-    const p = calcPresets[size];
+  let activeTool = 'antigravity';
+  let activeSize = 'medium';
+
+  function updateCalc() {
+    const p = calcMatrix[activeTool]?.[activeSize];
     if (!p) return;
     const rangeEl = document.getElementById('calc-range-val');
     const metaEl = document.getElementById('calc-meta-val');
@@ -301,13 +330,24 @@ void main(void) {
     }
   }
 
-  updateCalc('medium');
+  updateCalc();
+  const toolPills = document.querySelectorAll('#calc-tool-pills .calc-pill');
+  toolPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      toolPills.forEach((p) => p.classList.remove('is-active'));
+      pill.classList.add('is-active');
+      activeTool = pill.getAttribute('data-tool') || 'antigravity';
+      updateCalc();
+    });
+  });
+
   const calcPills = document.querySelectorAll('#calc-size-pills .calc-pill');
   calcPills.forEach((pill) => {
     pill.addEventListener('click', () => {
       calcPills.forEach((p) => p.classList.remove('is-active'));
       pill.classList.add('is-active');
-      updateCalc(pill.getAttribute('data-size'));
+      activeSize = pill.getAttribute('data-size') || 'medium';
+      updateCalc();
     });
   });
 
@@ -410,7 +450,7 @@ void main(void) {
     }
   })();
 
-  // 7. Scroll Reveal
+  // 7. Scroll Reveal (eager rootMargin so anchor jumps never leave blank cards)
   const revealEls = document.querySelectorAll('[data-reveal]');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(
@@ -423,7 +463,7 @@ void main(void) {
           }
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.01, rootMargin: '0px 0px 220px 0px' }
     );
     revealEls.forEach((el) => io.observe(el));
   } else {

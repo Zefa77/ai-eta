@@ -76,6 +76,10 @@ code {
   font-size: 0.86em;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -497,7 +501,12 @@ code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 180ms ease, color 180ms ease, transform 180ms var(--ease-soft);
+  transition: opacity 200ms ease, border-color 180ms ease, color 180ms ease, transform 180ms var(--ease-soft);
+}
+
+.shader-hero__scroll-cue.is-hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .shader-hero__scroll-cue:hover {
@@ -533,12 +542,13 @@ code {
 .section-wrap {
   max-width: var(--max-w);
   margin: 0 auto;
-  padding: 84px 24px 0;
+  padding: 56px 24px 0;
+  scroll-margin-top: 82px;
 }
 
 .section-intro {
   max-width: 620px;
-  margin-bottom: 36px;
+  margin-bottom: 28px;
 }
 
 .section-intro--compact {
@@ -572,10 +582,16 @@ code {
   background: var(--bg-card);
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 24px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+  box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.06);
+  transition: border-color 200ms ease;
+}
+
+.bento-card:hover {
+  border-color: rgba(186, 220, 255, 0.18);
 }
 
 .bento-card--wide {
@@ -680,7 +696,7 @@ code {
 }
 
 .tracker-row {
-  padding: 16px 0;
+  padding: 13px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -779,26 +795,61 @@ code {
 
 .hud-shell {
   background: var(--bg-code);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(125, 211, 252, 0.22);
   border-radius: 12px;
-  padding: 16px;
-  overflow-x: auto;
-}
-
-.hud-pre {
-  margin: 0;
+  overflow: hidden;
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  line-height: 1.55;
+  line-height: 1.5;
   color: #dbe7f5;
-  white-space: pre;
+}
+
+.hud-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  background: rgba(56, 189, 248, 0.06);
+  border-bottom: 1px solid rgba(125, 211, 252, 0.16);
+}
+
+.hud-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hud-session {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hud-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hud-line--indent {
+  padding-left: 14px;
 }
 
 .hud-ice { color: #7dd3fc; font-weight: 700; }
-.hud-green { color: #34d399; }
+.hud-green { color: #34d399; font-weight: 600; }
 .hud-muted { color: #64748b; }
 
 /* Pre-Run Calculator Card */
+.calc-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .calc-pills {
   display: flex;
   flex-wrap: wrap;

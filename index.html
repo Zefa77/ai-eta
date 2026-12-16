@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <!-- Floating Glass Pill Navigation -->
@@ -119,7 +119,7 @@
 
           <div id="preview-web-panel" class="tracker-list"></div>
           <div id="preview-hud-panel" class="hud-shell" hidden>
-            <pre class="hud-pre" id="mock-hud-pre"></pre>
+            <div id="mock-hud-pre"></div>
           </div>
         </article>
 
@@ -132,6 +132,11 @@
           <p class="bento-copy">Pick a tool and task size before you prompt to see your local historical finish window.</p>
 
           <div class="calc-controls">
+            <div class="calc-pills" id="calc-tool-pills" role="group" aria-label="Coding agent">
+              <button type="button" class="calc-pill is-active" data-tool="antigravity">Antigravity</button>
+              <button type="button" class="calc-pill" data-tool="codex">Codex CLI</button>
+              <button type="button" class="calc-pill" data-tool="claude-code">Claude Code</button>
+            </div>
             <div class="calc-pills" id="calc-size-pills" role="group" aria-label="Task size">
               <button type="button" class="calc-pill" data-size="quick">Quick &lt;2m</button>
               <button type="button" class="calc-pill is-active" data-size="medium">Medium 2–10m</button>
@@ -306,6 +311,6 @@
     </footer>
   </main>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
