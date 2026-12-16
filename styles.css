@@ -274,32 +274,159 @@ code {
 }
 
 .shader-hero__title {
-  margin: 0 0 42px;
+  margin: 0 0 28px;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
   font-family: var(--font-display);
-  font-size: clamp(3.3rem, 8.8vw, 6rem);
+  font-size: clamp(3.1rem, 8.2vw, 5.75rem);
   font-weight: 700;
-  line-height: 0.98;
+  line-height: 1.02;
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
 .shader-hero__line {
-  display: block;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.24em;
 }
 
 .shader-hero__line--1 {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   background-image: linear-gradient(180deg, #ffffff 15%, #cbd8e6 100%);
 }
 
 .shader-hero__line--2 {
-  background-image: linear-gradient(95deg, #e0f2fe 0%, #7dd3fc 42%, #38bdf8 100%);
+  color: #e0f2fe;
 }
+
+/* Kinetic Departure-Board Agent Slot */
+.hero-slot {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: baseline;
+  height: 1.12em;
+  padding: 0 0.14em;
+  overflow: hidden;
+  border-radius: 0.16em;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.14) 0%, rgba(14, 165, 233, 0.06) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 8px 28px -10px rgba(56, 189, 248, 0.45);
+  transition: width 460ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-slot__word {
+  grid-area: 1 / 1;
+  display: inline-block;
+  white-space: nowrap;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(180deg, #ffffff 0%, #7dd3fc 100%);
+  transition:
+    transform 460ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 360ms ease,
+    filter 420ms ease;
+}
+
+.hero-slot__word.is-entering {
+  transform: translateY(85%);
+  opacity: 0;
+  filter: blur(6px);
+}
+
+.hero-slot__word.is-current {
+  transform: translateY(0%);
+  opacity: 1;
+  filter: blur(0px);
+}
+
+.hero-slot__word.is-leaving {
+  transform: translateY(-85%);
+  opacity: 0;
+  filter: blur(6px);
+}
+
+/* Luminous metallic light-sweep across "Will Finish" */
+.hero-finish-text {
+  background-image: linear-gradient(
+    105deg,
+    #7dd3fc 0%,
+    #38bdf8 34%,
+    #ffffff 50%,
+    #7dd3fc 66%,
+    #38bdf8 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-sheen-sweep 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes hero-sheen-sweep {
+  0%, 18% { background-position: 100% 0; }
+  55%, 100% { background-position: -100% 0; }
+}
+
+/* Ultra-minimal synchronized Flight-Path Telemetry Rail */
+.hero-flight-rail {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px;
+  margin-bottom: 34px;
+  border-radius: 999px;
+  background: rgba(7, 11, 19, 0.56);
+  border: 1px solid rgba(125, 211, 252, 0.2);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.hero-flight-rail__agent {
+  color: #f8fbff;
+  font-weight: 600;
+  min-width: 82px;
+  text-align: left;
+}
+
+.hero-flight-rail__track {
+  position: relative;
+  width: 132px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(186, 220, 255, 0.12);
+  overflow: hidden;
+}
+
+.hero-flight-rail__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0ea5e9 0%, #7dd3fc 75%, #ffffff 100%);
+  box-shadow: 0 0 12px rgba(125, 211, 252, 0.75);
+  transition: width 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-flight-rail__eta {
+  color: #7dd3fc;
+  min-width: 96px;
+  text-align: right;
+}
+
+.delay-400 { animation-delay: 0.36s; }
 
 .shader-hero__actions {
   display: flex;
@@ -1200,10 +1327,16 @@ code {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-anim-up,
+  .hero-finish-text,
   [data-reveal] {
     animation: none;
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+  .hero-slot,
+  .hero-slot__word,
+  .hero-flight-rail__fill {
     transition: none;
   }
 }

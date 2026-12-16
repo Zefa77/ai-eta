@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- Floating Glass Pill Navigation -->
@@ -54,8 +54,21 @@
     <div class="shader-hero__content">
       <h1 class="shader-hero__title">
         <span class="shader-hero__line shader-hero__line--1 hero-anim-up delay-100">Know When Your</span>
-        <span class="shader-hero__line shader-hero__line--2 hero-anim-up delay-300">AI Will Finish</span>
+        <span class="shader-hero__line shader-hero__line--2 hero-anim-up delay-300">
+          <span class="hero-slot" id="hero-agent-slot" aria-live="polite">
+            <span class="hero-slot__word is-current">AI</span>
+          </span>
+          <span class="hero-finish-text">Will Finish</span>
+        </span>
       </h1>
+
+      <div class="hero-flight-rail hero-anim-up delay-400" id="hero-flight-rail" aria-hidden="true">
+        <span class="hero-flight-rail__agent" id="hero-rail-agent">Antigravity</span>
+        <span class="hero-flight-rail__track">
+          <span class="hero-flight-rail__fill" id="hero-rail-fill" style="width: 74%"></span>
+        </span>
+        <span class="hero-flight-rail__eta tabular-nums" id="hero-rail-eta">74% · Est. 2m</span>
+      </div>
 
       <div class="shader-hero__actions hero-anim-up delay-500">
         <a href="quickstart.html" class="hero-btn hero-btn--primary">
@@ -311,6 +324,6 @@
     </footer>
   </main>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

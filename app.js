@@ -146,6 +146,92 @@ void main(void) {
 
   initShaderHero();
 
+  // 2b. Kinetic Departure-Board Hero Headline + Synchronized Flight-Path Rail
+  function initHeroKineticHeadline() {
+    const slot = document.getElementById('hero-agent-slot');
+    const railAgent = document.getElementById('hero-rail-agent');
+    const railFill = document.getElementById('hero-rail-fill');
+    const railEta = document.getElementById('hero-rail-eta');
+    const heroEl = document.getElementById('top');
+    if (!slot) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const states = [
+      { word: 'AI', agent: 'Antigravity', pct: 74, eta: 'Est. 2m' },
+      { word: 'Claude', agent: 'Claude Code', pct: 86, eta: 'Est. 1m' },
+      { word: 'Codex', agent: 'Codex CLI', pct: 58, eta: 'Est. 3–4m' },
+      { word: 'Gemini', agent: 'Gemini CLI', pct: 42, eta: 'Est. 4–6m' },
+      { word: 'Cursor', agent: 'Cursor', pct: 91, eta: 'Est. <1m' },
+    ];
+
+    function measureWordWidth(word) {
+      const probe = document.createElement('span');
+      probe.className = 'hero-slot__word';
+      probe.style.position = 'absolute';
+      probe.style.visibility = 'hidden';
+      probe.style.pointerEvents = 'none';
+      probe.textContent = word;
+      slot.appendChild(probe);
+      const pad = parseFloat(getComputedStyle(slot).paddingLeft) * 2 + 6;
+      const w = Math.ceil(probe.getBoundingClientRect().width + pad);
+      probe.remove();
+      return w;
+    }
+
+    let idx = 0;
+    let heroVisible = true;
+    slot.style.width = `${measureWordWidth(states[0].word)}px`;
+
+    if (reducedMotion) return;
+
+    if ('IntersectionObserver' in window && heroEl) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          heroVisible = entries[0]?.isIntersecting ?? true;
+        },
+        { threshold: 0.1 }
+      );
+      io.observe(heroEl);
+    }
+
+    function advance() {
+      if (document.hidden || !heroVisible) return;
+      idx = (idx + 1) % states.length;
+      const next = states[idx];
+
+      const prevWord = slot.querySelector('.hero-slot__word.is-current');
+      const nextWord = document.createElement('span');
+      nextWord.className = 'hero-slot__word is-entering';
+      nextWord.textContent = next.word;
+      slot.appendChild(nextWord);
+
+      // Smoothly animate slot width to fit the incoming agent name
+      slot.style.width = `${measureWordWidth(next.word)}px`;
+
+      requestAnimationFrame(() => {
+        if (prevWord) {
+          prevWord.classList.remove('is-current');
+          prevWord.classList.add('is-leaving');
+          setTimeout(() => prevWord.remove(), 480);
+        }
+        nextWord.classList.remove('is-entering');
+        nextWord.classList.add('is-current');
+      });
+
+      if (railAgent) railAgent.textContent = next.agent;
+      if (railFill) railFill.style.width = `${next.pct}%`;
+      if (railEta) railEta.textContent = `${next.pct}% · ${next.eta}`;
+    }
+
+    window.addEventListener('resize', () => {
+      slot.style.width = `${measureWordWidth(states[idx].word)}px`;
+    });
+
+    setInterval(advance, 2600);
+  }
+
+  initHeroKineticHeadline();
+
   // 3. Live Multi-Agent Tracker Bento
   const mockSessions = [
     {
