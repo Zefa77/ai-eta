@@ -1,39 +1,19 @@
 /* ==========================================================================
-   Lynxpace — WebGL2 Champagne-Gold Shader Hero + Live Preview + Scroll Nav
+   Lynxpace — Arctic Ice WebGL2 Shader Hero + Interactive Bento Telemetry
    ========================================================================== */
 
 (() => {
-  // ------------------------------------------------------------------------
-  // 1. Theme Toggle + Floating Header Scroll State
-  // ------------------------------------------------------------------------
-  const root = document.documentElement;
-  const savedTheme = localStorage.getItem('lynxpace-theme');
-  if (savedTheme === 'light' || savedTheme === 'dark') {
-    root.setAttribute('data-theme', savedTheme);
-  }
-
-  const themeBtn = document.getElementById('theme-toggle');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      root.setAttribute('data-theme', next);
-      localStorage.setItem('lynxpace-theme', next);
-    });
-  }
-
+  // 1. Floating header scroll state
   const header = document.getElementById('site-header');
   if (header) {
     const syncHeader = () => {
-      header.classList.toggle('is-scrolled', window.scrollY > 40);
+      header.classList.toggle('is-scrolled', window.scrollY > 36);
     };
     syncHeader();
     window.addEventListener('scroll', syncHeader, { passive: true });
   }
 
-  // ------------------------------------------------------------------------
-  // 2. Animated WebGL2 Shader Hero (from animated-shader-hero.tsx)
-  //    Luminous champagne-gold & silver-slate nebula matching Lynxpace mascot
-  // ------------------------------------------------------------------------
+  // 2. Animated WebGL2 Shader Hero — Arctic Ice-Cyan & Midnight Obsidian
   function initShaderHero() {
     const canvas = document.getElementById('shader-hero-canvas');
     if (!canvas) return;
@@ -93,16 +73,16 @@ float clouds(vec2 p) {
 void main(void) {
   vec2 uv=(FC-.5*R)/MN, st=uv*vec2(2,1);
   vec3 col=vec3(0);
-  float bg=clouds(vec2(st.x+T*.5,-st.y));
-  uv*=1.-.3*(sin(T*.2)*.5+.5);
+  float bg=clouds(vec2(st.x+T*.45,-st.y));
+  uv*=1.-.28*(sin(T*.2)*.5+.5);
   for (float i=1.; i<12.; i++) {
-    uv+=.1*cos(i*vec2(.1+.01*i, .8)+i*i+T*.5+.1*uv.x);
+    uv+=.1*cos(i*vec2(.1+.01*i, .8)+i*i+T*.48+.1*uv.x);
     vec2 p=uv;
     float d=length(p);
-    col+=.00125/d*(cos(sin(i)*vec3(1.0,1.45,2.2))+1.);
+    col+=.00125/d*(cos(sin(i)*vec3(2.4,1.3,0.9))+1.);
     float b=noise(i+p+bg*1.731);
     col+=.002*b/length(max(p,vec2(b*p.x*.02,p.y)));
-    col=mix(col,vec3(bg*.24,bg*.18,bg*.095),d);
+    col=mix(col,vec3(bg*.05,bg*.16,bg*.27),d);
   }
   O=vec4(col,1);
 }`;
@@ -111,10 +91,7 @@ void main(void) {
       const sh = gl.createShader(type);
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        console.error(gl.getShaderInfoLog(sh));
-        return null;
-      }
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
       return sh;
     }
 
@@ -151,16 +128,14 @@ void main(void) {
     window.addEventListener('resize', resize);
 
     function render(now) {
-      gl.clearColor(0.03, 0.03, 0.035, 1);
+      gl.clearColor(0.02, 0.03, 0.045, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(program);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, now * 1e-3);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (!reducedMotion) {
-        requestAnimationFrame(render);
-      }
+      if (!reducedMotion) requestAnimationFrame(render);
     }
 
     requestAnimationFrame(render);
@@ -168,9 +143,7 @@ void main(void) {
 
   initShaderHero();
 
-  // ------------------------------------------------------------------------
-  // 3. Live Interactive Flight-Tracker Preview (Web Dashboard + Terminal HUD)
-  // ------------------------------------------------------------------------
+  // 3. Live Multi-Agent Tracker Bento
   const mockSessions = [
     {
       tool: 'Antigravity',
@@ -216,7 +189,7 @@ void main(void) {
   }
 
   function renderPreview() {
-    const container = document.getElementById('mock-session-cards');
+    const container = document.getElementById('preview-web-panel');
     const allDoneEl = document.getElementById('mock-all-done-time');
     const hudPre = document.getElementById('mock-hud-pre');
     if (!container) return;
@@ -238,20 +211,20 @@ void main(void) {
           segs += `<span class="${cls}"></span>`;
         }
         return `
-          <div class="mock-card">
-            <div class="mock-card__top">
-              <div class="mock-card__id">
-                <span class="mock-tool">${s.tool}</span>
-                <span class="mock-chat">· ${s.chat}</span>
+          <div class="tracker-row">
+            <div class="tracker-row__top">
+              <div class="tracker-row__id">
+                <span class="tracker-tool">${s.tool}</span>
+                <span class="tracker-chat">· ${s.chat}</span>
               </div>
-              <span class="mock-model">${s.model}</span>
+              <span class="model-chip">${s.model}</span>
             </div>
-            <div class="mock-card__task">
+            <div class="tracker-row__task">
               <span>${s.task}</span>
-              <span class="mock-pct tabular-nums">${s.pct}%</span>
+              <span class="tracker-pct tabular-nums">${s.pct}%</span>
             </div>
             <div class="seg-bar" aria-hidden="true">${segs}</div>
-            <div class="mock-card__meta tabular-nums">
+            <div class="tracker-row__meta tabular-nums">
               <span>Est. ${s.etaMin}–${s.etaMax} min left · Done around ${fmtClockOffset(s.etaMax)}</span>
               <span>Elapsed ${fmtElapsed(s.elapsedSec)}</span>
             </div>
@@ -263,9 +236,9 @@ void main(void) {
       const hudRows = mockSessions
         .map((s) => {
           const filled = Math.round((s.pct / 100) * 24);
-          const bar = `<span class="hud-gold">${'━'.repeat(filled)}</span><span class="hud-muted">${'─'.repeat(24 - filled)}</span>`;
+          const bar = `<span class="hud-ice">${'━'.repeat(filled)}</span><span class="hud-muted">${'─'.repeat(24 - filled)}</span>`;
           return (
-            `│ <span class="hud-gold">●</span> ${s.tool.padEnd(12)} ${s.chat.padEnd(26)} <span class="hud-muted">${s.model}</span>\n` +
+            `│ <span class="hud-ice">●</span> ${s.tool.padEnd(12)} ${s.chat.padEnd(26)} <span class="hud-muted">${s.model}</span>\n` +
             `│   ${s.task.padEnd(40)} ${String(s.pct).padStart(3)}%\n` +
             `│   ${bar}  Est. ${s.etaMin}–${s.etaMax}m · Done ~${fmtClockOffset(s.etaMax)}`
           );
@@ -274,7 +247,7 @@ void main(void) {
 
       hudPre.innerHTML =
         `╭──────────────────────────────────────────────────────────────────────╮\n` +
-        `│ <span class="hud-gold">◆ Lynxpace</span>  <span class="hud-green">LIVE</span>                      ALL DONE BY <span class="hud-gold">${fmtClockOffset(maxEta)}</span> (3 running) │\n` +
+        `│ <span class="hud-ice">◆ Lynxpace</span>  <span class="hud-green">LIVE</span>                      ALL DONE BY <span class="hud-ice">${fmtClockOffset(maxEta)}</span> (3 running) │\n` +
         `├──────────────────────────────────────────────────────────────────────┤\n` +
         `${hudRows}\n` +
         `╰──────────────────────────────────────────────────────────────────────╯`;
@@ -290,8 +263,8 @@ void main(void) {
     renderPreview();
   }, 2200);
 
-  // Preview tab switcher
-  const previewTabs = document.querySelectorAll('.preview-tab');
+  // Dashboard / HUD toggle
+  const previewTabs = document.querySelectorAll('[data-preview]');
   const webPanel = document.getElementById('preview-web-panel');
   const hudPanel = document.getElementById('preview-hud-panel');
   previewTabs.forEach((tab) => {
@@ -310,35 +283,54 @@ void main(void) {
     });
   });
 
-  // ------------------------------------------------------------------------
-  // 4. Install Tabs & Copy Buttons
-  // ------------------------------------------------------------------------
+  // 4. Interactive Pre-Run ETA Calculator Bento
+  const calcPresets = {
+    quick: { range: '45s – 1m 40s', offsetMin: 2, conf: 'High confidence (42 runs)' },
+    medium: { range: '3 – 6 min', offsetMin: 5, conf: 'High confidence (28 runs)' },
+    long: { range: '12 – 19 min', offsetMin: 16, conf: 'Medium confidence (11 runs)' },
+  };
+
+  function updateCalc(size) {
+    const p = calcPresets[size];
+    if (!p) return;
+    const rangeEl = document.getElementById('calc-range-val');
+    const metaEl = document.getElementById('calc-meta-val');
+    if (rangeEl) rangeEl.textContent = p.range;
+    if (metaEl) {
+      metaEl.innerHTML = `Done around <strong>${fmtClockOffset(p.offsetMin)}</strong> · ${p.conf}`;
+    }
+  }
+
+  updateCalc('medium');
+  const calcPills = document.querySelectorAll('#calc-size-pills .calc-pill');
+  calcPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      calcPills.forEach((p) => p.classList.remove('is-active'));
+      pill.classList.add('is-active');
+      updateCalc(pill.getAttribute('data-size'));
+    });
+  });
+
+  // 5. One-Command Terminal Launcher Tabs + Copy
   const installModes = {
     demo: {
-      heading: 'Preview all 5 AI tools in 5 seconds',
-      tag: 'RECOMMENDED',
-      desc: 'Runs Lynxpace in live replay mode simulating Antigravity, Codex CLI, Claude Code, Gemini CLI, and Cursor — no agent setup required.',
-      meta: 'macOS, Windows, Linux · Node 22+ · Zero bytes uploaded',
-      label: 'TERMINAL · RUN INSTANTLY',
       cmd: 'npx github:Zefa77/ai-eta --demo --open',
-      sub: 'Or install globally with <code>npm i -g github:Zefa77/ai-eta</code>, then run <code>lynxpace --open</code> anywhere.',
+      hint: 'Replays all 5 coding agents live so you can test the HUD and web dashboard immediately.',
     },
     live: {
-      heading: 'Watch your real local AI sessions',
-      tag: 'READ-ONLY',
-      desc: 'Auto-discovers local .jsonl transcripts, backfills your last 50 sessions per tool into ~/.lynxpace/history.db, and opens the dashboard.',
-      meta: 'Strictly read-only · Zero API keys · Local SQLite',
-      label: 'TERMINAL · LIVE MODE',
       cmd: 'npx github:Zefa77/ai-eta --open',
-      sub: 'Add <code>--mute</code> to silence chimes, <code>--no-hud</code> for web-only, or <code>-p 4310</code> for a custom port.',
+      hint: 'Watches your real local sessions read-only and backfills up to 50 runs per tool into ~/.lynxpace/history.db.',
+    },
+    global: {
+      cmd: 'npm i -g github:Zefa77/ai-eta',
+      hint: 'Installs the lynxpace CLI globally so you can run lynxpace --open from any repo.',
     },
   };
 
-  const installTabs = document.querySelectorAll('.install-tab');
+  const installTabs = document.querySelectorAll('[data-install]');
   installTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      const key = tab.getAttribute('data-install');
-      const cfg = installModes[key];
+      const cfg = installModes[tab.getAttribute('data-install')];
       if (!cfg) return;
       installTabs.forEach((t) => {
         t.classList.remove('is-active');
@@ -346,14 +338,10 @@ void main(void) {
       });
       tab.classList.add('is-active');
       tab.setAttribute('aria-selected', 'true');
-
-      document.getElementById('install-heading').textContent = cfg.heading;
-      document.getElementById('install-tag').textContent = cfg.tag;
-      document.getElementById('install-desc').textContent = cfg.desc;
-      document.getElementById('install-meta').textContent = cfg.meta;
-      document.getElementById('install-code-label').textContent = cfg.label;
-      document.getElementById('install-cmd').textContent = cfg.cmd;
-      document.getElementById('install-cmd-sub').innerHTML = cfg.sub;
+      const cmdEl = document.getElementById('install-cmd');
+      const hintEl = document.getElementById('install-hint');
+      if (cmdEl) cmdEl.textContent = cfg.cmd;
+      if (hintEl) hintEl.textContent = cfg.hint;
     });
   });
 
@@ -366,7 +354,7 @@ void main(void) {
         btn.textContent = 'Copied!';
         setTimeout(() => { btn.textContent = prev; }, 1600);
       } catch {
-        // Clipboard unavailable
+        // Ignore clipboard unavailability
       }
     });
   }
@@ -380,9 +368,49 @@ void main(void) {
     wireCopy(btn, () => btn.getAttribute('data-copy') || '');
   });
 
-  // ------------------------------------------------------------------------
-  // 5. Scroll Reveal
-  // ------------------------------------------------------------------------
+  // 6. Live GitHub Star Count (Hero Pill)
+  (async function initGitHubStars() {
+    const countEl = document.getElementById('hero-github-stars');
+    if (!countEl) return;
+
+    const cacheKey = 'lynxpace-gh-stars';
+    const formatStars = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(n));
+
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && typeof parsed.count === 'number' && Date.now() - parsed.ts < 300000) {
+          countEl.textContent = formatStars(parsed.count);
+          countEl.hidden = false;
+          return;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    try {
+      const res = await fetch('https://api.github.com/repos/Zefa77/ai-eta', {
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (typeof data.stargazers_count === 'number') {
+        countEl.textContent = formatStars(data.stargazers_count);
+        countEl.hidden = false;
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify({ count: data.stargazers_count, ts: Date.now() }));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+    } catch {
+      // Offline or rate-limited; keep star icon clean without a number
+    }
+  })();
+
+  // 7. Scroll Reveal
   const revealEls = document.querySelectorAll('[data-reveal]');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(
@@ -395,7 +423,7 @@ void main(void) {
           }
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
     revealEls.forEach((el) => io.observe(el));
   } else {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lynxpace — The flight tracker &amp; ETA speedometer for AI coding agents</title>
+  <title>Lynxpace — AI Coding Agent Flight Tracker &amp; ETA Speedometer</title>
   <meta name="description" content="100% local, zero-API-key flight tracker and ETA speedometer for Antigravity, Codex CLI, Claude Code, Gemini CLI, and Cursor." />
 
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
@@ -12,390 +12,300 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
-  <!-- Floating Navigation (transparent over shader hero, frosted on scroll) -->
+  <!-- Floating Glass Pill Navigation -->
   <header class="site-header" id="site-header">
-    <div class="header-inner">
+    <div class="header-pill">
       <a href="#top" class="brand-lockup" aria-label="Lynxpace Home">
-        <img src="assets/logo-transparent.png" alt="Lynxpace mascot" class="brand-logo" width="30" height="30" />
-        <span class="brand-name">Lynxpace</span>
+        <span class="brand-emblem">
+          <img src="assets/logo-transparent.png" alt="Lynxpace mascot" class="brand-logo" width="26" height="26" />
+        </span>
+        <span class="brand-wordmark">
+          <span class="brand-wordmark__main">LYNX</span><span class="brand-wordmark__accent">PACE</span>
+        </span>
       </a>
 
       <nav class="header-nav" aria-label="Primary">
-        <a href="#preview" class="nav-link">Live Preview</a>
-        <a href="#what-is" class="nav-link">Features</a>
-        <a href="#get-started" class="nav-link">Install</a>
-        <a href="#works-with" class="nav-link">Agents</a>
+        <a href="#telemetry" class="nav-link">Telemetry</a>
+        <a href="#install" class="nav-link">Install</a>
+        <a href="#agents" class="nav-link">Agents</a>
+        <a href="quickstart.html" class="nav-link">Quickstart</a>
       </nav>
 
       <div class="header-actions">
-        <a href="quickstart.html" class="nav-cta">Quickstart</a>
-        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch color theme" title="Toggle light/dark mode">
-          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        </button>
+        <a href="https://github.com/Zefa77/ai-eta" target="_blank" rel="noopener" class="nav-github" aria-label="Lynxpace on GitHub">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="quickstart.html" class="nav-cta">Get Started</a>
       </div>
     </div>
   </header>
 
-  <!-- FIRST SCREEN: PURE FULL-BLEED ANIMATED SHADER HERO -->
+  <!-- FIRST SCREEN: PURE, UNCLUTTERED ANIMATED WEBGL2 SHADER HERO -->
   <section class="shader-hero" id="top" aria-label="Lynxpace hero">
     <canvas id="shader-hero-canvas" class="shader-hero__canvas" aria-hidden="true"></canvas>
     <div class="shader-hero__vignette" aria-hidden="true"></div>
 
     <div class="shader-hero__content">
-      <div class="shader-hero__badge hero-anim-down">
-        <img src="assets/logo-transparent.png" alt="" class="badge-mascot" width="22" height="22" aria-hidden="true" />
-        <span>100% local · Zero API keys · Tracks all 5 AI agents</span>
-      </div>
-
       <h1 class="shader-hero__title">
-        <span class="shader-hero__line shader-hero__line--1 hero-anim-up delay-200">Know When Your</span>
-        <span class="shader-hero__line shader-hero__line--2 hero-anim-up delay-400">AI Will Finish</span>
+        <span class="shader-hero__line shader-hero__line--1 hero-anim-up delay-100">Know When Your</span>
+        <span class="shader-hero__line shader-hero__line--2 hero-anim-up delay-300">AI Will Finish</span>
       </h1>
 
-      <p class="shader-hero__subtitle hero-anim-up delay-600">
-        The local flight tracker &amp; ETA speedometer for AI coding agents — honest adaptive ranges, wall-clock finish times, and tool-by-model speed leaderboards.
-      </p>
-
-      <div class="shader-hero__actions hero-anim-up delay-800">
+      <div class="shader-hero__actions hero-anim-up delay-500">
         <a href="quickstart.html" class="hero-btn hero-btn--primary">
           <span class="hero-btn__sheen" aria-hidden="true"></span>
-          <span class="hero-btn__label">Get Started Free</span>
+          <span>Get Started Free</span>
           <svg class="hero-btn__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
-        <a href="#preview" class="hero-btn hero-btn--secondary">
-          <span class="hero-btn__label">Explore Features</span>
+        <a href="#telemetry" class="hero-btn hero-btn--secondary">
+          <span>See Live Telemetry</span>
           <svg class="hero-btn__down" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        </a>
+      </div>
+
+      <div class="shader-hero__github hero-anim-up delay-700">
+        <a
+          href="https://github.com/Zefa77/ai-eta"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hero-star-btn"
+          id="hero-github-star"
+          aria-label="Star Lynxpace on GitHub"
+        >
+          <svg class="hero-star-btn__gh" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span class="hero-star-btn__label">Star on GitHub</span>
+          <span class="hero-star-btn__divider" aria-hidden="true"></span>
+          <span class="hero-star-btn__metric">
+            <svg class="hero-star-btn__star" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="hero-star-btn__count tabular-nums" id="hero-github-stars" hidden></span>
+          </span>
         </a>
       </div>
     </div>
 
-    <a href="#preview" class="shader-hero__scroll-cue" aria-label="Scroll to live preview">
-      <span>Live preview below</span>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    <a href="#telemetry" class="shader-hero__scroll-cue" aria-label="Scroll to telemetry">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
     </a>
   </section>
 
-  <!-- BELOW THE FOLD: FOXBACK-STYLE EDITORIAL RAIL SECTIONS -->
-  <main class="page-frame">
-    <!-- LIVE INTERACTIVE PREVIEW -->
-    <section class="rail-section preview-section dot-surface" id="preview">
-      <div class="section-inner">
-        <div class="section-header-row">
-          <h2 class="section-heading">Live Flight Tracker</h2>
-          <div class="preview-mode-switch" role="tablist" aria-label="Preview view">
-            <button type="button" class="preview-tab is-active" data-preview="web" role="tab" aria-selected="true">Web Dashboard</button>
-            <button type="button" class="preview-tab" data-preview="hud" role="tab" aria-selected="false">Terminal HUD</button>
-          </div>
-        </div>
+  <!-- BELOW THE FOLD: RAYCAST / LINEAR / GHOSTTY-INSPIRED BENTO ARCHITECTURE -->
+  <main class="main-canvas">
+    <!-- BENTO TELEMETRY SHOWCASE -->
+    <section class="section-wrap" id="telemetry">
+      <div class="section-intro" data-reveal>
+        <h2 class="section-title">Flight telemetry for every coding agent.</h2>
+        <p class="section-desc">One local command watches your agent logs read-only and turns blind spinners into honest adaptive ETAs, phase breakdowns, and speed benchmarks.</p>
+      </div>
 
-        <!-- Interactive Web Dashboard Mockup -->
-        <div class="preview-frame" id="preview-web-panel">
-          <div class="mock-topbar">
-            <div class="mock-brand">
-              <img src="assets/logo-transparent.png" alt="" width="24" height="24" />
-              <strong>Lynxpace</strong>
-              <span class="mock-pill">LIVE</span>
+      <div class="bento-grid">
+        <!-- Bento 1: Full-width Live Multi-Agent Tracker -->
+        <article class="bento-card bento-card--wide" data-reveal>
+          <div class="bento-head">
+            <div class="bento-head__left">
+              <h3 class="bento-title">Live Multi-Agent Tracker</h3>
+              <span class="live-chip"><span class="live-dot"></span> All done by <strong id="mock-all-done-time" class="tabular-nums">8:44 PM</strong></span>
             </div>
-            <div class="mock-all-done">
-              <span class="mock-muted">All done by</span>
-              <strong id="mock-all-done-time" class="tabular-nums">8:44 PM</strong>
-              <span class="mock-muted">(3 running)</span>
+            <div class="segmented-switch" role="tablist" aria-label="Preview view">
+              <button type="button" class="seg-tab is-active" data-preview="web" role="tab" aria-selected="true">Dashboard</button>
+              <button type="button" class="seg-tab" data-preview="hud" role="tab" aria-selected="false">Terminal HUD</button>
             </div>
           </div>
 
-          <div class="mock-cards" id="mock-session-cards">
-            <!-- Populated and ticked live by app.js -->
+          <div id="preview-web-panel" class="tracker-list"></div>
+          <div id="preview-hud-panel" class="hud-shell" hidden>
+            <pre class="hud-pre" id="mock-hud-pre"></pre>
+          </div>
+        </article>
+
+        <!-- Bento 2: Interactive Pre-Run ETA Calculator -->
+        <article class="bento-card" data-reveal data-reveal-delay="70">
+          <div class="bento-head">
+            <h3 class="bento-title">Pre-Run ETA Calculator</h3>
+            <span class="bento-tag">CALIBRATED</span>
+          </div>
+          <p class="bento-copy">Pick a tool and task size before you prompt to see your local historical finish window.</p>
+
+          <div class="calc-controls">
+            <div class="calc-pills" id="calc-size-pills" role="group" aria-label="Task size">
+              <button type="button" class="calc-pill" data-size="quick">Quick &lt;2m</button>
+              <button type="button" class="calc-pill is-active" data-size="medium">Medium 2–10m</button>
+              <button type="button" class="calc-pill" data-size="long">Long 10m+</button>
+            </div>
+          </div>
+
+          <div class="calc-output">
+            <div class="calc-range tabular-nums" id="calc-range-val">3–6 min</div>
+            <div class="calc-meta tabular-nums" id="calc-meta-val">Done around <strong id="calc-finish-at">8:49 PM</strong> · High confidence (28 runs)</div>
+          </div>
+        </article>
+
+        <!-- Bento 3: Where the Minutes Went (Phase Breakdown) -->
+        <article class="bento-card" data-reveal data-reveal-delay="140">
+          <div class="bento-head">
+            <h3 class="bento-title">Where the Minutes Went</h3>
+            <span class="bento-tag">PER RUN</span>
+          </div>
+          <p class="bento-copy">See how each turn splits across thinking, reading files, writing code, and running commands.</p>
+
+          <div class="phase-stack" aria-label="Phase breakdown">
+            <div class="phase-bar">
+              <span class="phase-seg phase-seg--thinking" style="width: 22%"></span>
+              <span class="phase-seg phase-seg--reading" style="width: 19%"></span>
+              <span class="phase-seg phase-seg--coding" style="width: 41%"></span>
+              <span class="phase-seg phase-seg--commands" style="width: 18%"></span>
+            </div>
+            <div class="phase-legend tabular-nums">
+              <span><i class="dot-thinking"></i>Thinking 22%</span>
+              <span><i class="dot-reading"></i>Reading 19%</span>
+              <span><i class="dot-coding"></i>Coding 41%</span>
+              <span><i class="dot-commands"></i>Commands 18%</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bento 4: Tool × Model Speed Leaderboard -->
+        <article class="bento-card bento-card--wide" data-reveal data-reveal-delay="180">
+          <div class="bento-head">
+            <h3 class="bento-title">Tool × Model Speed Leaderboard</h3>
+            <span class="bento-tag">YOUR REPOS · LOCAL SQLITE</span>
+          </div>
+
+          <div class="leader-table" role="table" aria-label="Illustrative speed leaderboard">
+            <div class="leader-row leader-row--head" role="row">
+              <span role="columnheader">Tool &amp; Model</span>
+              <span role="columnheader">Median Run</span>
+              <span role="columnheader">Pace</span>
+              <span role="columnheader">7d ETA Accuracy</span>
+            </div>
+            <div class="leader-row" role="row">
+              <span role="cell"><strong>Antigravity</strong> <code class="model-chip">gemini-4-neon</code></span>
+              <span role="cell" class="tabular-nums">2m 48s</span>
+              <span role="cell" class="tabular-nums">11.4s / call</span>
+              <span role="cell" class="tabular-nums acc-good">92%</span>
+            </div>
+            <div class="leader-row" role="row">
+              <span role="cell"><strong>Codex CLI</strong> <code class="model-chip">gpt-6</code></span>
+              <span role="cell" class="tabular-nums">3m 12s</span>
+              <span role="cell" class="tabular-nums">13.1s / call</span>
+              <span role="cell" class="tabular-nums acc-good">89%</span>
+            </div>
+            <div class="leader-row" role="row">
+              <span role="cell"><strong>Claude Code</strong> <code class="model-chip">claude-sonnet-4-5</code></span>
+              <span role="cell" class="tabular-nums">4m 05s</span>
+              <span role="cell" class="tabular-nums">14.8s / call</span>
+              <span role="cell" class="tabular-nums acc-good">87%</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ONE-COMMAND TERMINAL LAUNCHER (Ghostty / Warp style) -->
+    <section class="section-wrap" id="install">
+      <div class="command-dock" data-reveal>
+        <div class="command-dock__top">
+          <div>
+            <h2 class="command-dock__title">Run in five seconds.</h2>
+            <p class="command-dock__sub">Zero config, zero API keys, strictly read-only on local logs.</p>
+          </div>
+          <div class="segmented-switch" role="tablist" aria-label="Launch mode">
+            <button type="button" class="seg-tab is-active" data-install="demo" role="tab" aria-selected="true">Instant Demo</button>
+            <button type="button" class="seg-tab" data-install="live" role="tab" aria-selected="false">Live Watch</button>
+            <button type="button" class="seg-tab" data-install="global" role="tab" aria-selected="false">Global CLI</button>
           </div>
         </div>
 
-        <!-- Interactive Terminal HUD Mockup -->
-        <div class="preview-frame preview-frame--hud" id="preview-hud-panel" hidden>
-          <pre class="hud-pre" id="mock-hud-pre"></pre>
+        <div class="command-dock__bar">
+          <span class="prompt-sigil">$</span>
+          <code id="install-cmd">npx github:Zefa77/ai-eta --demo --open</code>
+          <button type="button" class="dock-copy-btn" id="install-copy-btn">Copy</button>
         </div>
 
-        <div class="preview-caption">
-          <span>Illustrative live simulation · Smooth 20-segment progress bars, honest ETA ranges, and pause-aware timers</span>
-          <a href="#get-started" class="text-link">Run the real --demo locally ↓</a>
+        <div class="command-dock__foot">
+          <span id="install-hint">Replays all 5 coding agents live so you can test the HUD and web dashboard immediately.</span>
+          <span class="os-badges">macOS · Windows · Linux · Node 22+</span>
         </div>
       </div>
     </section>
 
-    <!-- Crisp Full-Width Gold Divider -->
-    <div class="accent-divider" aria-hidden="true"></div>
-
-    <!-- WHAT IS LYNXPACE? -->
-    <section class="rail-section what-is-section" id="what-is">
-      <div class="section-inner">
-        <div class="what-is-intro">
-          <h2 class="editorial-lead editorial-lead-centered" data-reveal>
-            Coding agents never tell you <span class="lead-alert">how long</span> a run will take. You stare at a spinner guessing if it's 30 seconds or 20 minutes. Lynxpace tracks your <span class="lead-accent">real local pace</span> and shows an honest <span class="lead-accent">finish time.</span>
-          </h2>
-
-          <div class="what-is-actions" data-reveal data-reveal-delay="80">
-            <a href="https://github.com/Zefa77/ai-eta#readme" target="_blank" rel="noopener" class="outline-btn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              <span>Read the README</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-            </a>
-          </div>
-        </div>
-
-        <!-- 3 Airy Pillars -->
-        <div class="pillars-grid">
-          <div class="pillar-cell" data-reveal data-reveal-delay="0">
-            <h3>Honest adaptive ETAs</h3>
-            <p>Never freezes at <code>00:00</code>. Calibrates from your own local history (<code>~/.lynxpace/history.db</code>) to give adaptive ranges, wall-clock finish times, and smooth <code>Overrunning (+Xm)</code> easing.</p>
-          </div>
-          <div class="pillar-cell" data-reveal data-reveal-delay="90">
-            <h3>Terminal HUD + Web Dashboard</h3>
-            <p>Launch with one command for a flicker-free ANSI terminal HUD and a local web dashboard with a combined <strong>All Done By</strong> header when 2+ agents run concurrently.</p>
-          </div>
-          <div class="pillar-cell" data-reveal data-reveal-delay="180">
-            <h3>Speed leaderboards &amp; AI XP</h3>
-            <p>See where the minutes went across <code>Thinking · Reading · Coding · Commands</code>, compare Tool × Model speed side-by-side, and export a 1200×630 PNG AI XP stats card.</p>
-          </div>
-        </div>
-
-        <!-- Comparison Table -->
-        <div class="compare-heading" data-reveal>Staring at agent spinners compared with Lynxpace</div>
-        <div class="compare-table" data-reveal data-reveal-delay="60" role="table" aria-label="Staring at agent spinners compared with Lynxpace">
-          <div class="compare-row compare-head" role="row">
-            <div class="compare-cell compare-label" role="columnheader"></div>
-            <div class="compare-cell compare-other" role="columnheader">DEFAULT AGENT UI</div>
-            <div class="compare-cell compare-ours" role="columnheader">LYNXPACE</div>
-          </div>
-          <div class="compare-row" role="row">
-            <div class="compare-cell compare-label" role="rowheader">Progress &amp; ETA</div>
-            <div class="compare-cell compare-other" role="cell">An indeterminate spinner with zero idea when it ends</div>
-            <div class="compare-cell compare-ours" role="cell">Monotonic 0% → 100% segmented bar + wall-clock finish time</div>
-          </div>
-          <div class="compare-row" role="row">
-            <div class="compare-cell compare-label" role="rowheader">Multiple agents</div>
-            <div class="compare-cell compare-other" role="cell">Flip between 4 terminals and IDE tabs to check each run</div>
-            <div class="compare-cell compare-ours" role="cell">One unified dashboard with a combined "All Done By" header</div>
-          </div>
-          <div class="compare-row" role="row">
-            <div class="compare-cell compare-label" role="rowheader">Waiting for input</div>
-            <div class="compare-cell compare-other" role="cell">Silent stall while you're in another window</div>
-            <div class="compare-cell compare-ours" role="cell">Pauses active timer automatically + optional gentle chime</div>
-          </div>
-          <div class="compare-row" role="row">
-            <div class="compare-cell compare-label" role="rowheader">Model speed</div>
-            <div class="compare-cell compare-other" role="cell">Vibes and guesswork across Claude, Codex, Gemini &amp; Cursor</div>
-            <div class="compare-cell compare-ours" role="cell">Calibrated Tool × Model leaderboard + pre-run ETA calculator</div>
-          </div>
-          <div class="compare-row" role="row">
-            <div class="compare-cell compare-label" role="rowheader">Privacy &amp; cost</div>
-            <div class="compare-cell compare-other" role="cell">Cloud trackers require API keys, logins, or subscriptions</div>
-            <div class="compare-cell compare-ours" role="cell">100% local, strictly read-only on logs, zero API keys, $0 forever</div>
-          </div>
-        </div>
+    <!-- SUPPORTED AGENTS DOCK (Vercel / Zed style) -->
+    <section class="section-wrap" id="agents">
+      <div class="section-intro section-intro--compact" data-reveal>
+        <h2 class="section-title">Auto-discovers the Big 5.</h2>
+        <p class="section-desc">Reads local <code>.jsonl</code> transcripts without plugins, hooks, or locking files. Backfills your last 50 sessions per tool on first launch.</p>
       </div>
-    </section>
 
-    <!-- Spacer Band -->
-    <div class="rail-band dot-surface" aria-hidden="true"></div>
-
-    <!-- GET STARTED -->
-    <section class="rail-section" id="get-started">
-      <div class="section-inner">
-        <div class="section-header-row">
-          <h2 class="section-heading">Get Started</h2>
-          <a href="#preview" class="mono-link">See the live preview ↑</a>
-        </div>
-
-        <div class="install-module" data-reveal>
-          <div class="install-tabs" role="tablist" aria-label="Install methods">
-            <button type="button" class="install-tab is-active" data-install="demo" role="tab" aria-selected="true">Instant demo</button>
-            <button type="button" class="install-tab" data-install="live" role="tab" aria-selected="false">Watch live sessions</button>
-          </div>
-
-          <div class="install-body" id="install-body">
-            <div class="install-left">
-              <div class="install-title-row">
-                <h3 id="install-heading">Preview all 5 AI tools in 5 seconds</h3>
-                <span class="tag-outline" id="install-tag">RECOMMENDED</span>
-              </div>
-              <p class="install-desc" id="install-desc">
-                Runs Lynxpace in live replay mode simulating Antigravity, Codex CLI, Claude Code, Gemini CLI, and Cursor — no agent setup required.
-              </p>
-              <div class="install-meta" id="install-meta">macOS, Windows, Linux · Node 22+ · Zero bytes uploaded</div>
-            </div>
-
-            <div class="install-right">
-              <span class="mono-muted" id="install-code-label">TERMINAL · RUN INSTANTLY</span>
-              <div class="cmd-line">
-                <span class="prompt-sigil">$</span>
-                <code id="install-cmd">npx github:Zefa77/ai-eta --demo --open</code>
-                <button type="button" class="cmd-copy-btn" id="install-copy-btn" aria-label="Copy command">Copy</button>
-              </div>
-              <p class="cmd-sub" id="install-cmd-sub">Or install globally with <code>npm i -g github:Zefa77/ai-eta</code>, then run <code>lynxpace --open</code> anywhere.</p>
-            </div>
-          </div>
-
-          <div class="after-install">
-            <div class="after-install-label">HOW IT WORKS</div>
-            <div class="after-steps">
-              <div class="after-step">
-                <span class="cell-index">01</span>
-                <strong>Instant backfill</strong>
-                <span>Auto-imports up to your last 50 local sessions per detected tool into <code>~/.lynxpace/history.db</code>.</span>
-              </div>
-              <div class="after-step">
-                <span class="cell-index">02</span>
-                <strong>Live pace &amp; ETA</strong>
-                <span>Tracks active tool calls, phases, and pauses cleanly whenever an agent waits for your input.</span>
-              </div>
-              <div class="after-step">
-                <span class="cell-index">03</span>
-                <strong>Compare &amp; level up</strong>
-                <span>Benchmark models on your own repos, estimate before you prompt, and export your AI XP card.</span>
-              </div>
-            </div>
+      <div class="agent-dock" data-reveal data-reveal-delay="80">
+        <div class="agent-pill" style="--brand: #818cf8;">
+          <svg width="20" height="20" viewBox="0 0 600 600" fill="currentColor" aria-hidden="true"><path d="M543.8 563.8c33.5 25.1 83.7 8.4 37.7-37.7-138.2-134-108.9-502.5-280.6-502.5S158.5 392.1 20.4 526.1C-30 576.4 24.6 589 58 563.8c129.8-88 121.4-242.9 242.8-242.9s113 155 242.9 242.9"/></svg>
+          <div>
+            <strong>Antigravity</strong>
+            <span>transcript.jsonl</span>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Spacer Band -->
-    <div class="rail-band dot-surface" aria-hidden="true"></div>
-
-    <!-- WORKS WITH -->
-    <section class="rail-section" id="works-with">
-      <div class="section-inner">
-        <div class="section-header-row">
-          <h2 class="section-heading">Works With Your Stack</h2>
-          <span class="mono-muted">Supported agents &amp; operating systems</span>
+        <div class="agent-pill" style="--brand: #10a37f;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>
+          <div>
+            <strong>Codex CLI</strong>
+            <span>~/.codex/sessions</span>
+          </div>
         </div>
 
-        <div class="integrations-grid">
-          <div class="integration-cell" data-reveal data-reveal-delay="0" style="--brand: #d97757;">
-            <div class="brand-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>
-            </div>
-            <span class="integration-name">Claude Code</span>
-            <small>Read-only logs</small>
+        <div class="agent-pill" style="--brand: #d97757;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>
+          <div>
+            <strong>Claude Code</strong>
+            <span>~/.claude/projects</span>
           </div>
+        </div>
 
-          <div class="integration-cell" data-reveal data-reveal-delay="50" style="--brand: #10a37f;">
-            <div class="brand-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>
-            </div>
-            <span class="integration-name">Codex CLI</span>
-            <small>Read-only logs</small>
+        <div class="agent-pill" style="--brand: #38bdf8;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></svg>
+          <div>
+            <strong>Gemini CLI</strong>
+            <span>~/.gemini/tmp</span>
           </div>
+        </div>
 
-          <div class="integration-cell" data-reveal data-reveal-delay="100" style="--brand: #818cf8;">
-            <div class="brand-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 600 600" fill="currentColor" aria-hidden="true"><path d="M543.8 563.8c33.5 25.1 83.7 8.4 37.7-37.7-138.2-134-108.9-502.5-280.6-502.5S158.5 392.1 20.4 526.1C-30 576.4 24.6 589 58 563.8c129.8-88 121.4-242.9 242.8-242.9s113 155 242.9 242.9"/></svg>
-            </div>
-            <span class="integration-name">Antigravity</span>
-            <small>Read-only logs</small>
-          </div>
-
-          <div class="integration-cell" data-reveal data-reveal-delay="150" style="--brand: #4285f4;">
-            <div class="brand-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></svg>
-            </div>
-            <span class="integration-name">Gemini CLI</span>
-            <small>Read-only logs</small>
-          </div>
-
-          <div class="integration-cell" data-reveal data-reveal-delay="200" style="--brand: #a855f7;">
-            <div class="brand-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg>
-            </div>
-            <span class="integration-name">Cursor</span>
-            <small>Read-only logs</small>
-          </div>
-
-          <div class="integration-cell" data-reveal data-reveal-delay="250" style="--brand: #e2e8f0;">
-            <div class="brand-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-            </div>
-            <span class="integration-name">macOS</span>
-            <small>HUD + Web UI</small>
-          </div>
-
-          <div class="integration-cell" data-reveal data-reveal-delay="300" style="--brand: #38bdf8;">
-            <div class="brand-icon-wrap">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 0h11.377v11.372H0zm12.623 0H24v11.372H12.623zM0 12.623h11.377V24H0zm12.623 0H24V24H12.623z"/></svg>
-            </div>
-            <span class="integration-name">Windows</span>
-            <small>PowerShell 5.1+</small>
-          </div>
-
-          <div class="integration-cell" data-reveal data-reveal-delay="350" style="--brand: #f6d482;">
-            <div class="brand-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="7 9 11 12 7 15"/><line x1="13" y1="15" x2="17" y2="15"/></svg>
-            </div>
-            <span class="integration-name">Linux</span>
-            <small>HUD + Web UI</small>
+        <div class="agent-pill" style="--brand: #a855f7;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg>
+          <div>
+            <strong>Cursor</strong>
+            <span>~/.cursor/projects</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Spacer Band -->
-    <div class="rail-band dot-surface" aria-hidden="true"></div>
-
-    <!-- FOOTER -->
+    <!-- MINIMAL FOOTER -->
     <footer class="site-footer">
-      <div class="section-inner">
-        <div class="footer-grid">
-          <div class="footer-brand-col">
-            <a href="#top" class="brand-lockup">
-              <img src="assets/logo-transparent.png" alt="Lynxpace" class="brand-logo" width="26" height="26" />
-              <span class="brand-name">Lynxpace</span>
-            </a>
-            <p class="footer-tagline">
-              Open-source local flight tracker &amp; ETA speedometer for AI coding agents. 100% local, zero API keys, zero telemetry.
-            </p>
-          </div>
-
-          <div class="footer-links-col">
-            <h4>PRODUCT</h4>
-            <a href="#preview">Live Preview</a>
-            <a href="#what-is">What is Lynxpace</a>
-            <a href="#get-started">Install</a>
-            <a href="quickstart.html">Quickstart</a>
-          </div>
-
-          <div class="footer-links-col">
-            <h4>AGENTS</h4>
-            <a href="#works-with">Claude Code</a>
-            <a href="#works-with">Codex CLI</a>
-            <a href="#works-with">Antigravity</a>
-            <a href="#works-with">Gemini CLI</a>
-            <a href="#works-with">Cursor</a>
-          </div>
-
-          <div class="footer-links-col">
-            <h4>PROJECT</h4>
-            <a href="https://github.com/Zefa77/ai-eta#readme" target="_blank" rel="noopener">README</a>
-            <a href="https://github.com/Zefa77/ai-eta/blob/main/DESIGN.md" target="_blank" rel="noopener">Design System</a>
-            <a href="https://github.com/Zefa77/ai-eta/blob/main/PRODUCT.md" target="_blank" rel="noopener">Product Spec</a>
-          </div>
-        </div>
-
-        <div class="colophon-bar">
-          <span>Open-source local flight tracker &amp; ETA speedometer for AI coding agents.</span>
-          <span>© 2026</span>
-          <span class="colophon-mark">
-            <img src="assets/logo-transparent.png" alt="" width="16" height="16" />
-            Lynxpace
+      <div class="footer-inner">
+        <a href="#top" class="brand-lockup brand-lockup--sm">
+          <img src="assets/logo-transparent.png" alt="Lynxpace" width="22" height="22" />
+          <span class="brand-wordmark">
+            <span class="brand-wordmark__main">LYNX</span><span class="brand-wordmark__accent">PACE</span>
           </span>
+        </a>
+
+        <div class="footer-links">
+          <a href="quickstart.html">Quickstart</a>
+          <a href="https://github.com/Zefa77/ai-eta" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/Zefa77/ai-eta#readme" target="_blank" rel="noopener">README</a>
+          <a href="https://github.com/Zefa77/ai-eta/blob/main/DESIGN.md" target="_blank" rel="noopener">Design</a>
         </div>
+
+        <span class="footer-copy">100% local · Zero telemetry · © 2026</span>
       </div>
     </footer>
   </main>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
