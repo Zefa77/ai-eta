@@ -6,11 +6,11 @@
 
 **100% local, zero-API-key flight tracker & ETA speedometer for AI coding agents.**
 
-[Website](https://zefa77.github.io/ai-eta/) · [Quickstart](https://zefa77.github.io/ai-eta/quickstart.html) · [Supported Tools](#supported-ai-coding-tools-read-only-local-logs) · [CLI Options](#cli-options)
+[Website](https://zefa77.github.io/lynxpace/) · [Quickstart](https://zefa77.github.io/lynxpace/quickstart.html) · [Supported Tools](#supported-ai-coding-tools-read-only-local-logs) · [CLI Options](#cli-options)
 
 </div>
 
-`Lynxpace` watches your local coding agent transcripts read-only and gives you a live ANSI terminal HUD plus a smooth dark-red & obsidian web dashboard showing what each agent is doing, honest adaptive ETA ranges, wall-clock finish times, phase breakdowns, and tool-by-model speed leaderboards.
+`Lynxpace` watches your local coding agent transcripts read-only and gives you a live ANSI terminal HUD plus an Arctic Ice & obsidian web dashboard showing what each agent is doing, honest adaptive ETA ranges, wall-clock finish times, phase breakdowns, and tool-by-model speed leaderboards.
 
 ---
 

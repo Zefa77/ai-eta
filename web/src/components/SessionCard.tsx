@@ -33,12 +33,25 @@ export function SessionCard({ session }: SessionCardProps) {
                 {session.chatName}
               </h3>
             </div>
-            <code className="session-card__model">{session.model}</code>
+            <div className="session-card__sub-row">
+              <code className="session-card__model">{session.model}</code>
+              {session.repoName && (
+                <>
+                  <span className="sep" aria-hidden="true">·</span>
+                  <span className="session-card__repo">{session.repoName}</span>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="session-card__right">
-          {session.status !== 'running' && (
+          {session.status === 'running' ? (
+            <span className="status-pill status-pill--running">
+              <span className="live-dot" aria-hidden="true" />
+              <span>{session.currentPhase}</span>
+            </span>
+          ) : (
             <span className={`status-pill status-pill--${session.status}`}>
               {session.status === 'waiting' && <IconPause size={12} />}
               {session.status === 'done' && <IconCheck size={12} />}
@@ -55,7 +68,7 @@ export function SessionCard({ session }: SessionCardProps) {
         </div>
       </header>
 
-      {/* 2. Smooth glowing dark-red segmented progress bar */}
+      {/* 2. Smooth glowing Arctic Ice segmented progress bar */}
       <XpProgressBar
         progressPct={session.progressPct}
         status={session.status}

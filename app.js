@@ -440,15 +440,15 @@ void main(void) {
   // 5. One-Command Terminal Launcher Tabs + Copy
   const installModes = {
     demo: {
-      cmd: 'npx github:Zefa77/ai-eta --demo --open',
+      cmd: 'npx github:Zefa77/lynxpace --demo --open',
       hint: 'Replays all 5 coding agents live so you can test the HUD and web dashboard immediately.',
     },
     live: {
-      cmd: 'npx github:Zefa77/ai-eta --open',
+      cmd: 'npx github:Zefa77/lynxpace --open',
       hint: 'Watches your real local sessions read-only and backfills up to 50 runs per tool into ~/.lynxpace/history.db.',
     },
     global: {
-      cmd: 'npm i -g github:Zefa77/ai-eta',
+      cmd: 'npm i -g github:Zefa77/lynxpace',
       hint: 'Installs the lynxpace CLI globally so you can run lynxpace --open from any repo.',
     },
   };
@@ -517,7 +517,7 @@ void main(void) {
     }
 
     try {
-      const res = await fetch('https://api.github.com/repos/Zefa77/ai-eta', {
+      const res = await fetch('https://api.github.com/repos/Zefa77/lynxpace', {
         headers: { Accept: 'application/vnd.github+json' },
       });
       if (!res.ok) return;

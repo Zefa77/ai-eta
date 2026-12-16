@@ -40,40 +40,40 @@ function exportStatsPng(
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Obsidian base
-  ctx.fillStyle = '#09080a';
+  // Midnight obsidian base
+  ctx.fillStyle = '#05070b';
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle top-right crimson atmospheric wash
-  const glow = ctx.createRadialGradient(1040, 110, 20, 1040, 110, 460);
-  glow.addColorStop(0, 'rgba(200, 30, 56, 0.22)');
-  glow.addColorStop(1, 'rgba(9, 8, 10, 0)');
+  // Subtle top-right Arctic Ice atmospheric wash
+  const glow = ctx.createRadialGradient(1040, 110, 20, 1040, 110, 480);
+  glow.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+  glow.addColorStop(1, 'rgba(5, 7, 11, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
 
   // Outer card frame
   drawRoundedRect(ctx, 48, 48, width - 96, height - 96, 24);
-  ctx.fillStyle = '#110e11';
+  ctx.fillStyle = '#0b0f17';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 224, 228, 0.14)';
+  ctx.strokeStyle = 'rgba(186, 220, 255, 0.16)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
   // Brand title
-  ctx.fillStyle = '#f03854';
-  ctx.font = '700 28px Inter, system-ui, sans-serif';
-  ctx.fillText('Lynxpace', 96, 120);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = '700 28px "Space Grotesk", Inter, system-ui, sans-serif';
+  ctx.fillText('LYNXPACE', 96, 120);
 
-  ctx.fillStyle = '#a8999d';
+  ctx.fillStyle = '#98a9be';
   ctx.font = '500 20px Inter, system-ui, sans-serif';
-  ctx.fillText('Local AI Coding Flight Telemetry', 242, 120);
+  ctx.fillText('Local AI Coding Flight Telemetry', 268, 120);
 
   // Level headline
-  ctx.fillStyle = '#f5eff0';
-  ctx.font = '700 58px Inter, system-ui, sans-serif';
+  ctx.fillStyle = '#f3f7fc';
+  ctx.font = '700 58px "Space Grotesk", Inter, system-ui, sans-serif';
   ctx.fillText(`Level ${xp.level}  ·  ${xp.levelTitle}`, 96, 212);
 
-  // Smooth glowing dark-red segmented XP bar
+  // Smooth glowing Arctic Ice segmented XP bar
   const segments = 20;
   const barX = 96;
   const barY = 252;
@@ -88,16 +88,16 @@ function exportStatsPng(
     if (i < filledCount) {
       const ratio = i / Math.max(1, filledCount - 1);
       ctx.fillStyle =
-        ratio > 0.78 ? '#f03854' : ratio > 0.35 ? '#c81e38' : '#7f1424';
+        ratio > 0.78 ? '#7dd3fc' : ratio > 0.35 ? '#38bdf8' : '#0c4a6e';
       ctx.fill();
     } else {
-      ctx.fillStyle = '#1c161b';
+      ctx.fillStyle = '#111723';
       ctx.fill();
     }
   }
 
-  ctx.fillStyle = '#a8999d';
-  ctx.font = '500 20px ui-monospace, SFMono-Regular, monospace';
+  ctx.fillStyle = '#98a9be';
+  ctx.font = '500 20px "JetBrains Mono", ui-monospace, SFMono-Regular, monospace';
   ctx.fillText(
     `${xp.totalXp.toLocaleString()} XP total   •   ${xp.currentLevelXp}/${xp.nextLevelXp} XP to Lv.${xp.level + 1}`,
     96,
@@ -116,11 +116,11 @@ function exportStatsPng(
 
   stats.forEach((st, idx) => {
     const colX = 96 + idx * 340;
-    ctx.fillStyle = '#77686c';
+    ctx.fillStyle = '#64748b';
     ctx.font = '600 15px Inter, system-ui, sans-serif';
     ctx.fillText(st.label, colX, 396);
-    ctx.fillStyle = '#f5eff0';
-    ctx.font = '700 44px Inter, system-ui, sans-serif';
+    ctx.fillStyle = '#f3f7fc';
+    ctx.font = '700 44px "Space Grotesk", Inter, system-ui, sans-serif';
     ctx.fillText(st.value, colX, 452);
   });
 
@@ -129,7 +129,7 @@ function exportStatsPng(
     detectedTools.length > 0
       ? detectedTools.map((t) => TOOL_NAMES[t]).join('  ·  ')
       : 'Antigravity · Codex CLI · Claude Code · Gemini CLI · Cursor';
-  ctx.fillStyle = '#a8999d';
+  ctx.fillStyle = '#98a9be';
   ctx.font = '500 18px Inter, system-ui, sans-serif';
   ctx.fillText(`Tracked locally: ${toolsText}`, 96, 536);
 
