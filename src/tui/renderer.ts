@@ -17,9 +17,9 @@ const FG_AMBER = '\x1b[38;2;245;158;11m';
 const FG_EMERALD = '\x1b[38;2;52;211;153m';
 const FG_TRACK = '\x1b[38;2;24;36;52m';
 
-// Smooth background Braille Lynx watermark colors (subtle, never fights foreground text)
-const FG_WATERMARK_BODY = '\x1b[38;2;28;46;68m';
-const FG_WATERMARK_GLOW = '\x1b[38;2;76;70;46m';
+// Background Braille Lynx watermark colors (subtle Arctic Ice body + warm gold visor/eye glint)
+const FG_WATERMARK_BODY = '\x1b[38;2;34;56;82m';
+const FG_WATERMARK_GLOW = '\x1b[38;2;108;94;56m';
 
 const ICE_STOPS = [
   '\x1b[38;2;12;74;110m',
@@ -53,6 +53,12 @@ function truncatePlain(text: string, maxLen: number): string {
   if (maxLen <= 1) return '';
   if (text.length <= maxLen) return text;
   return `${text.slice(0, Math.max(1, maxLen - 1))}…`;
+}
+
+function padRightVisible(text: string, width: number): string {
+  const len = visibleLen(text);
+  if (len >= width) return text;
+  return text + ' '.repeat(width - len);
 }
 
 function splitRow(left: string, right: string, width: number): string {
@@ -90,72 +96,56 @@ function parseStyledCells(text: string, width: number): StyledCell[] {
   return cells;
 }
 
-function compositeRowWithBackdrop(
+function renderCellsToAnsi(cells: StyledCell[]): string {
+  let out = '';
+  let currentAnsi = '';
+  for (const cell of cells) {
+    if (cell.ansi !== currentAnsi) {
+      out += cell.ansi === '' ? RESET : RESET + cell.ansi;
+      currentAnsi = cell.ansi;
+    }
+    out += cell.ch;
+  }
+  if (currentAnsi !== '') out += RESET;
+  return out;
+}
+
+function compositeZoneWithBackdrop(
   content: string,
-  fullWidth: number,
-  padX: number,
+  zoneWidth: number,
   wmChars: string | null,
   wmTones: string | null
 ): string {
-  const innerWidth = fullWidth - padX * 2;
-  const paddedContent = ' '.repeat(padX) + content;
-  const cells = parseStyledCells(paddedContent, fullWidth);
-
+  const cells = parseStyledCells(content, zoneWidth);
   if (!wmChars || !wmTones) {
-    let out = '';
-    let currentAnsi = '';
-    for (let col = 0; col < fullWidth; col++) {
-      const cell = cells[col];
-      if (cell.ansi !== currentAnsi) {
-        out += cell.ansi === '' ? RESET : RESET + cell.ansi;
-        currentAnsi = cell.ansi;
-      }
-      out += cell.ch;
-    }
-    if (currentAnsi !== '') out += RESET;
-    return out;
+    return renderCellsToAnsi(cells);
   }
 
   const wmWidth = wmChars.length;
-  const startCol = Math.floor((fullWidth - wmWidth) / 2);
+  const startCol = Math.floor((zoneWidth - wmWidth) / 2);
 
-  // Protect foreground text runs + 1-cell breathing margin so watermark never cuts into words
+  // Snapshot original foreground occupancy BEFORE painting watermark
+  const origBusy = cells.map((c) => c.ch !== ' ');
   const isProtected = (col: number): boolean => {
-    if (cells[col].ch !== ' ') return true;
-    const leftBusy = col > 0 && cells[col - 1].ch !== ' ';
-    const rightBusy = col < fullWidth - 1 && cells[col + 1].ch !== ' ';
+    if (origBusy[col]) return true;
+    const leftBusy = col > 0 && origBusy[col - 1];
+    const rightBusy = col < zoneWidth - 1 && origBusy[col + 1];
     return leftBusy || rightBusy;
   };
 
-  let out = '';
-  let currentAnsi = '';
-
-  for (let col = 0; col < fullWidth; col++) {
-    const cell = cells[col];
+  for (let col = 0; col < zoneWidth; col++) {
     const wmIdx = col - startCol;
     const wmChar = wmIdx >= 0 && wmIdx < wmWidth ? wmChars[wmIdx] : ' ';
     const wmTone = wmIdx >= 0 && wmIdx < wmWidth ? wmTones[wmIdx] : ' ';
-
-    let ch = cell.ch;
-    let targetAnsi = cell.ansi;
-
     if (!isProtected(col) && wmChar !== ' ') {
-      ch = wmChar;
-      targetAnsi = wmTone === 'e' ? FG_WATERMARK_GLOW : FG_WATERMARK_BODY;
+      cells[col] = {
+        ch: wmChar,
+        ansi: wmTone === 'e' ? FG_WATERMARK_GLOW : FG_WATERMARK_BODY,
+      };
     }
-
-    if (targetAnsi !== currentAnsi) {
-      out += targetAnsi === '' ? RESET : RESET + targetAnsi;
-      currentAnsi = targetAnsi;
-    }
-    out += ch;
   }
 
-  if (currentAnsi !== '') {
-    out += RESET;
-  }
-  void innerWidth;
-  return out;
+  return renderCellsToAnsi(cells);
 }
 
 export function formatDurationShort(ms: number): string {
@@ -229,7 +219,7 @@ function renderSmoothBar(
   return out;
 }
 
-function renderSessionBlock(s: ActiveSessionView, contentWidth: number): string[] {
+function renderCompactSession(s: ActiveSessionView, colWidth: number): string[] {
   const pct = `${Math.round(s.progressPct)}%`;
   const pctColor =
     s.status === 'done'
@@ -240,41 +230,79 @@ function renderSessionBlock(s: ActiveSessionView, contentWidth: number): string[
           ? FG_ROSE
           : FG_ICE_BRIGHT;
 
-  let rightMeta: string;
+  const pctRight = `${BOLD}${pctColor}${pct}${RESET}`;
+  const maxTitleLeft = Math.max(16, colWidth - visibleLen(pctRight) - 3);
+  const titlePlain = `${s.toolDisplayName} · ${s.chatName}`;
+  const leftTitle =
+    titlePlain.length <= maxTitleLeft
+      ? `${BOLD}${FG_WHITE}${s.toolDisplayName}${RESET} ${FG_MUTED}·${RESET} ${FG_SECONDARY}${s.chatName}${RESET}`
+      : `${BOLD}${FG_WHITE}${s.toolDisplayName}${RESET} ${FG_MUTED}·${RESET} ${FG_SECONDARY}${truncatePlain(s.chatName, Math.max(8, maxTitleLeft - s.toolDisplayName.length - 3))}${RESET}`;
+
+  const row1 = splitRow(leftTitle, pctRight, colWidth);
+
+  let etaRight: string;
   if (s.status === 'done') {
-    rightMeta = `${FG_EMERALD}${BOLD}✓ Done${RESET} ${FG_MUTED}in ${formatDurationShort(s.elapsedMs)}${RESET}`;
+    etaRight = `${FG_EMERALD}${BOLD}✓ Done${RESET} ${FG_MUTED}${formatDurationShort(s.elapsedMs)}${RESET}`;
   } else if (s.status === 'waiting') {
-    rightMeta = `${FG_AMBER}${BOLD}Waiting for you${RESET}   ${BOLD}${pctColor}${pct}${RESET}`;
+    etaRight = `${FG_AMBER}${BOLD}Waiting for you${RESET}`;
   } else if (s.status === 'overrunning') {
     const overM = Math.max(1, Math.round(s.overrunMs / 60_000));
-    rightMeta = `${FG_ROSE_SOFT}Overrunning (+${overM}m)${RESET}   ${BOLD}${pctColor}${pct}${RESET}`;
+    etaRight = `${FG_ROSE_SOFT}Overrunning (+${overM}m)${RESET}`;
   } else {
-    rightMeta = `${FG_WHITE}${formatEtaShort(s.etaMinMs, s.etaMaxMs)}${RESET} ${FG_MUTED}· ${formatWallClock(s.finishAtIso)}${RESET}   ${BOLD}${pctColor}${pct}${RESET}`;
+    etaRight = `${FG_WHITE}${formatEtaShort(s.etaMinMs, s.etaMaxMs)}${RESET} ${FG_MUTED}· ${formatWallClock(s.finishAtIso)}${RESET}`;
   }
 
-  const maxLeft = Math.max(16, contentWidth - visibleLen(rightMeta) - 4);
-  const titlePlain = `${s.toolDisplayName}  ·  ${s.chatName}`;
-  const leftTitle =
-    titlePlain.length <= maxLeft
-      ? `${BOLD}${FG_WHITE}${s.toolDisplayName}${RESET}  ${FG_MUTED}·${RESET}  ${FG_SECONDARY}${s.chatName}${RESET}`
-      : `${BOLD}${FG_WHITE}${s.toolDisplayName}${RESET}  ${FG_MUTED}·${RESET}  ${FG_SECONDARY}${truncatePlain(s.chatName, Math.max(8, maxLeft - s.toolDisplayName.length - 5))}${RESET}`;
-
-  const row1 = splitRow(leftTitle, rightMeta, contentWidth);
-  const row2 = renderSmoothBar(s.progressPct, contentWidth, s.status);
+  const barWidth = Math.max(14, Math.min(28, colWidth - visibleLen(etaRight) - 3));
+  const row2 = splitRow(renderSmoothBar(s.progressPct, barWidth, s.status), etaRight, colWidth);
 
   const phaseTag = `${FG_ICE_CORE}${s.currentPhase}${RESET}`;
-  const modelPlain = truncatePlain(s.model, 28);
-  const maxTask = Math.max(12, contentWidth - modelPlain.length - s.currentPhase.length - 8);
-  const row3Left = `${phaseTag}  ${FG_MUTED}·  ${truncatePlain(s.currentTask, maxTask)}${RESET}`;
+  const modelPlain = truncatePlain(s.model, Math.min(22, Math.floor(colWidth * 0.42)));
+  const maxTask = Math.max(10, colWidth - modelPlain.length - s.currentPhase.length - 6);
+  const row3Left = `${phaseTag} ${FG_MUTED}· ${truncatePlain(s.currentTask, maxTask)}${RESET}`;
   const row3Right = `${FG_MUTED}${modelPlain}${RESET}`;
-  const row3 = splitRow(row3Left, row3Right, contentWidth);
+  const row3 = splitRow(row3Left, row3Right, colWidth);
 
   return [row1, row2, row3];
 }
 
+function buildRightSummaryLines(snapshot: DashboardSnapshot, rightWidth: number): string[] {
+  const lines: string[] = [];
+
+  if (snapshot.activeCount >= 2 && snapshot.allDoneByIso) {
+    lines.push(
+      `${FG_MUTED}ALL DONE BY${RESET}   ${FG_ICE_BRIGHT}${BOLD}${formatWallClock(snapshot.allDoneByIso)}${RESET}`
+    );
+  } else if (snapshot.sessions.length === 1 && snapshot.sessions[0].finishAtIso) {
+    lines.push(
+      `${FG_MUTED}DONE AROUND${RESET}   ${FG_ICE_BRIGHT}${BOLD}${formatWallClock(snapshot.sessions[0].finishAtIso)}${RESET}`
+    );
+  } else {
+    lines.push(`${FG_MUTED}STATUS${RESET}        ${FG_SECONDARY}Watching local logs${RESET}`);
+  }
+
+  const waitingPart =
+    snapshot.waitingCount > 0
+      ? `  ${FG_MUTED}·${RESET}  ${FG_AMBER}${snapshot.waitingCount} waiting${RESET}`
+      : '';
+  lines.push(
+    `${FG_WHITE}${BOLD}${snapshot.activeCount}${RESET} ${FG_SECONDARY}running${RESET}${waitingPart}`
+  );
+
+  const accVal =
+    snapshot.accuracy7d.accuracyPct !== null
+      ? `${FG_EMERALD}${BOLD}${snapshot.accuracy7d.accuracyPct}%${RESET} ${FG_MUTED}7d ETA accuracy${RESET}`
+      : `${FG_MUTED}Calibrating 7d accuracy${RESET}`;
+  lines.push(accVal);
+
+  const xpLine = `${FG_ICE_CORE}Lv.${snapshot.xp.level}${RESET} ${FG_SECONDARY}${truncatePlain(snapshot.xp.levelTitle, Math.max(10, rightWidth - 18))}${RESET} ${FG_MUTED}· ${snapshot.xp.totalHours}h${RESET}`;
+  lines.push(xpLine);
+
+  return lines;
+}
+
 export function renderHudFrame(
   snapshot: DashboardSnapshot,
-  cols: number = 104,
+  cols: number = 110,
   dashboardUrl: string = 'http://localhost:4310',
   rows: number = 28
 ): string {
@@ -282,10 +310,14 @@ export function renderHudFrame(
   const padX = width >= 88 ? 4 : 2;
   const contentWidth = width - padX * 2;
   const targetRows = Math.max(24, rows - 1);
+  const pad = ' '.repeat(padX);
+
+  const wrapLine = (inner: string): string =>
+    renderCellsToAnsi(parseStyledCells(`${pad}${inner}`, width));
 
   const lines: string[] = [];
 
-  // 1. Borderless full-width top header (airy, zero box walls)
+  // 1. Borderless top bar
   const modeTag =
     snapshot.mode === 'demo'
       ? `${FG_ICE_BRIGHT}DEMO${RESET}`
@@ -303,80 +335,115 @@ export function renderHudFrame(
   const heroLeft = `${FG_ICE_CORE}${BOLD}◆${RESET} ${BOLD}${FG_WHITE}LYNX${FG_ICE_BRIGHT}PACE${RESET}   ${modeTag}`;
   const hairline = `${FG_HAIRLINE}${'─'.repeat(contentWidth)}${RESET}`;
 
-  lines.push(compositeRowWithBackdrop('', width, padX, null, null));
-  lines.push(compositeRowWithBackdrop(splitRow(heroLeft, heroRight, contentWidth), width, padX, null, null));
-  lines.push(compositeRowWithBackdrop(hairline, width, padX, null, null));
+  lines.push(wrapLine(''));
+  lines.push(wrapLine(splitRow(heroLeft, heroRight, contentWidth)));
+  lines.push(wrapLine(hairline));
 
-  // 2. Open full-viewport body with generous breathing room & centered Braille Lynx backdrop
-  const bodyRows: string[] = [];
-  const chromeRows = 5; // top blank + header + hairline + bottom hairline + footer
-  const minBodyRows = Math.max(LYNX_BACKDROP_CHARS.length, targetRows - chromeRows);
+  const chromeRows = 5;
+  const minBodyRows = Math.max(LYNX_BACKDROP_CHARS.length + 4, targetRows - chromeRows);
 
-  if (snapshot.sessions.length === 0) {
-    const emptyBlock = [
-      `${FG_WHITE}${BOLD}Watching local AI coding sessions…${RESET}`,
-      '',
-      `${FG_SECONDARY}Start a prompt in Antigravity, Codex, Claude Code, Gemini CLI, or Cursor.${RESET}`,
-      `${FG_MUTED}Or preview right away:  ${FG_ICE_BRIGHT}npx github:Zefa77/lynxpace --demo${RESET}`,
-    ];
-    const topPad = Math.max(2, Math.floor((minBodyRows - emptyBlock.length) / 2));
-    for (let i = 0; i < topPad; i++) bodyRows.push('');
-    for (const row of emptyBlock) bodyRows.push(row);
-    while (bodyRows.length < minBodyRows) bodyRows.push('');
-  } else {
-    const visible = snapshot.sessions.slice(0, 4);
-    const sessionGap = visible.length <= 3 ? 2 : 1;
+  // 2. Asymmetric Cockpit split on standard/wide terminals (>= 84 cols)
+  const useSplit = width >= 84;
 
-    // Top breathing room before first session
-    bodyRows.push('');
-    bodyRows.push('');
+  if (useSplit) {
+    const gutter = 5;
+    const rightWidth = Math.max(36, Math.min(40, Math.floor(contentWidth * 0.38)));
+    const leftWidth = contentWidth - rightWidth - gutter;
 
-    visible.forEach((session, idx) => {
-      for (const line of renderSessionBlock(session, contentWidth)) {
-        bodyRows.push(line);
-      }
-      if (idx < visible.length - 1) {
-        for (let g = 0; g < sessionGap; g++) bodyRows.push('');
-      }
-    });
-
-    if (snapshot.sessions.length > visible.length) {
-      bodyRows.push('');
-      bodyRows.push(
-        `${FG_MUTED}+${snapshot.sessions.length - visible.length} more active — open ${dashboardUrl}${RESET}`
+    // Build left column: active agents with compact bars & generous spacing
+    const leftRows: string[] = [];
+    if (snapshot.sessions.length === 0) {
+      leftRows.push('');
+      leftRows.push('');
+      leftRows.push(`${FG_WHITE}${BOLD}Watching local AI coding sessions…${RESET}`);
+      leftRows.push('');
+      leftRows.push(
+        `${FG_SECONDARY}${truncatePlain('Start a prompt in Antigravity, Codex, Claude Code, Gemini CLI, or Cursor.', leftWidth)}${RESET}`
       );
+      leftRows.push('');
+      leftRows.push(
+        `${FG_MUTED}Preview: ${FG_ICE_BRIGHT}npx github:Zefa77/lynxpace --demo${RESET}`
+      );
+    } else {
+      const visible = snapshot.sessions.slice(0, 4);
+      const gapRows = visible.length <= 3 ? 2 : 1;
+      leftRows.push('');
+      visible.forEach((session, idx) => {
+        for (const row of renderCompactSession(session, leftWidth)) {
+          leftRows.push(row);
+        }
+        if (idx < visible.length - 1) {
+          for (let g = 0; g < gapRows; g++) leftRows.push('');
+        }
+      });
+      if (snapshot.sessions.length > visible.length) {
+        leftRows.push('');
+        leftRows.push(
+          `${FG_MUTED}+${snapshot.sessions.length - visible.length} more active — open ${dashboardUrl}${RESET}`
+        );
+      }
     }
 
-    while (bodyRows.length < minBodyRows) {
-      bodyRows.push('');
+    const summaryLines = buildRightSummaryLines(snapshot, rightWidth);
+    const bodyHeight = Math.max(minBodyRows, leftRows.length + 1, LYNX_BACKDROP_CHARS.length + summaryLines.length + 2);
+
+    // Position the Braille Lynx cleanly in the upper/center right stage, unobstructed
+    const lynxTop = 1;
+    // Pin summary telemetry cleanly below the Lynx on the right stage
+    const summaryTop = Math.max(lynxTop + LYNX_BACKDROP_CHARS.length + 1, bodyHeight - summaryLines.length - 1);
+
+    const gutterStr = ' '.repeat(gutter);
+
+    for (let r = 0; r < bodyHeight; r++) {
+      const leftText = leftRows[r] ?? '';
+      const leftRendered = renderCellsToAnsi(parseStyledCells(padRightVisible(leftText, leftWidth), leftWidth));
+
+      const wmIdx = r - lynxTop;
+      const wmChars = wmIdx >= 0 && wmIdx < LYNX_BACKDROP_CHARS.length ? LYNX_BACKDROP_CHARS[wmIdx] : null;
+      const wmTones = wmIdx >= 0 && wmIdx < LYNX_BACKDROP_TONES.length ? LYNX_BACKDROP_TONES[wmIdx] : null;
+
+      const sumIdx = r - summaryTop;
+      const rightText = sumIdx >= 0 && sumIdx < summaryLines.length ? summaryLines[sumIdx] : '';
+      const rightRendered = compositeZoneWithBackdrop(rightText, rightWidth, wmChars, wmTones);
+
+      lines.push(wrapLine(`${leftRendered}${gutterStr}${rightRendered}`));
     }
+  } else {
+    // Compact single-column fallback for narrow terminals (< 84 cols)
+    const bodyRows: string[] = [];
+    if (snapshot.sessions.length === 0) {
+      bodyRows.push('');
+      bodyRows.push(`${FG_WHITE}${BOLD}Watching local AI coding sessions…${RESET}`);
+      bodyRows.push(`${FG_SECONDARY}${truncatePlain('Start a prompt in any supported coding agent.', contentWidth)}${RESET}`);
+      bodyRows.push(`${FG_MUTED}Preview: ${FG_ICE_BRIGHT}npx github:Zefa77/lynxpace --demo${RESET}`);
+    } else {
+      bodyRows.push('');
+      snapshot.sessions.slice(0, 4).forEach((session, idx, arr) => {
+        for (const row of renderCompactSession(session, contentWidth)) {
+          bodyRows.push(row);
+        }
+        if (idx < arr.length - 1) bodyRows.push('');
+      });
+    }
+
+    while (bodyRows.length < minBodyRows) bodyRows.push('');
+    const wmStart = Math.floor((bodyRows.length - LYNX_BACKDROP_CHARS.length) / 2);
+
+    bodyRows.forEach((rowContent, idx) => {
+      const wmIdx = idx - wmStart;
+      const wmChars = wmIdx >= 0 && wmIdx < LYNX_BACKDROP_CHARS.length ? LYNX_BACKDROP_CHARS[wmIdx] : null;
+      const wmTones = wmIdx >= 0 && wmIdx < LYNX_BACKDROP_TONES.length ? LYNX_BACKDROP_TONES[wmIdx] : null;
+      const rendered = compositeZoneWithBackdrop(rowContent, contentWidth, wmChars, wmTones);
+      lines.push(wrapLine(rendered));
+    });
   }
 
-  const wmStartRow = Math.floor((bodyRows.length - LYNX_BACKDROP_CHARS.length) / 2);
-
-  bodyRows.forEach((rowContent, idx) => {
-    const wmIdx = idx - wmStartRow;
-    const wmChars =
-      wmIdx >= 0 && wmIdx < LYNX_BACKDROP_CHARS.length
-        ? LYNX_BACKDROP_CHARS[wmIdx]
-        : null;
-    const wmTones =
-      wmIdx >= 0 && wmIdx < LYNX_BACKDROP_TONES.length
-        ? LYNX_BACKDROP_TONES[wmIdx]
-        : null;
-    lines.push(compositeRowWithBackdrop(rowContent, width, padX, wmChars, wmTones));
-  });
-
   // 3. Borderless pinned bottom status bar
-  lines.push(compositeRowWithBackdrop(hairline, width, padX, null, null));
+  lines.push(wrapLine(hairline));
   const muteText = snapshot.muted ? 'M Unmute' : 'M Mute';
-  const xpTag =
-    snapshot.accuracy7d.accuracyPct !== null
-      ? `Lv.${snapshot.xp.level} · ${snapshot.accuracy7d.accuracyPct}% 7d accuracy`
-      : `Lv.${snapshot.xp.level}`;
-  const footLeft = `${FG_MUTED}[${muteText}]   [Q Quit]   ${FG_SECONDARY}${xpTag}${RESET}`;
+  const footLeft = `${FG_MUTED}[${muteText}]   [Q Quit]${RESET}`;
   const footRight = `${FG_MUTED}${truncatePlain(dashboardUrl, Math.max(18, contentWidth - visibleLen(footLeft) - 2))}${RESET}`;
-  lines.push(compositeRowWithBackdrop(splitRow(footLeft, footRight, contentWidth), width, padX, null, null));
+  lines.push(wrapLine(splitRow(footLeft, footRight, contentWidth)));
 
   return lines.join('\n');
 }

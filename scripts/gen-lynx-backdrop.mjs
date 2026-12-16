@@ -69,9 +69,9 @@ for (let y = 0; y < height; y++) {
 const cropW = maxX - minX + 1;
 const cropH = maxY - minY + 1;
 
-// 44 cols x 22 rows -> 88x88 subpixel Braille canvas
-const cols = 44;
-const rows = 22;
+// 36 cols x 18 rows -> 72x72 subpixel Braille canvas (fits cleanly in right cockpit stage)
+const cols = 36;
+const rows = 18;
 const pw = cols * 2;
 const ph = rows * 4;
 const dotBits = [
