@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quickstart — Lynxpace</title>
+  <meta name="description" content="Launch Lynxpace in under a minute. One command to track live ETAs and speed across Antigravity, Codex CLI, Claude Code, Gemini CLI, and Cursor." />
+
+  <link rel="icon" href="assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css?v=1" />
+  <link rel="stylesheet" href="quickstart.css?v=1" />
+</head>
+<body class="dot-surface">
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-lockup" aria-label="Lynxpace Home">
+        <img src="assets/logo-transparent.png" alt="Lynxpace mascot" class="brand-logo" width="30" height="30" />
+        <span class="brand-name">Lynxpace</span>
+      </a>
+
+      <div class="header-actions">
+        <a href="index.html" class="nav-cta">← Home</a>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch color theme" title="Toggle light/dark mode">
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="quickstart-main">
+    <div class="quickstart-container">
+      <div class="qs-header" data-reveal>
+        <h1 class="qs-title"><span class="slash-prefix">//</span>Quickstart<span class="terminal-cursor" aria-hidden="true">█</span></h1>
+        <p class="qs-lead">About sixty seconds. One command in any terminal — macOS, Windows, or Linux. Zero API keys.</p>
+      </div>
+
+      <div class="qs-steps">
+        <section class="qs-card" data-reveal data-reveal-delay="60">
+          <div class="qs-card-head">
+            <span class="qs-step-label">1 · PREVIEW INSTANTLY (--DEMO)</span>
+          </div>
+          <div class="qs-card-body">
+            <p>Requires Node.js 22+. Launches both the ANSI terminal HUD and the local web dashboard simulating all 5 AI coding tools live.</p>
+            <div class="term-block">
+              <div class="term-block-head">
+                <span class="term-block-lang">TERMINAL</span>
+                <button type="button" class="pill-copy-btn" data-copy="npx github:Zefa77/ai-eta --demo --open">COPY</button>
+              </div>
+              <pre class="term-block-code"><code>npx github:Zefa77/ai-eta --demo --open</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section class="qs-card" data-reveal data-reveal-delay="120">
+          <div class="qs-card-head">
+            <span class="qs-step-label">2 · WATCH YOUR REAL LOCAL SESSIONS</span>
+          </div>
+          <div class="qs-card-body">
+            <p>Auto-discovers Antigravity, Codex CLI, Claude Code, Gemini CLI, and Cursor logs read-only and backfills up to 50 sessions per tool into <code>~/.lynxpace/history.db</code>.</p>
+            <div class="term-block">
+              <div class="term-block-head">
+                <span class="term-block-lang">TERMINAL</span>
+                <button type="button" class="pill-copy-btn" data-copy="npx github:Zefa77/ai-eta --open">COPY</button>
+              </div>
+              <pre class="term-block-code"><code>npx github:Zefa77/ai-eta --open</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section class="qs-card" data-reveal data-reveal-delay="180">
+          <div class="qs-card-head">
+            <span class="qs-step-label">3 · INSTALL GLOBALLY (OPTIONAL)</span>
+          </div>
+          <div class="qs-card-body">
+            <p>Install once to run <code>lynxpace</code> from any project folder.</p>
+            <div class="term-block">
+              <div class="term-block-head">
+                <span class="term-block-lang">TERMINAL</span>
+                <button type="button" class="pill-copy-btn" data-copy="npm i -g github:Zefa77/ai-eta">COPY</button>
+              </div>
+              <pre class="term-block-code"><code>npm i -g github:Zefa77/ai-eta</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section class="qs-card" data-reveal data-reveal-delay="240">
+          <div class="qs-card-head">
+            <span class="qs-step-label">CLI OPTIONS</span>
+          </div>
+          <div class="qs-card-body">
+            <ul class="qs-flags">
+              <li><code>--demo</code> — Replay simulated live sessions across all 5 AI tools</li>
+              <li><code>--open</code> — Open the local web dashboard automatically in your browser</li>
+              <li><code>-p, --port &lt;n&gt;</code> — Set local web dashboard port (default <code>4310</code>, auto-falls back if busy)</li>
+              <li><code>--mute</code> — Mute completion and waiting-for-user chimes (or press <code>m</code> anytime)</li>
+              <li><code>--no-hud</code> — Run only the web dashboard without the terminal HUD</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>
