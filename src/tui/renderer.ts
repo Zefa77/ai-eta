@@ -4,42 +4,86 @@ import { LYNX_BACKDROP_CHARS, LYNX_BACKDROP_TONES } from './lynxBackdrop.js';
 const RESET = '\x1b[0m';
 const BOLD = '\x1b[1m';
 
-// Arctic Ice & Midnight Obsidian ANSI palette
-const FG_WHITE = '\x1b[38;2;243;247;252m';
-const FG_SECONDARY = '\x1b[38;2;152;169;190m';
-const FG_MUTED = '\x1b[38;2;100;116;139m';
-const FG_HAIRLINE = '\x1b[38;2;26;42;62m';
-const FG_ICE_BRIGHT = '\x1b[38;2;125;211;252m';
-const FG_ICE_CORE = '\x1b[38;2;56;189;248m';
-const FG_ROSE = '\x1b[38;2;244;63;94m';
+// Snow Country palette (inspired by #D6DADF -> #C7CDD4 -> #99A2AC -> #596068 -> #252A32)
+const FG_WHITE = '\x1b[38;2;246;248;251m';
+const FG_SECONDARY = '\x1b[38;2;214;218;223m'; // #D6DADF
+const FG_MUTED = '\x1b[38;2;153;162;172m';     // #99A2AC
+const FG_HAIRLINE = '\x1b[38;2;118;126;136m';
+const FG_ICE_BRIGHT = '\x1b[38;2;165;230;255m';
+const FG_ICE_CORE = '\x1b[38;2;96;205;252m';
+const FG_ROSE = '\x1b[38;2;251;113;133m';
 const FG_ROSE_SOFT = '\x1b[38;2;253;164;175m';
-const FG_AMBER = '\x1b[38;2;245;158;11m';
-const FG_EMERALD = '\x1b[38;2;52;211;153m';
-const FG_TRACK = '\x1b[38;2;24;36;52m';
+const FG_AMBER = '\x1b[38;2;251;191;36m';
+const FG_EMERALD = '\x1b[38;2;74;222;128m';
+const FG_TRACK = '\x1b[38;2;89;96;104m';       // #596068
 
-// Background Braille Lynx watermark colors (subtle Arctic Ice body + warm gold visor/eye glint)
-const FG_WATERMARK_BODY = '\x1b[38;2;34;56;82m';
-const FG_WATERMARK_GLOW = '\x1b[38;2;108;94;56m';
+// Smooth vertical background gradient stops: Snow Country misty slate (#596068) -> deep obsidian (#252A32 -> #181C22)
+const BG_GRADIENT_STOPS: ReadonlyArray<[number, number, number]> = [
+  [89, 96, 104],   // 0%   #596068
+  [68, 74, 82],    // 25%  mid mist-slate
+  [50, 56, 65],    // 50%  cool slate
+  [37, 42, 50],    // 75%  #252A32
+  [24, 28, 34],    // 100% deep winter obsidian
+];
+
+// Frosted Snow Country Lynx watermark gradient stops (#D6DADF -> #C7CDD4 -> #99A2AC -> #596068)
+const LYNX_GRADIENT_STOPS: ReadonlyArray<[number, number, number]> = [
+  [184, 191, 200], // top ears (softened #C7CDD4)
+  [153, 162, 172], // head/visor (#99A2AC)
+  [120, 128, 138], // torso
+  [92, 100, 110],  // paws (#596068)
+];
+
+const FG_WATERMARK_GLOW = '\x1b[38;2;214;218;223m'; // #D6DADF frosted glint on eyes & >> chevrons
 
 const ICE_STOPS = [
-  '\x1b[38;2;12;74;110m',
-  '\x1b[38;2;14;116;166m',
-  '\x1b[38;2;14;165;233m',
-  '\x1b[38;2;56;189;248m',
-  '\x1b[38;2;96;205;252m',
-  '\x1b[38;2;125;211;252m',
+  '\x1b[38;2;56;152;212m',
+  '\x1b[38;2;72;176;232m',
+  '\x1b[38;2;96;200;248m',
+  '\x1b[38;2;130;218;252m',
+  '\x1b[38;2;175;234;255m',
+  '\x1b[38;2;214;238;252m',
 ];
 
 const ROSE_STOPS = [
-  '\x1b[38;2;136;19;55m',
   '\x1b[38;2;190;18;60m',
   '\x1b[38;2;225;29;72m',
   '\x1b[38;2;244;63;94m',
   '\x1b[38;2;251;113;133m',
   '\x1b[38;2;253;164;175m',
+  '\x1b[38;2;254;205;211m',
 ];
 
 const ANSI_RE = /\x1b\[[0-9;]*m/g;
+
+function lerpRgb(
+  stops: ReadonlyArray<[number, number, number]>,
+  t: number
+): [number, number, number] {
+  const clamped = Math.max(0, Math.min(1, t));
+  const scaled = clamped * (stops.length - 1);
+  const idx = Math.min(stops.length - 2, Math.floor(scaled));
+  const frac = scaled - idx;
+  const a = stops[idx];
+  const b = stops[idx + 1];
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * frac),
+    Math.round(a[1] + (b[1] - a[1]) * frac),
+    Math.round(a[2] + (b[2] - a[2]) * frac),
+  ];
+}
+
+function rowBgAnsi(rowIdx: number, totalRows: number): string {
+  const t = totalRows > 1 ? rowIdx / (totalRows - 1) : 0;
+  const [r, g, b] = lerpRgb(BG_GRADIENT_STOPS, t);
+  return `\x1b[48;2;${r};${g};${b}m`;
+}
+
+function lynxBodyAnsi(wmIdx: number, wmTotal: number): string {
+  const t = wmTotal > 1 ? wmIdx / (wmTotal - 1) : 0;
+  const [r, g, b] = lerpRgb(LYNX_GRADIENT_STOPS, t);
+  return `\x1b[38;2;${r};${g};${b}m`;
+}
 
 export function stripAnsi(text: string): string {
   return text.replace(ANSI_RE, '');
@@ -96,29 +140,29 @@ function parseStyledCells(text: string, width: number): StyledCell[] {
   return cells;
 }
 
-function renderCellsToAnsi(cells: StyledCell[]): string {
-  let out = '';
+function renderCellsWithBg(cells: StyledCell[], bgAnsi: string): string {
+  let out = bgAnsi;
   let currentAnsi = '';
   for (const cell of cells) {
     if (cell.ansi !== currentAnsi) {
-      out += cell.ansi === '' ? RESET : RESET + cell.ansi;
+      out += cell.ansi === '' ? `${RESET}${bgAnsi}` : `${RESET}${bgAnsi}${cell.ansi}`;
       currentAnsi = cell.ansi;
     }
     out += cell.ch;
   }
-  if (currentAnsi !== '') out += RESET;
-  return out;
+  return `${out}${RESET}`;
 }
 
-function compositeZoneWithBackdrop(
+function compositeZoneCells(
   content: string,
   zoneWidth: number,
   wmChars: string | null,
-  wmTones: string | null
-): string {
+  wmTones: string | null,
+  wmBodyAnsi: string
+): StyledCell[] {
   const cells = parseStyledCells(content, zoneWidth);
   if (!wmChars || !wmTones) {
-    return renderCellsToAnsi(cells);
+    return cells;
   }
 
   const wmWidth = wmChars.length;
@@ -140,12 +184,12 @@ function compositeZoneWithBackdrop(
     if (!isProtected(col) && wmChar !== ' ') {
       cells[col] = {
         ch: wmChar,
-        ansi: wmTone === 'e' ? FG_WATERMARK_GLOW : FG_WATERMARK_BODY,
+        ansi: wmTone === 'e' ? FG_WATERMARK_GLOW : wmBodyAnsi,
       };
     }
   }
 
-  return renderCellsToAnsi(cells);
+  return cells;
 }
 
 export function formatDurationShort(ms: number): string {
@@ -242,7 +286,7 @@ function renderCompactSession(s: ActiveSessionView, colWidth: number): string[] 
 
   let etaRight: string;
   if (s.status === 'done') {
-    etaRight = `${FG_EMERALD}${BOLD}✓ Done${RESET} ${FG_MUTED}${formatDurationShort(s.elapsedMs)}${RESET}`;
+    etaRight = `${FG_EMERALD}${BOLD}✓ Done${RESET} ${FG_SECONDARY}${formatDurationShort(s.elapsedMs)}${RESET}`;
   } else if (s.status === 'waiting') {
     etaRight = `${FG_AMBER}${BOLD}Waiting for you${RESET}`;
   } else if (s.status === 'overrunning') {
@@ -310,12 +354,15 @@ export function renderHudFrame(
   const padX = width >= 88 ? 4 : 2;
   const contentWidth = width - padX * 2;
   const targetRows = Math.max(24, rows - 1);
-  const pad = ' '.repeat(padX);
+  const padCells: StyledCell[] = Array.from({ length: padX }, () => ({ ch: ' ', ansi: '' }));
 
-  const wrapLine = (inner: string): string =>
-    renderCellsToAnsi(parseStyledCells(`${pad}${inner}`, width));
+  // Build every frame row as StyledCell[] first, then paint the smooth vertical Snow Country background gradient across all rows
+  const frameCellRows: StyledCell[][] = [];
 
-  const lines: string[] = [];
+  const pushPlainRow = (inner: string): void => {
+    const innerCells = parseStyledCells(padRightVisible(inner, contentWidth), contentWidth);
+    frameCellRows.push([...padCells, ...innerCells, ...padCells]);
+  };
 
   // 1. Borderless top bar
   const modeTag =
@@ -335,9 +382,9 @@ export function renderHudFrame(
   const heroLeft = `${FG_ICE_CORE}${BOLD}◆${RESET} ${BOLD}${FG_WHITE}LYNX${FG_ICE_BRIGHT}PACE${RESET}   ${modeTag}`;
   const hairline = `${FG_HAIRLINE}${'─'.repeat(contentWidth)}${RESET}`;
 
-  lines.push(wrapLine(''));
-  lines.push(wrapLine(splitRow(heroLeft, heroRight, contentWidth)));
-  lines.push(wrapLine(hairline));
+  pushPlainRow('');
+  pushPlainRow(splitRow(heroLeft, heroRight, contentWidth));
+  pushPlainRow(hairline);
 
   const chromeRows = 5;
   const minBodyRows = Math.max(LYNX_BACKDROP_CHARS.length + 4, targetRows - chromeRows);
@@ -349,8 +396,8 @@ export function renderHudFrame(
     const gutter = 5;
     const rightWidth = Math.max(36, Math.min(40, Math.floor(contentWidth * 0.38)));
     const leftWidth = contentWidth - rightWidth - gutter;
+    const gutterCells: StyledCell[] = Array.from({ length: gutter }, () => ({ ch: ' ', ansi: '' }));
 
-    // Build left column: active agents with compact bars & generous spacing
     const leftRows: string[] = [];
     if (snapshot.sessions.length === 0) {
       leftRows.push('');
@@ -385,36 +432,43 @@ export function renderHudFrame(
     }
 
     const summaryLines = buildRightSummaryLines(snapshot, rightWidth);
-    const bodyHeight = Math.max(minBodyRows, leftRows.length + 1, LYNX_BACKDROP_CHARS.length + summaryLines.length + 2);
+    const bodyHeight = Math.max(
+      minBodyRows,
+      leftRows.length + 1,
+      LYNX_BACKDROP_CHARS.length + summaryLines.length + 2
+    );
 
-    // Position the Braille Lynx cleanly in the upper/center right stage, unobstructed
     const lynxTop = 1;
-    // Pin summary telemetry cleanly below the Lynx on the right stage
-    const summaryTop = Math.max(lynxTop + LYNX_BACKDROP_CHARS.length + 1, bodyHeight - summaryLines.length - 1);
-
-    const gutterStr = ' '.repeat(gutter);
+    const summaryTop = Math.max(
+      lynxTop + LYNX_BACKDROP_CHARS.length + 1,
+      bodyHeight - summaryLines.length - 1
+    );
 
     for (let r = 0; r < bodyHeight; r++) {
       const leftText = leftRows[r] ?? '';
-      const leftRendered = renderCellsToAnsi(parseStyledCells(padRightVisible(leftText, leftWidth), leftWidth));
+      const leftCells = parseStyledCells(padRightVisible(leftText, leftWidth), leftWidth);
 
       const wmIdx = r - lynxTop;
-      const wmChars = wmIdx >= 0 && wmIdx < LYNX_BACKDROP_CHARS.length ? LYNX_BACKDROP_CHARS[wmIdx] : null;
-      const wmTones = wmIdx >= 0 && wmIdx < LYNX_BACKDROP_TONES.length ? LYNX_BACKDROP_TONES[wmIdx] : null;
+      const wmChars =
+        wmIdx >= 0 && wmIdx < LYNX_BACKDROP_CHARS.length ? LYNX_BACKDROP_CHARS[wmIdx] : null;
+      const wmTones =
+        wmIdx >= 0 && wmIdx < LYNX_BACKDROP_TONES.length ? LYNX_BACKDROP_TONES[wmIdx] : null;
+      const wmBodyAnsi = lynxBodyAnsi(Math.max(0, wmIdx), LYNX_BACKDROP_CHARS.length);
 
       const sumIdx = r - summaryTop;
       const rightText = sumIdx >= 0 && sumIdx < summaryLines.length ? summaryLines[sumIdx] : '';
-      const rightRendered = compositeZoneWithBackdrop(rightText, rightWidth, wmChars, wmTones);
+      const rightCells = compositeZoneCells(rightText, rightWidth, wmChars, wmTones, wmBodyAnsi);
 
-      lines.push(wrapLine(`${leftRendered}${gutterStr}${rightRendered}`));
+      frameCellRows.push([...padCells, ...leftCells, ...gutterCells, ...rightCells, ...padCells]);
     }
   } else {
-    // Compact single-column fallback for narrow terminals (< 84 cols)
     const bodyRows: string[] = [];
     if (snapshot.sessions.length === 0) {
       bodyRows.push('');
       bodyRows.push(`${FG_WHITE}${BOLD}Watching local AI coding sessions…${RESET}`);
-      bodyRows.push(`${FG_SECONDARY}${truncatePlain('Start a prompt in any supported coding agent.', contentWidth)}${RESET}`);
+      bodyRows.push(
+        `${FG_SECONDARY}${truncatePlain('Start a prompt in any supported coding agent.', contentWidth)}${RESET}`
+      );
       bodyRows.push(`${FG_MUTED}Preview: ${FG_ICE_BRIGHT}npx github:Zefa77/lynxpace --demo${RESET}`);
     } else {
       bodyRows.push('');
@@ -431,19 +485,26 @@ export function renderHudFrame(
 
     bodyRows.forEach((rowContent, idx) => {
       const wmIdx = idx - wmStart;
-      const wmChars = wmIdx >= 0 && wmIdx < LYNX_BACKDROP_CHARS.length ? LYNX_BACKDROP_CHARS[wmIdx] : null;
-      const wmTones = wmIdx >= 0 && wmIdx < LYNX_BACKDROP_TONES.length ? LYNX_BACKDROP_TONES[wmIdx] : null;
-      const rendered = compositeZoneWithBackdrop(rowContent, contentWidth, wmChars, wmTones);
-      lines.push(wrapLine(rendered));
+      const wmChars =
+        wmIdx >= 0 && wmIdx < LYNX_BACKDROP_CHARS.length ? LYNX_BACKDROP_CHARS[wmIdx] : null;
+      const wmTones =
+        wmIdx >= 0 && wmIdx < LYNX_BACKDROP_TONES.length ? LYNX_BACKDROP_TONES[wmIdx] : null;
+      const wmBodyAnsi = lynxBodyAnsi(Math.max(0, wmIdx), LYNX_BACKDROP_CHARS.length);
+      const innerCells = compositeZoneCells(rowContent, contentWidth, wmChars, wmTones, wmBodyAnsi);
+      frameCellRows.push([...padCells, ...innerCells, ...padCells]);
     });
   }
 
   // 3. Borderless pinned bottom status bar
-  lines.push(wrapLine(hairline));
+  pushPlainRow(hairline);
   const muteText = snapshot.muted ? 'M Unmute' : 'M Mute';
   const footLeft = `${FG_MUTED}[${muteText}]   [Q Quit]${RESET}`;
   const footRight = `${FG_MUTED}${truncatePlain(dashboardUrl, Math.max(18, contentWidth - visibleLen(footLeft) - 2))}${RESET}`;
-  lines.push(wrapLine(splitRow(footLeft, footRight, contentWidth)));
+  pushPlainRow(splitRow(footLeft, footRight, contentWidth));
 
-  return lines.join('\n');
+  // Paint smooth vertical Snow Country truecolor background gradient across every row
+  const totalRows = frameCellRows.length;
+  return frameCellRows
+    .map((cells, idx) => renderCellsWithBg(cells, rowBgAnsi(idx, totalRows)))
+    .join('\n');
 }
