@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Lynxpace — WebGL2 Shader Hero + Live Telemetry Preview + Install Tabs
+   Lynxpace — WebGL2 Champagne-Gold Shader Hero + Live Preview + Scroll Nav
    ========================================================================== */
 
 (() => {
   // ------------------------------------------------------------------------
-  // 1. Theme Toggle (Dark default, persisted in localStorage)
+  // 1. Theme Toggle + Floating Header Scroll State
   // ------------------------------------------------------------------------
   const root = document.documentElement;
   const savedTheme = localStorage.getItem('lynxpace-theme');
@@ -21,9 +21,18 @@
     });
   }
 
+  const header = document.getElementById('site-header');
+  if (header) {
+    const syncHeader = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 40);
+    };
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, { passive: true });
+  }
+
   // ------------------------------------------------------------------------
   // 2. Animated WebGL2 Shader Hero (from animated-shader-hero.tsx)
-  //    Crimson-ember nebula tuned for Lynxpace's dark-red & obsidian identity
+  //    Luminous champagne-gold & silver-slate nebula matching Lynxpace mascot
   // ------------------------------------------------------------------------
   function initShaderHero() {
     const canvas = document.getElementById('shader-hero-canvas');
@@ -90,10 +99,10 @@ void main(void) {
     uv+=.1*cos(i*vec2(.1+.01*i, .8)+i*i+T*.5+.1*uv.x);
     vec2 p=uv;
     float d=length(p);
-    col+=.00125/d*(cos(sin(i)*vec3(1.1,2.4,2.8))+1.);
+    col+=.00125/d*(cos(sin(i)*vec3(1.0,1.45,2.2))+1.);
     float b=noise(i+p+bg*1.731);
     col+=.002*b/length(max(p,vec2(b*p.x*.02,p.y)));
-    col=mix(col,vec3(bg*.30,bg*.055,bg*.085),d);
+    col=mix(col,vec3(bg*.24,bg*.18,bg*.095),d);
   }
   O=vec4(col,1);
 }`;
@@ -142,7 +151,7 @@ void main(void) {
     window.addEventListener('resize', resize);
 
     function render(now) {
-      gl.clearColor(0.03, 0.02, 0.03, 1);
+      gl.clearColor(0.03, 0.03, 0.035, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(program);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -254,9 +263,9 @@ void main(void) {
       const hudRows = mockSessions
         .map((s) => {
           const filled = Math.round((s.pct / 100) * 24);
-          const bar = `<span class="hud-crimson">${'━'.repeat(filled)}</span><span class="hud-muted">${'─'.repeat(24 - filled)}</span>`;
+          const bar = `<span class="hud-gold">${'━'.repeat(filled)}</span><span class="hud-muted">${'─'.repeat(24 - filled)}</span>`;
           return (
-            `│ <span class="hud-crimson">●</span> ${s.tool.padEnd(12)} ${s.chat.padEnd(26)} <span class="hud-muted">${s.model}</span>\n` +
+            `│ <span class="hud-gold">●</span> ${s.tool.padEnd(12)} ${s.chat.padEnd(26)} <span class="hud-muted">${s.model}</span>\n` +
             `│   ${s.task.padEnd(40)} ${String(s.pct).padStart(3)}%\n` +
             `│   ${bar}  Est. ${s.etaMin}–${s.etaMax}m · Done ~${fmtClockOffset(s.etaMax)}`
           );
@@ -265,7 +274,7 @@ void main(void) {
 
       hudPre.innerHTML =
         `╭──────────────────────────────────────────────────────────────────────╮\n` +
-        `│ <span class="hud-crimson">◆ Lynxpace</span>  <span class="hud-green">LIVE</span>                      ALL DONE BY <span class="hud-crimson">${fmtClockOffset(maxEta)}</span> (3 running) │\n` +
+        `│ <span class="hud-gold">◆ Lynxpace</span>  <span class="hud-green">LIVE</span>                      ALL DONE BY <span class="hud-gold">${fmtClockOffset(maxEta)}</span> (3 running) │\n` +
         `├──────────────────────────────────────────────────────────────────────┤\n` +
         `${hudRows}\n` +
         `╰──────────────────────────────────────────────────────────────────────╯`;
