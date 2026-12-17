@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <!-- Floating Glass Pill Navigation -->
@@ -125,15 +125,20 @@
               <span class="live-chip"><span class="live-dot"></span> All done by <strong id="mock-all-done-time" class="tabular-nums">8:44 PM</strong></span>
             </div>
             <div class="segmented-switch" role="tablist" aria-label="Preview view">
-              <button type="button" class="seg-tab is-active" data-preview="web" role="tab" aria-selected="true">Dashboard</button>
-              <button type="button" class="seg-tab" data-preview="hud" role="tab" aria-selected="false">Terminal HUD</button>
+              <button type="button" class="seg-tab is-active" data-preview="hud" role="tab" aria-selected="true">Terminal HUD</button>
+              <button type="button" class="seg-tab" data-preview="web" role="tab" aria-selected="false">Dashboard</button>
             </div>
           </div>
 
-          <div id="preview-web-panel" class="tracker-list"></div>
-          <div id="preview-hud-panel" class="hud-shell" hidden>
+          <div id="preview-hud-panel" class="hud-shell">
+            <div class="hud-chrome" aria-hidden="true">
+              <span class="hud-chrome__dots"><i></i><i></i><i></i></span>
+              <span class="hud-chrome__title">lynxpace --demo</span>
+              <span class="hud-chrome__spacer"></span>
+            </div>
             <div id="mock-hud-pre"></div>
           </div>
+          <div id="preview-web-panel" class="tracker-list tracker-list--watermarked" hidden></div>
         </article>
 
         <!-- Bento 2: Interactive Pre-Run ETA Calculator -->

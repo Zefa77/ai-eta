@@ -236,19 +236,21 @@ void main(void) {
   const mockSessions = [
     {
       tool: 'Antigravity',
-      chat: 'Refactor auth middleware',
-      model: 'gemini-4-neon',
-      task: 'Running unit test suite (step 4/5)',
-      pct: 78,
+      chat: 'Build adaptive ETA smoothing',
+      model: 'gemini-4-neon-medium',
+      phase: 'coding',
+      task: 'Editing src/engine/estimator.ts',
+      pct: 74,
       etaMin: 1,
-      etaMax: 2,
-      elapsedSec: 194,
+      etaMax: 3,
+      elapsedSec: 184,
     },
     {
       tool: 'Codex CLI',
-      chat: 'Add WebSocket reconnect',
+      chat: 'Optimize JSONL tail reader',
       model: 'gpt-6',
-      task: 'Editing src/server/wsHub.ts',
+      phase: 'commands',
+      task: 'Running CRLF fixture suite',
       pct: 52,
       etaMin: 3,
       etaMax: 5,
@@ -256,15 +258,76 @@ void main(void) {
     },
     {
       tool: 'Claude Code',
-      chat: 'Polish responsive tokens',
+      chat: 'Refine Snow Country gradient',
       model: 'claude-sonnet-4-5',
-      task: 'Reading web/src/index.css',
+      phase: 'reading',
+      task: 'Reading src/tui/renderer.ts',
       pct: 31,
       etaMin: 5,
       etaMax: 8,
       elapsedSec: 88,
     },
   ];
+
+  const LYNX_BRAILLE_ROWS = [
+    '            ⠦                     ⣰ ',
+    '           ⠈⠄⠁                     ⠁',
+    '            ⢠⠿⠢⡑⢦⣄           ⢀⣠⡴⡠⣾  ',
+    '            ⢸⢀⡿⢿⣧⡙⣿⣦⣤⣤⡤⢤⡀⠤⣤⠤⣺⣿⠋⣴⣯⣿  ',
+    '            ⠘⣟⡈⣹⣿⣷⣾⣿⣿⣿⣿⡾⣿⢦⣸⡗⣿⣿⣶⣝⠻⡟  ',
+    '             ⠙⠓⠛⠛⠛⠛⠛⠛⠛⠛⠓⠙⠛⠛⠛⠛⠛⠛⠛⠓⠁  ',
+    '              ⠲⣄⠲⣄  ⣤⣶⡆⢀⡀     ⡀⣴⣦   ',
+    '           ⣼⣆ ⠞⠁⠞⠁  ⠙⠿⣦⡾⠷ ⢀⣀⡀⠾⠶⠿⠋ ⣼⣆',
+    '          ⠐⠋⣿⣿⣆⠐⣰⣶⡤⣤⣤⣤⣤⣤⣴⣾⣏⡉⣡⣶⢤⣤⣶⢂⣿⡙',
+    '            ⢿⠟⢻⡄⣡⣶⣿⣿⣿⣿⣿⣷⣭⣛⣯⣥⣝⣫⣾⣿⣦⡸⠻⠁',
+    '             ⢀⣠⡙⠿⣿⠟⢋⣍⣲⣿⣿⣯⣝⣛⣋⡅⠈⠙⢻⠟⠁  ',
+    '          ⣀⢴⡾⠛⣿⣿⣶⣦⣴⣿⣿⣧⣝⣿⣿⣿⣿⣿⣿       ',
+    '       ⢀⣴⣯⠕⣿⣷⡞⣿⣿⣿⣿⣿⣿⡿⣿⣿⣿⣿⣿⣿⣿⡏⠃      ',
+    '      ⢠⣺⣿⣷⣛⣯⣍⡛⢿⣿⡋⣿⣿⣛⣿⣾⡟⣿⣿⣿⣿⠟        ',
+    '      ⣾⣷⣿⣿⣿⣙⣿⣿⣧⢹⡀⡿⠿⢿⣿⣟⢰⡿⠟⢁⡡⠆        ',
+    '   ⡀ ⢸⣿⣿⣥⣾⡿⣯⣿⣿⣿⢨⣷⠰⣿⡿⣶⣶⠈⠐⣨⣷⣖⠂        ',
+    '  ⢼⣿⣿⡈⣿⣿⣿⣿⣿⡿⠿⣟⣁⣛⠻⠃⢹⣿⣿⢿⣆⡀⢿⣿⣿⣆⣀⡀      ',
+    '  ⠉⠙⠛⠁⠈⠸⠿⠿⠿⠿⠿⢿⡟⠿⠹  ⢻⣿⡟⣿⡿⡆⠹⠿⠏⠿⠹      ',
+  ];
+
+  const LYNX_TONE_ROWS = [
+    '            b                     b ',
+    '           bbb                     b',
+    '            bbbbbb           bbbbb  ',
+    '            bbbbbbbbbbbbbbbbbbbbbb  ',
+    '            bbbbbbbbbbbbbbbbbbbbbb  ',
+    '             bbbbbbbbbbbbbbbbbbbbb  ',
+    '              eeee  eebbb     bee   ',
+    '           bb ebeb  eeeee bbbeeee bb',
+    '          bbbbbbbbbbbbbbbbbbbbbbbbbb',
+    '            bbbbbbbbbbbbbbbbbbbbbbbb',
+    '             bbbbbbbbbbbbbbbbbbbbb  ',
+    '          bbbbbbbbbbbbbbbbbbb       ',
+    '       bbbbbbbbbbbbbbbbbbbbbbb      ',
+    '      bbbbbbbbbbbbbbbbbbbebb        ',
+    '      bbbbbbbbebbbbbbbbbbbbb        ',
+    '   b bbbbbbbbbbbbbbbbbbbbbbb        ',
+    '  bbbbbbbbbbbbbbbbbbbbbbbbbbbb      ',
+    '  bbbbbbbbbbbbbbb  bbbbbbbbbeb      ',
+  ];
+
+  const LYNX_BRAILLE_HTML = LYNX_BRAILLE_ROWS.map((row, rIdx) => {
+    const tones = LYNX_TONE_ROWS[rIdx] || '';
+    const t = rIdx / Math.max(1, LYNX_BRAILLE_ROWS.length - 1);
+    const r = Math.round(184 + (92 - 184) * t);
+    const g = Math.round(191 + (100 - 191) * t);
+    const b = Math.round(200 + (110 - 200) * t);
+    let html = '';
+    for (let i = 0; i < row.length; i++) {
+      const ch = row[i];
+      if (tones[i] === 'e') {
+        html += `<span class="hud-lynx-glow">${ch}</span>`;
+      } else {
+        html += ch;
+      }
+    }
+    return `<span class="hud-lynx-row" style="color:rgb(${r},${g},${b})">${html}</span>`;
+  }).join('');
 
   function fmtElapsed(sec) {
     const m = Math.floor(sec / 60);
@@ -286,71 +349,91 @@ void main(void) {
     const maxEta = Math.max(...mockSessions.map((s) => s.etaMax));
     if (allDoneEl) allDoneEl.textContent = fmtClockOffset(maxEta);
 
-    container.innerHTML = mockSessions
-      .map((s) => {
-        const filled = Math.round((s.pct / 100) * 20);
-        let segs = '';
-        for (let i = 0; i < 20; i++) {
-          let cls = 'seg';
-          if (i < filled) {
-            if (i === filled - 1) cls = 'seg seg--tip';
-            else if (i >= filled - 6) cls = 'seg seg--core';
-            else cls = 'seg seg--deep';
+    container.innerHTML =
+      `<img src="assets/logo-transparent.png" alt="" class="tracker-watermark" aria-hidden="true" />` +
+      mockSessions
+        .map((s) => {
+          const filled = Math.round((s.pct / 100) * 20);
+          let segs = '';
+          for (let i = 0; i < 20; i++) {
+            let cls = 'seg';
+            if (i < filled) {
+              if (i === filled - 1) cls = 'seg seg--tip';
+              else if (i >= filled - 6) cls = 'seg seg--core';
+              else cls = 'seg seg--deep';
+            }
+            segs += `<span class="${cls}"></span>`;
           }
-          segs += `<span class="${cls}"></span>`;
-        }
-        return `
-          <div class="tracker-row">
-            <div class="tracker-row__top">
-              <div class="tracker-row__id">
-                <span class="tracker-tool">${s.tool}</span>
-                <span class="tracker-chat">· ${s.chat}</span>
+          return `
+            <div class="tracker-row">
+              <div class="tracker-row__top">
+                <div class="tracker-row__id">
+                  <span class="tracker-tool">${s.tool}</span>
+                  <span class="tracker-chat">· ${s.chat}</span>
+                </div>
+                <span class="model-chip">${s.model}</span>
               </div>
-              <span class="model-chip">${s.model}</span>
-            </div>
-            <div class="tracker-row__task">
-              <span>${s.task}</span>
-              <span class="tracker-pct tabular-nums">${s.pct}%</span>
-            </div>
-            <div class="seg-bar" aria-hidden="true">${segs}</div>
-            <div class="tracker-row__meta tabular-nums">
-              <span>Est. ${s.etaMin}–${s.etaMax} min left · Done around ${fmtClockOffset(s.etaMax)}</span>
-              <span>Elapsed ${fmtElapsed(s.elapsedSec)}</span>
-            </div>
-          </div>`;
-      })
-      .join('');
+              <div class="tracker-row__task">
+                <span>${s.task}</span>
+                <span class="tracker-pct tabular-nums">${s.pct}%</span>
+              </div>
+              <div class="seg-bar" aria-hidden="true">${segs}</div>
+              <div class="tracker-row__meta tabular-nums">
+                <span>Est. ${s.etaMin}–${s.etaMax} min left · Done around ${fmtClockOffset(s.etaMax)}</span>
+                <span>Elapsed ${fmtElapsed(s.elapsedSec)}</span>
+              </div>
+            </div>`;
+        })
+        .join('');
 
     if (hudPre) {
       const doneClock = fmtClockOffset(maxEta);
       const hudRows = mockSessions
         .map((s) => {
-          const filled = Math.round((s.pct / 100) * 24);
-          const barHtml = `<span class="hud-ice">${'━'.repeat(filled)}</span><span class="hud-muted">${'─'.repeat(24 - filled)}</span>`;
+          const barCols = 22;
+          const filled = Math.round((s.pct / 100) * barCols);
+          const barHtml = `<span class="hud-ice-bar">${'━'.repeat(filled)}</span><span class="hud-track">${'─'.repeat(barCols - filled)}</span>`;
           return `
             <div class="hud-session">
               <div class="hud-line">
-                <span><span class="hud-ice">●</span> ${s.tool} <span class="hud-muted">· ${s.chat}</span></span>
-                <span class="hud-muted">${s.model}</span>
-              </div>
-              <div class="hud-line hud-line--indent">
-                <span>${s.task}</span>
+                <span class="hud-title"><strong>${s.tool}</strong> <span class="hud-muted">·</span> <span class="hud-sec">${s.chat}</span></span>
                 <span class="hud-ice tabular-nums">${s.pct}%</span>
               </div>
-              <div class="hud-line hud-line--indent">
-                <span>${barHtml}</span>
-                <span class="hud-muted tabular-nums">Est. ${s.etaMin}–${s.etaMax}m · Done ~${fmtClockOffset(s.etaMax)}</span>
+              <div class="hud-line">
+                <span class="hud-bar-text">${barHtml}</span>
+                <span class="hud-eta tabular-nums">${s.etaMin}–${s.etaMax}m left <span class="hud-muted">· ${fmtClockOffset(s.etaMax)}</span></span>
+              </div>
+              <div class="hud-line hud-line--sub">
+                <span><span class="hud-phase">${s.phase}</span> <span class="hud-muted">· ${s.task}</span></span>
+                <span class="hud-muted">${s.model}</span>
               </div>
             </div>`;
         })
         .join('');
 
       hudPre.innerHTML =
-        `<div class="hud-bar-head">` +
-          `<span><span class="hud-ice">◆ Lynxpace</span>  <span class="hud-green">LIVE</span></span>` +
-          `<span class="tabular-nums">ALL DONE BY <span class="hud-ice">${doneClock}</span> <span class="hud-muted">(3 running)</span></span>` +
-        `</div>` +
-        `<div class="hud-body">${hudRows}</div>`;
+        `<div class="hud-canvas">` +
+          `<div class="hud-bar-head">` +
+            `<span><span class="hud-phase">◆</span> <strong class="hud-white">LYNX</strong><span class="hud-ice">PACE</span> <span class="hud-ice hud-mode">DEMO</span></span>` +
+            `<span class="tabular-nums"><span class="hud-ice">ALL DONE BY ${doneClock}</span> <span class="hud-muted">· 3 running</span></span>` +
+          `</div>` +
+          `<div class="hud-cockpit">` +
+            `<div class="hud-cockpit__left">${hudRows}</div>` +
+            `<div class="hud-cockpit__right">` +
+              `<pre class="hud-lynx-art" aria-label="Lynxpace ASCII Braille mascot">${LYNX_BRAILLE_HTML}</pre>` +
+              `<div class="hud-summary tabular-nums">` +
+                `<div><span class="hud-muted">ALL DONE BY</span> <strong class="hud-ice">${doneClock}</strong></div>` +
+                `<div><strong class="hud-white">3</strong> <span class="hud-sec">running</span></div>` +
+                `<div><strong class="hud-green">93%</strong> <span class="hud-muted">7d ETA accuracy</span></div>` +
+                `<div><span class="hud-phase">Lv.5</span> <span class="hud-sec">Loop Runner</span> <span class="hud-muted">· 1.2h</span></div>` +
+              `</div>` +
+            `</div>` +
+          `</div>` +
+          `<div class="hud-bar-foot">` +
+            `<span class="hud-muted">[M Mute]   [Q Quit]</span>` +
+            `<span class="hud-muted">http://localhost:4310</span>` +
+          `</div>` +
+        `</div>`;
     }
   }
 
