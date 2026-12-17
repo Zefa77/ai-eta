@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quickstart — Lynxpace</title>
-  <meta name="description" content="Launch Lynxpace in under a minute. One command to track live ETAs and speed across Antigravity, Codex CLI, Claude Code, Gemini CLI, and Cursor." />
+  <meta name="description" content="Launch Lynxpace in under a minute. One command to track live ETAs and speed across Antigravity, Codex CLI, Claude Code, Gemini CLI, and Grok Build." />
 
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=3" />
-  <link rel="stylesheet" href="quickstart.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="quickstart.css?v=9" />
 </head>
 <body>
   <header class="site-header is-scrolled" id="site-header">
@@ -46,39 +46,23 @@
       <div class="qs-steps">
         <section class="qs-card" data-reveal data-reveal-delay="60">
           <div class="qs-card-head">
-            <span class="qs-step-label">1 · PREVIEW INSTANTLY (--DEMO)</span>
+            <span class="qs-step-label">1 · LAUNCH IN YOUR TERMINAL</span>
           </div>
           <div class="qs-card-body">
-            <p>Requires Node.js 22+. Launches both the ANSI terminal HUD and the local web dashboard simulating all 5 AI coding tools live.</p>
+            <p>Requires Node.js 22+. Auto-discovers Antigravity, Codex CLI, Claude Code, Gemini CLI, and Grok Build logs read-only and backfills up to 50 sessions per tool into <code>~/.lynxpace/history.db</code>.</p>
             <div class="term-block">
               <div class="term-block-head">
                 <span class="term-block-lang">TERMINAL</span>
-                <button type="button" class="pill-copy-btn" data-copy="npx github:Zefa77/lynxpace --demo --open">COPY</button>
+                <button type="button" class="pill-copy-btn" data-copy="npx github:Zefa77/lynxpace">COPY</button>
               </div>
-              <pre class="term-block-code"><code>npx github:Zefa77/lynxpace --demo --open</code></pre>
+              <pre class="term-block-code"><code>npx github:Zefa77/lynxpace</code></pre>
             </div>
           </div>
         </section>
 
         <section class="qs-card" data-reveal data-reveal-delay="120">
           <div class="qs-card-head">
-            <span class="qs-step-label">2 · WATCH YOUR REAL LOCAL SESSIONS</span>
-          </div>
-          <div class="qs-card-body">
-            <p>Auto-discovers Antigravity, Codex CLI, Claude Code, Gemini CLI, and Cursor logs read-only and backfills up to 50 sessions per tool into <code>~/.lynxpace/history.db</code>.</p>
-            <div class="term-block">
-              <div class="term-block-head">
-                <span class="term-block-lang">TERMINAL</span>
-                <button type="button" class="pill-copy-btn" data-copy="npx github:Zefa77/lynxpace --open">COPY</button>
-              </div>
-              <pre class="term-block-code"><code>npx github:Zefa77/lynxpace --open</code></pre>
-            </div>
-          </div>
-        </section>
-
-        <section class="qs-card" data-reveal data-reveal-delay="180">
-          <div class="qs-card-head">
-            <span class="qs-step-label">3 · INSTALL GLOBALLY (OPTIONAL)</span>
+            <span class="qs-step-label">2 · INSTALL GLOBALLY (OPTIONAL)</span>
           </div>
           <div class="qs-card-body">
             <p>Install once to run <code>lynxpace</code> from any project folder.</p>
@@ -110,6 +94,6 @@
     </div>
   </main>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

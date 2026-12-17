@@ -1,30 +1,30 @@
 /* ==========================================================================
-   Lynxpace — Arctic Ice & Midnight Obsidian
+   Lynxpace — Snow Country Silver-Slate & Winter Obsidian
    Pure WebGL2 Shader Hero + Raycast / Linear-Inspired Bento Telemetry Below
    ========================================================================== */
 
 :root {
-  --bg: #05070b;
-  --bg-card: #0b0f17;
-  --bg-elevated: #111723;
-  --bg-code: #080b12;
-  --line: rgba(186, 220, 255, 0.1);
-  --line-strong: rgba(186, 220, 255, 0.2);
+  --bg: #111419;
+  --bg-card: #181c22;
+  --bg-elevated: #20252d;
+  --bg-code: #14181f;
+  --line: rgba(214, 218, 223, 0.11);
+  --line-strong: rgba(214, 218, 223, 0.24);
 
-  --text: #f3f7fc;
-  --text-muted: #98a9be;
-  --text-dim: #64748b;
+  --text: #f6f8fb;
+  --text-muted: #99a2ac;
+  --text-dim: #6f7883;
 
-  /* Arctic Glacier Cyan + Lynx Silver */
-  --ice-deep: #0c4a6e;
-  --accent-solid: #0ea5e9;
-  --accent: #38bdf8;
-  --accent-bright: #7dd3fc;
-  --accent-ink: #04101a;
-  --accent-tint: rgba(56, 189, 248, 0.11);
-  --accent-border: rgba(125, 211, 252, 0.34);
+  /* Snow Country (#D6DADF -> #C7CDD4 -> #99A2AC -> #596068 -> #252A32) */
+  --ice-deep: #596068;
+  --accent-solid: #99a2ac;
+  --accent: #c7cdd4;
+  --accent-bright: #d6dadf;
+  --accent-ink: #14181f;
+  --accent-tint: rgba(214, 218, 223, 0.11);
+  --accent-border: rgba(214, 218, 223, 0.34);
 
-  --status-done: #34d399;
+  --status-done: #4ade80;
 
   --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -46,8 +46,8 @@ html {
 }
 
 ::selection {
-  background: rgba(56, 189, 248, 0.3);
-  color: #f3f7fc;
+  background: rgba(214, 218, 223, 0.28);
+  color: #f6f8fb;
 }
 
 :focus-visible {
@@ -103,11 +103,11 @@ code {
   margin: 0 auto;
   padding: 8px 10px 8px 12px;
   border-radius: 999px;
-  background: rgba(8, 12, 20, 0.52);
-  border: 1px solid rgba(186, 220, 255, 0.14);
+  background: rgba(24, 28, 34, 0.62);
+  border: 1px solid rgba(214, 218, 223, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 12px 32px -12px rgba(0, 0, 0, 0.7);
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 12px 32px -12px rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   display: flex;
@@ -118,8 +118,8 @@ code {
 }
 
 .site-header.is-scrolled .header-pill {
-  background: rgba(8, 12, 20, 0.84);
-  border-color: rgba(186, 220, 255, 0.22);
+  background: rgba(20, 24, 31, 0.88);
+  border-color: rgba(214, 218, 223, 0.24);
 }
 
 .brand-lockup {
@@ -139,8 +139,8 @@ code {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 25%, rgba(56, 189, 248, 0.22), rgba(11, 15, 23, 0.92));
-  border: 1px solid rgba(125, 211, 252, 0.34);
+  background: radial-gradient(circle at 35% 25%, rgba(214, 218, 223, 0.24), rgba(24, 28, 34, 0.94));
+  border: 1px solid rgba(214, 218, 223, 0.34);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -200,43 +200,43 @@ code {
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 500;
-  color: rgba(226, 236, 248, 0.82);
-  border: 1px solid rgba(186, 220, 255, 0.16);
-  background: rgba(255, 255, 255, 0.03);
+  color: rgba(214, 218, 223, 0.86);
+  border: 1px solid rgba(214, 218, 223, 0.18);
+  background: rgba(255, 255, 255, 0.04);
   transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
 }
 
 .nav-github:hover {
   color: #ffffff;
-  border-color: rgba(125, 211, 252, 0.4);
-  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(214, 218, 223, 0.42);
+  background: rgba(214, 218, 223, 0.1);
 }
 
 .nav-cta {
   padding: 7px 15px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+  background: linear-gradient(180deg, #e8ebef 0%, #c7cdd4 100%);
   color: var(--accent-ink);
   font-size: 0.8rem;
   font-weight: 650;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
   transition: transform 180ms var(--ease-soft), box-shadow 180ms ease;
 }
 
 .nav-cta:hover {
   transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 20px -6px rgba(56, 189, 248, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 20px -6px rgba(214, 218, 223, 0.45);
 }
 
 /* ==========================================================================
-   FIRST SCREEN — Pure, Uncluttered Animated WebGL2 Shader Hero
+   FIRST SCREEN — Pure, Uncluttered Animated WebGL2 Shader Hero (Snow Country)
    ========================================================================== */
 .shader-hero {
   position: relative;
   width: 100%;
   min-height: 100vh;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 44%, #092038 0%, #05070b 74%);
+  background: radial-gradient(circle at 50% 42%, #3a404a 0%, #252a32 45%, #111419 86%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -257,8 +257,8 @@ code {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 45%, rgba(5, 7, 11, 0.06) 0%, rgba(5, 7, 11, 0.62) 85%),
-    linear-gradient(180deg, rgba(5, 7, 11, 0.25) 0%, rgba(5, 7, 11, 0) 24%, rgba(5, 7, 11, 0.94) 100%);
+    radial-gradient(ellipse at 50% 45%, rgba(17, 20, 25, 0.08) 0%, rgba(17, 20, 25, 0.68) 85%),
+    linear-gradient(180deg, rgba(17, 20, 25, 0.25) 0%, rgba(17, 20, 25, 0) 24%, rgba(17, 20, 25, 0.96) 100%);
 }
 
 .shader-hero__content {
@@ -299,29 +299,34 @@ code {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  background-image: linear-gradient(180deg, #ffffff 15%, #cbd8e6 100%);
+  background-image: linear-gradient(180deg, #ffffff 15%, #c7cdd4 100%);
 }
 
 .shader-hero__line--2 {
-  color: #e0f2fe;
+  color: #e8ebef;
 }
 
-/* Kinetic Departure-Board Agent Slot */
+/* Kinetic Departure-Board Agent Slot (per-agent color pop) */
 .hero-slot {
+  --slot-color: #818cf8;
   position: relative;
   display: inline-grid;
   place-items: center;
   vertical-align: baseline;
   height: 1.12em;
-  padding: 0 0.14em;
+  padding: 0 0.16em;
   overflow: hidden;
   border-radius: 0.16em;
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.14) 0%, rgba(14, 165, 233, 0.06) 100%);
-  border: 1px solid rgba(125, 211, 252, 0.3);
+  background: color-mix(in srgb, var(--slot-color) 16%, rgba(24, 28, 34, 0.65));
+  border: 1px solid color-mix(in srgb, var(--slot-color) 52%, transparent);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 8px 28px -10px rgba(56, 189, 248, 0.45);
-  transition: width 460ms cubic-bezier(0.16, 1, 0.3, 1);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 30px -10px color-mix(in srgb, var(--slot-color) 55%, transparent);
+  transition:
+    width 460ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 360ms ease,
+    border-color 360ms ease,
+    box-shadow 360ms ease;
 }
 
 .hero-slot__word {
@@ -331,7 +336,7 @@ code {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  background-image: linear-gradient(180deg, #ffffff 0%, #7dd3fc 100%);
+  background-image: linear-gradient(180deg, #ffffff 15%, var(--slot-color) 100%);
   transition:
     transform 460ms cubic-bezier(0.16, 1, 0.3, 1),
     opacity 360ms ease,
@@ -356,15 +361,15 @@ code {
   filter: blur(6px);
 }
 
-/* Luminous metallic light-sweep across "Will Finish" */
+/* Luminous metallic light-sweep across "Will Finish" (Snow Country silver) */
 .hero-finish-text {
   background-image: linear-gradient(
     105deg,
-    #7dd3fc 0%,
-    #38bdf8 34%,
+    #d6dadf 0%,
+    #99a2ac 34%,
     #ffffff 50%,
-    #7dd3fc 66%,
-    #38bdf8 100%
+    #d6dadf 66%,
+    #99a2ac 100%
   );
   background-size: 240% 100%;
   -webkit-background-clip: text;
@@ -380,34 +385,36 @@ code {
 
 /* Ultra-minimal synchronized Flight-Path Telemetry Rail */
 .hero-flight-rail {
+  --slot-color: #818cf8;
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 7px 14px;
+  padding: 8px 16px;
   margin-bottom: 34px;
   border-radius: 999px;
-  background: rgba(7, 11, 19, 0.56);
-  border: 1px solid rgba(125, 211, 252, 0.2);
+  background: rgba(24, 28, 34, 0.68);
+  border: 1px solid color-mix(in srgb, var(--slot-color) 42%, rgba(214, 218, 223, 0.2));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: #cbd5e1;
+  font-size: 0.76rem;
+  color: #d6dadf;
+  transition: border-color 360ms ease;
 }
 
 .hero-flight-rail__agent {
-  color: #f8fbff;
+  color: #ffffff;
   font-weight: 600;
-  min-width: 82px;
+  min-width: 88px;
   text-align: left;
 }
 
 .hero-flight-rail__track {
   position: relative;
-  width: 132px;
+  width: 136px;
   height: 5px;
   border-radius: 999px;
-  background: rgba(186, 220, 255, 0.12);
+  background: rgba(214, 218, 223, 0.14);
   overflow: hidden;
 }
 
@@ -415,15 +422,17 @@ code {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 999px;
-  background: linear-gradient(90deg, #0ea5e9 0%, #7dd3fc 75%, #ffffff 100%);
-  box-shadow: 0 0 12px rgba(125, 211, 252, 0.75);
-  transition: width 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(90deg, var(--slot-color) 0%, #ffffff 100%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--slot-color) 75%, transparent);
+  transition: width 700ms cubic-bezier(0.16, 1, 0.3, 1), background 360ms ease;
 }
 
 .hero-flight-rail__eta {
-  color: #7dd3fc;
+  color: var(--slot-color);
   min-width: 96px;
   text-align: right;
+  font-weight: 600;
+  transition: color 360ms ease;
 }
 
 .delay-400 { animation-delay: 0.36s; }
@@ -455,19 +464,19 @@ code {
 }
 
 .hero-btn--primary {
-  background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 100%);
-  color: #04101a;
-  border: 1px solid rgba(224, 242, 254, 0.72);
+  background: linear-gradient(180deg, #eef1f4 0%, #c7cdd4 100%);
+  color: #14181f;
+  border: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    0 14px 36px -8px rgba(56, 189, 248, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 14px 36px -8px rgba(214, 218, 223, 0.38),
     0 4px 12px -2px rgba(0, 0, 0, 0.5);
 }
 
 .hero-btn__sheen {
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.48) 50%, transparent 75%);
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.55) 50%, transparent 75%);
   transform: translateX(-120%);
   transition: transform 620ms var(--ease-soft);
   pointer-events: none;
@@ -476,8 +485,8 @@ code {
 .hero-btn--primary:hover {
   transform: translateY(-2px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 18px 44px -8px rgba(125, 211, 252, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 18px 44px -8px rgba(214, 218, 223, 0.5),
     0 6px 16px -2px rgba(0, 0, 0, 0.55);
 }
 
@@ -494,20 +503,20 @@ code {
 }
 
 .hero-btn--secondary {
-  background: rgba(10, 16, 28, 0.58);
-  color: #f3f7fc;
-  border: 1px solid rgba(125, 211, 252, 0.34);
+  background: rgba(24, 28, 34, 0.65);
+  color: #f6f8fb;
+  border: 1px solid rgba(214, 218, 223, 0.32);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 10px 28px -10px rgba(0, 0, 0, 0.65);
 }
 
 .hero-btn--secondary:hover {
   transform: translateY(-2px);
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(125, 211, 252, 0.62);
+  background: rgba(214, 218, 223, 0.14);
+  border-color: rgba(214, 218, 223, 0.56);
 }
 
 .hero-btn__down {
@@ -531,16 +540,16 @@ code {
   gap: 9px;
   padding: 9px 18px;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(14, 24, 42, 0.72) 0%, rgba(8, 14, 26, 0.78) 100%);
-  color: #e0f2fe;
-  border: 1px solid rgba(125, 211, 252, 0.28);
+  background: linear-gradient(180deg, rgba(42, 48, 57, 0.72) 0%, rgba(24, 28, 34, 0.82) 100%);
+  color: #e8ebef;
+  border: 1px solid rgba(214, 218, 223, 0.26);
   font-size: 0.86rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow:
-    inset 0 1px 0 rgba(224, 242, 254, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 10px 26px -10px rgba(0, 0, 0, 0.65);
   transition:
     transform 240ms var(--ease-soft),
@@ -552,12 +561,12 @@ code {
 
 .hero-star-btn:hover {
   transform: translateY(-2px);
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.2) 0%, rgba(14, 165, 233, 0.14) 100%);
-  border-color: rgba(125, 211, 252, 0.62);
+  background: linear-gradient(180deg, rgba(214, 218, 223, 0.18) 0%, rgba(153, 162, 172, 0.14) 100%);
+  border-color: rgba(214, 218, 223, 0.54);
   color: #ffffff;
   box-shadow:
-    inset 0 1px 0 rgba(224, 242, 254, 0.26),
-    0 12px 30px -8px rgba(56, 189, 248, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 12px 30px -8px rgba(214, 218, 223, 0.28),
     0 4px 12px -2px rgba(0, 0, 0, 0.55);
 }
 
@@ -566,7 +575,7 @@ code {
 }
 
 .hero-star-btn__gh {
-  color: #bae6fd;
+  color: #d6dadf;
   transition: color 200ms ease;
 }
 
@@ -577,7 +586,7 @@ code {
 .hero-star-btn__divider {
   width: 1px;
   height: 14px;
-  background: rgba(125, 211, 252, 0.24);
+  background: rgba(214, 218, 223, 0.24);
 }
 
 .hero-star-btn__metric {
@@ -587,7 +596,7 @@ code {
 }
 
 .hero-star-btn__star {
-  color: #7dd3fc;
+  color: #d6dadf;
   transition:
     transform 240ms var(--ease-soft),
     fill 200ms ease,
@@ -596,17 +605,17 @@ code {
 }
 
 .hero-star-btn:hover .hero-star-btn__star {
-  fill: #7dd3fc;
-  color: #bae6fd;
+  fill: #f6f8fb;
+  color: #ffffff;
   transform: scale(1.16) rotate(-8deg);
-  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
+  filter: drop-shadow(0 0 8px rgba(214, 218, 223, 0.8));
 }
 
 .hero-star-btn__count {
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 600;
-  color: #bae6fd;
+  color: #d6dadf;
 }
 
 .hero-star-btn:hover .hero-star-btn__count {
@@ -1283,7 +1292,7 @@ code {
    One-Command Terminal Launcher (Ghostty / Warp style)
    ========================================================================== */
 .command-dock {
-  background: linear-gradient(180deg, #0d1422 0%, #090d16 100%);
+  background: linear-gradient(180deg, #252a32 0%, #181c22 100%);
   border: 1px solid var(--line-strong);
   border-radius: 18px;
   padding: 28px;
@@ -1353,7 +1362,7 @@ code {
 }
 
 .dock-copy-btn:hover {
-  background: rgba(56, 189, 248, 0.22);
+  background: rgba(214, 218, 223, 0.22);
   color: #ffffff;
 }
 
@@ -1374,28 +1383,69 @@ code {
 }
 
 /* ==========================================================================
-   Supported Agents Dock (Vercel / Zed style)
+   Supported Agents Dock (Centered & Popping Big 5)
    ========================================================================== */
+.section-intro--centered {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .agent-dock {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .agent-pill {
-  background: var(--bg-card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 16px;
+  flex: 1 1 180px;
+  max-width: 204px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 22% 0%, color-mix(in srgb, var(--brand) 24%, transparent), transparent 68%),
+    linear-gradient(180deg, #20252d 0%, #161a21 100%);
+  border: 1px solid color-mix(in srgb, var(--brand) 44%, rgba(214, 218, 223, 0.14));
+  border-radius: 16px;
+  padding: 16px 18px;
   display: flex;
   align-items: center;
   gap: 12px;
-  transition: border-color 180ms ease, transform 180ms var(--ease-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 28px -16px color-mix(in srgb, var(--brand) 58%, transparent);
+  transition:
+    border-color 200ms ease,
+    transform 220ms var(--ease-soft),
+    box-shadow 220ms var(--ease-soft);
 }
 
 .agent-pill:hover {
-  border-color: var(--accent-border);
-  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand) 78%, #ffffff);
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 34px -12px color-mix(in srgb, var(--brand) 75%, transparent);
+}
+
+.agent-pill__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--brand) 18%, rgba(20, 24, 31, 0.9));
+  border: 1px solid color-mix(in srgb, var(--brand) 48%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--brand);
+  box-shadow: 0 0 16px -4px color-mix(in srgb, var(--brand) 65%, transparent);
 }
 
 .agent-pill svg {
@@ -1405,8 +1455,8 @@ code {
 
 .agent-pill strong {
   display: block;
-  font-size: 0.88rem;
-  font-weight: 650;
+  font-size: 0.9rem;
+  font-weight: 680;
   color: var(--text);
 }
 
@@ -1414,7 +1464,7 @@ code {
   display: block;
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  color: var(--text-dim);
+  color: var(--text-muted);
 }
 
 /* ==========================================================================

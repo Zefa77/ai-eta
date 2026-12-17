@@ -82,10 +82,10 @@ void main(void) {
     uv+=.1*cos(i*vec2(.1+.01*i, .8)+i*i+T*.48+.1*uv.x);
     vec2 p=uv;
     float d=length(p);
-    col+=.00125/d*(cos(sin(i)*vec3(2.4,1.3,0.9))+1.);
+    col+=.00125/d*(cos(sin(i)*vec3(0.35,0.40,0.48))+1.);
     float b=noise(i+p+bg*1.731);
     col+=.002*b/length(max(p,vec2(b*p.x*.02,p.y)));
-    col=mix(col,vec3(bg*.05,bg*.16,bg*.27),d);
+    col=mix(col,vec3(bg*.20,bg*.22,bg*.25),d);
   }
   O=vec4(col,1);
 }`;
@@ -157,12 +157,18 @@ void main(void) {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const states = [
-      { word: 'AI', agent: 'Antigravity', pct: 74, eta: 'Est. 2m' },
-      { word: 'Claude', agent: 'Claude Code', pct: 86, eta: 'Est. 1m' },
-      { word: 'Codex', agent: 'Codex CLI', pct: 58, eta: 'Est. 3–4m' },
-      { word: 'Gemini', agent: 'Gemini CLI', pct: 42, eta: 'Est. 4–6m' },
-      { word: 'Cursor', agent: 'Cursor', pct: 91, eta: 'Est. <1m' },
+      { word: 'AI', agent: 'Antigravity', pct: 74, eta: 'Est. 2m', color: '#818cf8' },
+      { word: 'Claude', agent: 'Claude Code', pct: 86, eta: 'Est. 1m', color: '#e07a5f' },
+      { word: 'Codex', agent: 'Codex CLI', pct: 58, eta: 'Est. 3–4m', color: '#10b981' },
+      { word: 'Gemini', agent: 'Gemini CLI', pct: 42, eta: 'Est. 4–6m', color: '#38bdf8' },
+      { word: 'Grok Build', agent: 'Grok Build', pct: 91, eta: 'Est. <1m', color: '#f97316' },
     ];
+    const railEl = document.getElementById('hero-flight-rail');
+    function applyBrandColor(color) {
+      slot.style.setProperty('--slot-color', color);
+      if (railEl) railEl.style.setProperty('--slot-color', color);
+    }
+    applyBrandColor(states[0].color);
 
     function measureWordWidth(word) {
       const probe = document.createElement('span');
@@ -205,8 +211,9 @@ void main(void) {
       nextWord.textContent = next.word;
       slot.appendChild(nextWord);
 
-      // Smoothly animate slot width to fit the incoming agent name
+      // Smoothly animate slot width + brand accent color to fit the incoming agent name
       slot.style.width = `${measureWordWidth(next.word)}px`;
+      applyBrandColor(next.color);
 
       requestAnimationFrame(() => {
         if (prevWord) {
@@ -341,100 +348,60 @@ void main(void) {
   }
 
   function renderPreview() {
-    const container = document.getElementById('preview-web-panel');
     const allDoneEl = document.getElementById('mock-all-done-time');
     const hudPre = document.getElementById('mock-hud-pre');
-    if (!container) return;
+    if (!hudPre) return;
 
     const maxEta = Math.max(...mockSessions.map((s) => s.etaMax));
-    if (allDoneEl) allDoneEl.textContent = fmtClockOffset(maxEta);
+    const doneClock = fmtClockOffset(maxEta);
+    if (allDoneEl) allDoneEl.textContent = doneClock;
 
-    container.innerHTML =
-      `<img src="assets/logo-transparent.png" alt="" class="tracker-watermark" aria-hidden="true" />` +
-      mockSessions
-        .map((s) => {
-          const filled = Math.round((s.pct / 100) * 20);
-          let segs = '';
-          for (let i = 0; i < 20; i++) {
-            let cls = 'seg';
-            if (i < filled) {
-              if (i === filled - 1) cls = 'seg seg--tip';
-              else if (i >= filled - 6) cls = 'seg seg--core';
-              else cls = 'seg seg--deep';
-            }
-            segs += `<span class="${cls}"></span>`;
-          }
-          return `
-            <div class="tracker-row">
-              <div class="tracker-row__top">
-                <div class="tracker-row__id">
-                  <span class="tracker-tool">${s.tool}</span>
-                  <span class="tracker-chat">· ${s.chat}</span>
-                </div>
-                <span class="model-chip">${s.model}</span>
-              </div>
-              <div class="tracker-row__task">
-                <span>${s.task}</span>
-                <span class="tracker-pct tabular-nums">${s.pct}%</span>
-              </div>
-              <div class="seg-bar" aria-hidden="true">${segs}</div>
-              <div class="tracker-row__meta tabular-nums">
-                <span>Est. ${s.etaMin}–${s.etaMax} min left · Done around ${fmtClockOffset(s.etaMax)}</span>
-                <span>Elapsed ${fmtElapsed(s.elapsedSec)}</span>
-              </div>
-            </div>`;
-        })
-        .join('');
+    const hudRows = mockSessions
+      .map((s) => {
+        const barCols = 22;
+        const filled = Math.round((s.pct / 100) * barCols);
+        const barHtml = `<span class="hud-ice-bar">${'━'.repeat(filled)}</span><span class="hud-track">${'─'.repeat(barCols - filled)}</span>`;
+        return `
+          <div class="hud-session">
+            <div class="hud-line">
+              <span class="hud-title"><strong>${s.tool}</strong> <span class="hud-muted">·</span> <span class="hud-sec">${s.chat}</span></span>
+              <span class="hud-ice tabular-nums">${s.pct}%</span>
+            </div>
+            <div class="hud-line">
+              <span class="hud-bar-text">${barHtml}</span>
+              <span class="hud-eta tabular-nums">${s.etaMin}–${s.etaMax}m left <span class="hud-muted">· ${fmtClockOffset(s.etaMax)}</span></span>
+            </div>
+            <div class="hud-line hud-line--sub">
+              <span><span class="hud-phase">${s.phase}</span> <span class="hud-muted">· ${s.task}</span></span>
+              <span class="hud-muted">${s.model}</span>
+            </div>
+          </div>`;
+      })
+      .join('');
 
-    if (hudPre) {
-      const doneClock = fmtClockOffset(maxEta);
-      const hudRows = mockSessions
-        .map((s) => {
-          const barCols = 22;
-          const filled = Math.round((s.pct / 100) * barCols);
-          const barHtml = `<span class="hud-ice-bar">${'━'.repeat(filled)}</span><span class="hud-track">${'─'.repeat(barCols - filled)}</span>`;
-          return `
-            <div class="hud-session">
-              <div class="hud-line">
-                <span class="hud-title"><strong>${s.tool}</strong> <span class="hud-muted">·</span> <span class="hud-sec">${s.chat}</span></span>
-                <span class="hud-ice tabular-nums">${s.pct}%</span>
-              </div>
-              <div class="hud-line">
-                <span class="hud-bar-text">${barHtml}</span>
-                <span class="hud-eta tabular-nums">${s.etaMin}–${s.etaMax}m left <span class="hud-muted">· ${fmtClockOffset(s.etaMax)}</span></span>
-              </div>
-              <div class="hud-line hud-line--sub">
-                <span><span class="hud-phase">${s.phase}</span> <span class="hud-muted">· ${s.task}</span></span>
-                <span class="hud-muted">${s.model}</span>
-              </div>
-            </div>`;
-        })
-        .join('');
-
-      hudPre.innerHTML =
-        `<div class="hud-canvas">` +
-          `<div class="hud-bar-head">` +
-            `<span><span class="hud-phase">◆</span> <strong class="hud-white">LYNX</strong><span class="hud-ice">PACE</span> <span class="hud-ice hud-mode">DEMO</span></span>` +
-            `<span class="tabular-nums"><span class="hud-ice">ALL DONE BY ${doneClock}</span> <span class="hud-muted">· 3 running</span></span>` +
-          `</div>` +
-          `<div class="hud-cockpit">` +
-            `<div class="hud-cockpit__left">${hudRows}</div>` +
-            `<div class="hud-cockpit__right">` +
-              `<pre class="hud-lynx-art" aria-label="Lynxpace ASCII Braille mascot">${LYNX_BRAILLE_HTML}</pre>` +
-              `<div class="hud-summary tabular-nums">` +
-                `<div><span class="hud-muted">ALL DONE BY</span> <strong class="hud-ice">${doneClock}</strong></div>` +
-                `<div><strong class="hud-white">3</strong> <span class="hud-sec">running</span></div>` +
-                `<div><strong class="hud-green">93%</strong> <span class="hud-muted">7d ETA accuracy</span></div>` +
-                `<div><span class="hud-phase">Lv.5</span> <span class="hud-sec">Loop Runner</span> <span class="hud-muted">· 1.2h</span></div>` +
-              `</div>` +
+    hudPre.innerHTML =
+      `<div class="hud-canvas">` +
+        `<div class="hud-bar-head">` +
+          `<span><span class="hud-phase">◆</span> <strong class="hud-white">LYNX</strong><span class="hud-ice">PACE</span> <span class="hud-green hud-mode">● LIVE</span></span>` +
+          `<span class="tabular-nums"><span class="hud-ice">ALL DONE BY ${doneClock}</span> <span class="hud-muted">· 3 running</span></span>` +
+        `</div>` +
+        `<div class="hud-cockpit">` +
+          `<div class="hud-cockpit__left">${hudRows}</div>` +
+          `<div class="hud-cockpit__right">` +
+            `<pre class="hud-lynx-art" aria-label="Lynxpace ASCII Braille mascot">${LYNX_BRAILLE_HTML}</pre>` +
+            `<div class="hud-summary tabular-nums">` +
+              `<div><span class="hud-muted">ALL DONE BY</span> <strong class="hud-ice">${doneClock}</strong></div>` +
+              `<div><strong class="hud-white">3</strong> <span class="hud-sec">running</span></div>` +
+              `<div><strong class="hud-green">93%</strong> <span class="hud-muted">7d ETA accuracy</span></div>` +
+              `<div><span class="hud-phase">Lv.5</span> <span class="hud-sec">Loop Runner</span> <span class="hud-muted">· 1.2h</span></div>` +
             `</div>` +
           `</div>` +
-          `<div class="hud-bar-foot">` +
-            `<span class="hud-muted">[M Mute]   [Q Quit]</span>` +
-            `<span class="hud-muted">http://localhost:4310</span>` +
-          `</div>` +
-        `</div>`;
-    }
+        `</div>` +
+        `<div class="hud-bar-foot">` +
+          `<span class="hud-muted">[M Mute]   [Q Quit]</span>` +
+          `<span class="hud-muted">100% local · read-only</span>` +
+        `</div>` +
+      `</div>`;
   }
 
   renderPreview();
@@ -522,17 +489,13 @@ void main(void) {
 
   // 5. One-Command Terminal Launcher Tabs + Copy
   const installModes = {
-    demo: {
-      cmd: 'npx github:Zefa77/lynxpace --demo --open',
-      hint: 'Replays all 5 coding agents live so you can test the HUD and web dashboard immediately.',
-    },
     live: {
-      cmd: 'npx github:Zefa77/lynxpace --open',
-      hint: 'Watches your real local sessions read-only and backfills up to 50 runs per tool into ~/.lynxpace/history.db.',
+      cmd: 'npx github:Zefa77/lynxpace',
+      hint: 'Launches the live Snow Country Terminal HUD and backfills your last 50 runs per tool into ~/.lynxpace/history.db.',
     },
     global: {
       cmd: 'npm i -g github:Zefa77/lynxpace',
-      hint: 'Installs the lynxpace CLI globally so you can run lynxpace --open from any repo.',
+      hint: 'Installs the lynxpace CLI globally so you can run lynxpace from any repo.',
     },
   };
 
