@@ -433,24 +433,115 @@ void main(void) {
     });
   });
 
-  // 4. Interactive Pre-Run ETA Calculator Bento (Tool + Task Size)
+  // 4. Interactive Pre-Run ETA Calculator + Synced Phase Breakdown Bento
+  const toolLabels = {
+    antigravity: 'ANTIGRAVITY',
+    codex: 'CODEX CLI',
+    'claude-code': 'CLAUDE CODE',
+  };
+  const sizeLabels = {
+    quick: 'QUICK',
+    medium: 'MEDIUM',
+    long: 'LONG',
+  };
+
   const calcMatrix = {
     antigravity: {
-      quick: { range: '40s – 1m 30s', offsetMin: 2, conf: 'High confidence (42 runs)' },
-      medium: { range: '2 – 5 min', offsetMin: 4, conf: 'High confidence (28 runs)' },
-      long: { range: '10 – 16 min', offsetMin: 13, conf: 'Medium confidence (11 runs)' },
+      quick: {
+        range: '40s – 1m 30s',
+        offsetMin: 2,
+        totalSec: 68,
+        confLevel: 'High confidence',
+        confRuns: '42 local runs',
+        mediumConf: false,
+        phases: [20, 24, 38, 18],
+      },
+      medium: {
+        range: '2 – 5 min',
+        offsetMin: 4,
+        totalSec: 210,
+        confLevel: 'High confidence',
+        confRuns: '28 local runs',
+        mediumConf: false,
+        phases: [22, 19, 41, 18],
+      },
+      long: {
+        range: '10 – 16 min',
+        offsetMin: 13,
+        totalSec: 780,
+        confLevel: 'Medium confidence',
+        confRuns: '11 local runs',
+        mediumConf: true,
+        phases: [26, 17, 36, 21],
+      },
     },
     codex: {
-      quick: { range: '50s – 1m 45s', offsetMin: 2, conf: 'High confidence (35 runs)' },
-      medium: { range: '3 – 6 min', offsetMin: 5, conf: 'High confidence (24 runs)' },
-      long: { range: '12 – 18 min', offsetMin: 15, conf: 'Medium confidence (9 runs)' },
+      quick: {
+        range: '50s – 1m 45s',
+        offsetMin: 2,
+        totalSec: 78,
+        confLevel: 'High confidence',
+        confRuns: '35 local runs',
+        mediumConf: false,
+        phases: [18, 22, 42, 18],
+      },
+      medium: {
+        range: '3 – 6 min',
+        offsetMin: 5,
+        totalSec: 264,
+        confLevel: 'High confidence',
+        confRuns: '24 local runs',
+        mediumConf: false,
+        phases: [21, 18, 39, 22],
+      },
+      long: {
+        range: '12 – 18 min',
+        offsetMin: 15,
+        totalSec: 900,
+        confLevel: 'Medium confidence',
+        confRuns: '9 local runs',
+        mediumConf: true,
+        phases: [24, 16, 35, 25],
+      },
     },
     'claude-code': {
-      quick: { range: '1m 05s – 2m 00s', offsetMin: 2, conf: 'High confidence (31 runs)' },
-      medium: { range: '4 – 7 min', offsetMin: 6, conf: 'High confidence (19 runs)' },
-      long: { range: '14 – 22 min', offsetMin: 18, conf: 'Medium confidence (8 runs)' },
+      quick: {
+        range: '1m 05s – 2m 00s',
+        offsetMin: 2,
+        totalSec: 92,
+        confLevel: 'High confidence',
+        confRuns: '31 local runs',
+        mediumConf: false,
+        phases: [25, 21, 37, 17],
+      },
+      medium: {
+        range: '4 – 7 min',
+        offsetMin: 6,
+        totalSec: 325,
+        confLevel: 'High confidence',
+        confRuns: '19 local runs',
+        mediumConf: false,
+        phases: [27, 20, 36, 17],
+      },
+      long: {
+        range: '14 – 22 min',
+        offsetMin: 18,
+        totalSec: 1080,
+        confLevel: 'Medium confidence',
+        confRuns: '8 local runs',
+        mediumConf: true,
+        phases: [30, 18, 33, 19],
+      },
     },
   };
+
+  function fmtDur(sec) {
+    const s = Math.max(1, Math.round(sec));
+    if (s < 60) return `${s}s`;
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return rem === 0 ? `${m}m` : `${m}m ${String(rem).padStart(2, '0')}s`;
+  }
 
   let activeTool = 'antigravity';
   let activeSize = 'medium';
@@ -460,18 +551,42 @@ void main(void) {
     if (!p) return;
     const rangeEl = document.getElementById('calc-range-val');
     const metaEl = document.getElementById('calc-meta-val');
+    const confEl = document.getElementById('calc-conf-val');
     if (rangeEl) rangeEl.textContent = p.range;
     if (metaEl) {
-      metaEl.innerHTML = `Done around <strong>${fmtClockOffset(p.offsetMin)}</strong> · ${p.conf}`;
+      metaEl.innerHTML = `Done around <strong>${fmtClockOffset(p.offsetMin)}</strong>`;
     }
+    if (confEl) {
+      confEl.innerHTML = `<span class="calc-conf__level${p.mediumConf ? ' is-medium' : ''}">${p.confLevel}</span><span class="calc-conf__runs">${p.confRuns}</span>`;
+    }
+
+    const phaseTag = document.getElementById('phase-context-tag');
+    if (phaseTag) {
+      phaseTag.textContent = `${toolLabels[activeTool] || 'AGENT'} · ${sizeLabels[activeSize] || 'RUN'}`;
+    }
+
+    const keys = ['thinking', 'reading', 'coding', 'commands'];
+    keys.forEach((key, idx) => {
+      const pct = p.phases[idx];
+      const seg = document.getElementById(`phase-seg-${key}`);
+      const timeEl = document.getElementById(`phase-time-${key}`);
+      const pctEl = document.getElementById(`phase-pct-${key}`);
+      if (seg) seg.style.width = `${pct}%`;
+      if (timeEl) timeEl.textContent = fmtDur((p.totalSec * pct) / 100);
+      if (pctEl) pctEl.textContent = `${pct}%`;
+    });
   }
 
   updateCalc();
   const toolPills = document.querySelectorAll('#calc-tool-pills .calc-pill');
   toolPills.forEach((pill) => {
     pill.addEventListener('click', () => {
-      toolPills.forEach((p) => p.classList.remove('is-active'));
+      toolPills.forEach((p) => {
+        p.classList.remove('is-active');
+        p.setAttribute('aria-pressed', 'false');
+      });
       pill.classList.add('is-active');
+      pill.setAttribute('aria-pressed', 'true');
       activeTool = pill.getAttribute('data-tool') || 'antigravity';
       updateCalc();
     });
@@ -480,8 +595,12 @@ void main(void) {
   const calcPills = document.querySelectorAll('#calc-size-pills .calc-pill');
   calcPills.forEach((pill) => {
     pill.addEventListener('click', () => {
-      calcPills.forEach((p) => p.classList.remove('is-active'));
+      calcPills.forEach((p) => {
+        p.classList.remove('is-active');
+        p.setAttribute('aria-pressed', 'false');
+      });
       pill.classList.add('is-active');
+      pill.setAttribute('aria-pressed', 'true');
       activeSize = pill.getAttribute('data-size') || 'medium';
       updateCalc();
     });
