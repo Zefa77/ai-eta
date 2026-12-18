@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 540" width="1080" height="540" role="img" aria-label="Lynxpace Terminal HUD — Live Multi-Agent ETA Tracker powered by LinkHorizon-1">
+  <defs>
+    <linearGradient id="bg-snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#17202e"/>
+      <stop offset="52%" stop-color="#101620"/>
+      <stop offset="100%" stop-color="#0a0e14"/>
+    </linearGradient>
+    <linearGradient id="chrome-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e2736"/>
+      <stop offset="100%" stop-color="#151c27"/>
+    </linearGradient>
+    <linearGradient id="ice-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="65%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="emerald-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#6ee7b7"/>
+    </linearGradient>
+    <linearGradient id="coral-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e07a5f"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <radialGradient id="lynx-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="win-clip">
+      <rect x="8" y="8" width="1064" height="524" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer shadow frame -->
+  <rect x="0" y="0" width="1080" height="540" rx="18" fill="#06090e"/>
+
+  <!-- Main terminal window -->
+  <g clip-path="url(#win-clip)">
+    <rect x="8" y="8" width="1064" height="524" fill="url(#bg-snow)"/>
+
+    <!-- Ambient right-stage ice glow -->
+    <circle cx="910" cy="295" r="210" fill="url(#lynx-glow)"/>
+
+    <!-- Window Chrome -->
+    <rect x="8" y="8" width="1064" height="40" fill="url(#chrome-grad)"/>
+    <line x1="8" y1="48" x2="1072" y2="48" stroke="#2a3547" stroke-width="1"/>
+    <circle cx="32" cy="28" r="5.5" fill="#fb7185" opacity="0.88"/>
+    <circle cx="51" cy="28" r="5.5" fill="#fbbf24" opacity="0.88"/>
+    <circle cx="70" cy="28" r="5.5" fill="#34d399" opacity="0.88"/>
+    <text x="540" y="32" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace" font-size="12.5" font-weight="600">lynxpace — LinkHorizon-1 (rwkv-1.5b · O(1) cache)</text>
+
+    <!-- Header bar inside TUI -->
+    <text x="34" y="84" fill="#f8fafc" font-family="'JetBrains Mono', 'Cascadia Mono', Consolas, monospace" font-size="18" font-weight="700" letter-spacing="1.2">LYNX<tspan fill="#7dd3fc">PACE</tspan></text>
+    <rect x="164" y="67" width="136" height="22" rx="11" fill="#0ea5e9" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.45"/>
+    <circle cx="178" cy="78" r="3.5" fill="#34d399"/>
+    <text x="188" y="82" fill="#bae6fd" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="600">3 AGENTS LIVE</text>
+
+    <!-- All Done By pill -->
+    <rect x="752" y="63" width="292" height="30" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.38"/>
+    <text x="768" y="82" fill="#94a3b8" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5">ALL DONE BY</text>
+    <text x="866" y="82" fill="#7dd3fc" font-family="'JetBrains Mono', Consolas, monospace" font-size="13.5" font-weight="700">8:44 PM</text>
+    <text x="944" y="82" fill="#6ee7b7" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5">(1m 48s)</text>
+
+    <line x1="34" y1="106" x2="1044" y2="106" stroke="#243043" stroke-width="1"/>
+
+    <!-- LEFT COCKPIT: 3 Live Agent Cards -->
+    <!-- Card 1: Antigravity -->
+    <g transform="translate(34, 122)">
+      <rect x="0" y="0" width="710" height="114" rx="10" fill="#0d131d" fill-opacity="0.88" stroke="#38bdf8" stroke-opacity="0.32"/>
+      <circle cx="18" cy="24" r="4.5" fill="#818cf8"/>
+      <text x="32" y="28" fill="#f8fafc" font-family="'JetBrains Mono', Consolas, monospace" font-size="13.5" font-weight="700">Antigravity</text>
+      <rect x="136" y="14" width="166" height="19" rx="5" fill="#1e293b"/>
+      <text x="145" y="27" fill="#cbd5e1" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">gemini-4-neon-medium</text>
+      <text x="316" y="27" fill="#94a3b8" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5">Wire LinkHorizon-1 EtaProvider</text>
+
+      <!-- ETA right side -->
+      <text x="692" y="28" text-anchor="end" fill="#7dd3fc" font-family="'JetBrains Mono', Consolas, monospace" font-size="15" font-weight="700">ETA 1m 15s</text>
+
+      <!-- Progress track -->
+      <rect x="18" y="45" width="530" height="8" rx="4" fill="#1e293b"/>
+      <rect x="18" y="45" width="392" height="8" rx="4" fill="url(#ice-bar)"/>
+      <text x="560" y="53" fill="#e2e8f0" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="600">74%</text>
+      <rect x="614" y="39" width="78" height="20" rx="10" fill="#fb7185" fill-opacity="0.18" stroke="#fb7185" stroke-opacity="0.5"/>
+      <text x="653" y="53" text-anchor="middle" fill="#fda4af" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700">+24s SPIKE</text>
+
+      <!-- Reason + telemetry row -->
+      <text x="18" y="77" fill="#7dd3fc" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">EDITING</text>
+      <text x="78" y="77" fill="#cbd5e1" font-family="'JetBrains Mono', Consolas, monospace" font-size="11">· test failure detected, expanding fix</text>
+      <text x="18" y="98" fill="#64748b" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">Range <tspan fill="#94a3b8">[50s–1m 55s]</tspan>  ·  Rem <tspan fill="#94a3b8">2.4k tok / 5 steps</tspan>  ·  <tspan fill="#7dd3fc">52 tok/s</tspan>  ·  Est <tspan fill="#6ee7b7">$0.06</tspan></text>
+    </g>
+
+    <!-- Card 2: Codex CLI -->
+    <g transform="translate(34, 248)">
+      <rect x="0" y="0" width="710" height="114" rx="10" fill="#0d131d" fill-opacity="0.88" stroke="#34d399" stroke-opacity="0.32"/>
+      <circle cx="18" cy="24" r="4.5" fill="#10b981"/>
+      <text x="32" y="28" fill="#f8fafc" font-family="'JetBrains Mono', Consolas, monospace" font-size="13.5" font-weight="700">Codex CLI</text>
+      <rect x="122" y="14" width="54" height="19" rx="5" fill="#1e293b"/>
+      <text x="131" y="27" fill="#cbd5e1" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">gpt-6</text>
+      <text x="190" y="27" fill="#94a3b8" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5">Optimize JSONL tail reader</text>
+
+      <text x="692" y="28" text-anchor="end" fill="#6ee7b7" font-family="'JetBrains Mono', Consolas, monospace" font-size="15" font-weight="700">ETA 26s</text>
+
+      <rect x="18" y="45" width="530" height="8" rx="4" fill="#1e293b"/>
+      <rect x="18" y="45" width="445" height="8" rx="4" fill="url(#emerald-bar)"/>
+      <text x="560" y="53" fill="#e2e8f0" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="600">84%</text>
+      <rect x="614" y="39" width="78" height="20" rx="10" fill="#34d399" fill-opacity="0.16" stroke="#34d399" stroke-opacity="0.5"/>
+      <text x="653" y="53" text-anchor="middle" fill="#6ee7b7" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700">-18s SNAP</text>
+
+      <text x="18" y="77" fill="#6ee7b7" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">VERIFYING</text>
+      <text x="92" y="77" fill="#cbd5e1" font-family="'JetBrains Mono', Consolas, monospace" font-size="11">· running final checks &amp; summary</text>
+      <text x="18" y="98" fill="#64748b" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">Range <tspan fill="#94a3b8">[15s–42s]</tspan>  ·  Rem <tspan fill="#94a3b8">800 tok / 2 steps</tspan>  ·  <tspan fill="#7dd3fc">54 tok/s</tspan>  ·  Est <tspan fill="#6ee7b7">$0.02</tspan></text>
+    </g>
+
+    <!-- Card 3: Claude Code -->
+    <g transform="translate(34, 374)">
+      <rect x="0" y="0" width="710" height="114" rx="10" fill="#0d131d" fill-opacity="0.88" stroke="#334155"/>
+      <circle cx="18" cy="24" r="4.5" fill="#e07a5f"/>
+      <text x="32" y="28" fill="#f8fafc" font-family="'JetBrains Mono', Consolas, monospace" font-size="13.5" font-weight="700">Claude Code</text>
+      <rect x="136" y="14" width="136" height="19" rx="5" fill="#1e293b"/>
+      <text x="145" y="27" fill="#cbd5e1" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">claude-sonnet-4-5</text>
+      <text x="286" y="27" fill="#94a3b8" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5">Refine Snow Country gradient</text>
+
+      <text x="692" y="28" text-anchor="end" fill="#e2e8f0" font-family="'JetBrains Mono', Consolas, monospace" font-size="15" font-weight="700">ETA 1m 48s</text>
+
+      <rect x="18" y="45" width="530" height="8" rx="4" fill="#1e293b"/>
+      <rect x="18" y="45" width="201" height="8" rx="4" fill="url(#coral-bar)"/>
+      <text x="560" y="53" fill="#e2e8f0" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="600">38%</text>
+
+      <text x="18" y="77" fill="#fbbf24" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">READING</text>
+      <text x="78" y="77" fill="#cbd5e1" font-family="'JetBrains Mono', Consolas, monospace" font-size="11">· inspecting repo context &amp; tests</text>
+      <text x="18" y="98" fill="#64748b" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">Range <tspan fill="#94a3b8">[1m 04s–2m 55s]</tspan>  ·  Rem <tspan fill="#94a3b8">3.6k tok / 7 steps</tspan>  ·  <tspan fill="#7dd3fc">46 tok/s</tspan>  ·  Est <tspan fill="#6ee7b7">$0.07</tspan></text>
+    </g>
+
+    <!-- RIGHT STAGE: Frosted Lynx Emblem & Engine Status -->
+    <g transform="translate(766, 122)">
+      <rect x="0" y="0" width="278" height="366" rx="10" fill="#0d131d" fill-opacity="0.72" stroke="#1e293b"/>
+
+      <!-- Geometric Frosted Lynx Head Emblem -->
+      <g transform="translate(139, 118)" fill="none" stroke="#7dd3fc" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Outer ear + face silhouette -->
+        <polygon points="-58,-58 -36,-10 -50,24 0,58 50,24 36,-10 58,-58 20,-34 -20,-34" fill="#38bdf8" fill-opacity="0.08" stroke="#7dd3fc" stroke-width="2.2"/>
+        <!-- Ear tufts -->
+        <line x1="-58" y1="-58" x2="-66" y2="-74" stroke="#bae6fd" stroke-width="2.2"/>
+        <line x1="58" y1="-58" x2="66" y2="-74" stroke="#bae6fd" stroke-width="2.2"/>
+        <!-- Inner cheek geometry -->
+        <polyline points="-36,-10 -16,6 0,24 16,6 36,-10" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.4"/>
+        <!-- Glowing ice eyes -->
+        <polygon points="-28,-8 -14,-4 -22,3" fill="#7dd3fc" stroke="none"/>
+        <polygon points="28,-8 14,-4 22,3" fill="#7dd3fc" stroke="none"/>
+        <!-- Nose -->
+        <polygon points="-6,20 6,20 0,28" fill="#bae6fd" stroke="none"/>
+      </g>
+
+      <text x="139" y="216" text-anchor="middle" fill="#e0f2fe" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="700" letter-spacing="1">LINKHORIZON-1</text>
+      <text x="139" y="234" text-anchor="middle" fill="#64748b" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">RWKV-7 · 100% LOCAL</text>
+
+      <line x1="22" y1="252" x2="256" y2="252" stroke="#1e293b"/>
+
+      <!-- Live Telemetry Summary -->
+      <text x="24" y="276" fill="#64748b" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">STATE CACHE</text>
+      <text x="254" y="276" text-anchor="end" fill="#7dd3fc" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="600">O(1) PREFIX</text>
+
+      <text x="24" y="299" fill="#64748b" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">EST. FLEET COST</text>
+      <text x="254" y="299" text-anchor="end" fill="#6ee7b7" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="600">$0.15 rem</text>
+
+      <text x="24" y="322" fill="#64748b" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">LOCAL STORE</text>
+      <text x="254" y="322" text-anchor="end" fill="#cbd5e1" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">node:sqlite</text>
+
+      <text x="24" y="345" fill="#64748b" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5">PRIVACY</text>
+      <text x="254" y="345" text-anchor="end" fill="#6ee7b7" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="600">READ-ONLY</text>
+    </g>
+
+    <!-- Bottom keybind footer -->
+    <text x="34" y="514" fill="#64748b" font-family="'JetBrains Mono', Consolas, monospace" font-size="11">Dashboard: <tspan fill="#7dd3fc">http://127.0.0.1:4310</tspan>   ·   <tspan fill="#94a3b8">[m]</tspan> Mute chime   ·   <tspan fill="#94a3b8">[q]</tspan> Quit   ·   Zero API keys</text>
+  </g>
+
+  <!-- Crisp border -->
+  <rect x="8" y="8" width="1064" height="524" rx="14" fill="none" stroke="#2c3a4f" stroke-width="1.2"/>
+</svg>

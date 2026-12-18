@@ -13,6 +13,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://zefa77.github.io/lynxpace/">
+    <img src="assets/preview-terminal.svg" alt="Lynxpace Snow Country Terminal HUD powered by LinkHorizon-1" width="100%" />
+  </a>
+</p>
+
 `Lynxpace` watches your local coding agent transcripts read-only and pairs live telemetry with a custom local neural horizon engine—giving you an ANSI terminal HUD and an Arctic Ice & obsidian web dashboard with real-time remaining tokens, tool steps, cost estimates, uncertainty bands (`[low, high]`), scope-spike detection, phase breakdowns, and tool-by-model speed leaderboards.
 
 ---
