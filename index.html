@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lynxpace — AI Coding Agent Flight Tracker &amp; ETA Speedometer</title>
-  <meta name="description" content="100% local, zero-API-key terminal flight tracker and ETA speedometer for Antigravity, Codex CLI, Claude Code, Gemini CLI, and Grok Build." />
+  <meta name="description" content="100% local neural flight tracker & ETA engine for AI coding agents. Custom 1.5B RWKV-7 recurrent model predicts remaining tokens, tool steps, cost, and finish windows in real time." />
 
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <!-- Floating Glass Pill Navigation -->
@@ -31,6 +31,7 @@
 
       <nav class="header-nav" aria-label="Primary">
         <a href="#telemetry" class="nav-link">Telemetry</a>
+        <a href="#intelligence" class="nav-link">Neural Engine</a>
         <a href="#install" class="nav-link">Install</a>
         <a href="#agents" class="nav-link">Agents</a>
         <a href="quickstart.html" class="nav-link">Quickstart</a>
@@ -113,7 +114,7 @@
     <section class="section-wrap" id="telemetry">
       <div class="section-intro" data-reveal>
         <h2 class="section-title">Flight telemetry for every coding agent.</h2>
-        <p class="section-desc">One local command watches your agent logs read-only and turns blind spinners into honest adaptive ETAs, phase breakdowns, and speed benchmarks.</p>
+        <p class="section-desc">One local command watches your agent logs read-only and pairs them with a custom local neural horizon engine—turning blind spinners into live token/step forecasts, cost estimates, uncertainty bands, and phase breakdowns.</p>
       </div>
 
       <div class="bento-grid">
@@ -258,6 +259,81 @@
               </span>
             </div>
           </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- NEURAL HORIZON ENGINE SHOWCASE -->
+    <section class="section-wrap" id="intelligence">
+      <div class="section-intro" data-reveal>
+        <h2 class="section-title">A local neural engine that actually understands coding trajectories.</h2>
+        <p class="section-desc">Timers and linear guesses break the moment an agent hits a failing test or API congestion. Lynxpace runs a custom recurrent linear-attention model (RWKV-7 1.5B / 0.4B) locally over compressed execution traces to forecast remaining work in real time.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card bento-card--wide neural-banner" data-reveal>
+          <div class="bento-head">
+            <div class="bento-head__left">
+              <h3 class="bento-title">Live Neural Execution Forecast</h3>
+              <span class="neural-pill neural-pill--delta tabular-nums">+24s scope spike</span>
+            </div>
+            <span class="bento-tag">RWKV-7 · 1.5B &amp; 0.4B LOCAL</span>
+          </div>
+
+          <div class="neural-formula tabular-nums">
+            <code>ETA = (remaining_tokens / live_tok_per_s) + (remaining_steps × live_tool_s)</code>
+          </div>
+
+          <div class="neural-readout tabular-nums" aria-label="Example neural prediction output">
+            <div class="neural-stat">
+              <span class="neural-stat__label">Predicted ETA</span>
+              <strong class="neural-stat__val">75s <small>[50s – 115s]</small></strong>
+            </div>
+            <div class="neural-stat">
+              <span class="neural-stat__label">Work Remaining</span>
+              <strong class="neural-stat__val">~2,400 tok · 5 steps</strong>
+            </div>
+            <div class="neural-stat">
+              <span class="neural-stat__label">Est. Cost &amp; Speed</span>
+              <strong class="neural-stat__val">$0.06 · 48 tok/s</strong>
+            </div>
+            <div class="neural-stat">
+              <span class="neural-stat__label">Live Reasoning</span>
+              <strong class="neural-stat__val neural-stat__val--reason">editing auth.ts, checks pending</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card" data-reveal data-reveal-delay="60">
+          <div class="bento-head">
+            <h3 class="bento-title">Decoupled Work Prediction</h3>
+            <span class="bento-tag">INVARIANT VOLUME</span>
+          </div>
+          <p class="bento-copy">Instead of guessing raw seconds—which swing 2–4× with API load—the model predicts intrinsic remaining tokens and tool steps, then divides by your live measured throughput and repo tool latency.</p>
+        </article>
+
+        <article class="bento-card" data-reveal data-reveal-delay="120">
+          <div class="bento-head">
+            <h3 class="bento-title">O(1) Recurrent State Caching</h3>
+            <span class="bento-tag">LINEAR-RNN</span>
+          </div>
+          <p class="bento-copy">Standard Transformers pay quadratic prefill cost on every poll. RWKV-7 folds trace history into a fixed-size state tensor, so polling every second runs forward compute only on newly appended lines.</p>
+        </article>
+
+        <article class="bento-card" data-reveal data-reveal-delay="160">
+          <div class="bento-head">
+            <h3 class="bento-title">Tool-Wait Disentanglement &amp; Model DNA</h3>
+            <span class="bento-tag">ZERO-SHOT</span>
+          </div>
+          <p class="bento-copy">Separates slow test suites from LLM generation speed with Bayesian per-repo priors, and conditions on continuous model capability signals so brand-new frontier models generalize with zero retraining.</p>
+        </article>
+
+        <article class="bento-card" data-reveal data-reveal-delay="200">
+          <div class="bento-head">
+            <h3 class="bento-title">Scope-Spike Detection &amp; Compression</h3>
+            <span class="bento-tag">TRAJECTORY AWARE</span>
+          </div>
+          <p class="bento-copy">Compresses massive file dumps into plans, narration, and 1-line tool receipts (keeping error tails on failures). Smooths steady countdowns while snapping immediately with <code>+24s</code> / <code>-18s</code> pills on real scope shifts.</p>
         </article>
       </div>
     </section>
