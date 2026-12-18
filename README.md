@@ -102,7 +102,7 @@ Options:
   --predict-script <path>    Path to the local neural inference daemon script (default: predict.py)
 ```
 
-Environment variables `LYNXSPACE_ETA_MODE`, `LYNXSPACE_PREDICT_SCRIPT`, and `LYNXSPACE_PYTHON` are also supported.
+Environment variables `LYNXPACE_ETA_MODE`, `LYNXPACE_PREDICT_SCRIPT`, and `LYNXPACE_PYTHON` are also supported.
 
 ---
 

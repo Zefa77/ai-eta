@@ -376,8 +376,13 @@ export class SubprocessEtaProvider implements EtaProvider {
 
   constructor(opts: SubprocessEtaProviderOptions = {}) {
     this.mode = opts.mode ?? 'rwkv-1.5b';
-    this.pythonBin = opts.pythonBin ?? process.env.LYNXSPACE_PYTHON ?? 'python';
-    this.predictScript = opts.predictScript ?? process.env.LYNXSPACE_PREDICT_SCRIPT ?? 'predict.py';
+    this.pythonBin =
+      opts.pythonBin ?? process.env.LYNXPACE_PYTHON ?? process.env.LYNXSPACE_PYTHON ?? 'python';
+    this.predictScript =
+      opts.predictScript ??
+      process.env.LYNXPACE_PREDICT_SCRIPT ??
+      process.env.LYNXSPACE_PREDICT_SCRIPT ??
+      'predict.py';
     this.cwd = opts.cwd;
     this.extraArgs = opts.extraArgs ?? [];
     this.fallback = opts.fallback ?? new MockEtaProvider('mock');
@@ -547,7 +552,12 @@ export function createEtaProvider(opts: {
   predictScript?: string;
   cwd?: string;
 } = {}): EtaProvider {
-  const rawMode = (opts.mode ?? process.env.LYNXSPACE_ETA_MODE ?? 'mock').trim();
+  const rawMode = (
+    opts.mode ??
+    process.env.LYNXPACE_ETA_MODE ??
+    process.env.LYNXSPACE_ETA_MODE ??
+    'mock'
+  ).trim();
   if (!rawMode || rawMode === 'mock') {
     return new MockEtaProvider('mock');
   }
