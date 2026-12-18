@@ -1838,18 +1838,32 @@ code {
 .model-stage__name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  font-size: clamp(2.2rem, 4.6vw, 3.4rem);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.035em;
-  color: #ffffff;
+  background: linear-gradient(
+    110deg,
+    #ffffff 0%,
+    #bae6fd 22%,
+    #38bdf8 45%,
+    #818cf8 66%,
+    #7dd3fc 84%,
+    #ffffff 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ui-color-flow 8s ease-in-out infinite;
 }
 
 .model-stage__meta {
   font-family: var(--font-mono);
-  font-size: 0.84rem;
-  color: #7dd3fc;
-  letter-spacing: 0.03em;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: #bae6fd;
+  letter-spacing: 0.02em;
 }
 
 .model-stage__diagram {
@@ -1900,62 +1914,76 @@ code {
 
 .model-spec__label {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: #7dd3fc;
 }
 
 .model-spec__val {
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: 1.2rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: #ffffff;
 }
 
 .model-spec__val small {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   font-weight: 500;
-  color: var(--text-muted);
+  color: #bae6fd;
 }
 
 /* Spacious Centered Editorial Chapters */
 .pillar-flow {
-  max-width: 780px;
+  max-width: 820px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
 }
 
 .pillar-chapter {
-  padding: 64px 0;
+  padding: 68px 0;
   border-top: 1px solid var(--line);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 26px;
 }
 
 .pillar-chapter__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.4vw, 2.45rem);
+  font-size: clamp(1.9rem, 3.8vw, 2.7rem);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.03em;
-  color: #ffffff;
   text-wrap: balance;
+  background: linear-gradient(
+    110deg,
+    #ffffff 0%,
+    #e0f2fe 20%,
+    #7dd3fc 42%,
+    #38bdf8 58%,
+    #a5b4fc 78%,
+    #ffffff 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ui-color-flow 9s ease-in-out infinite;
 }
 
 .pillar-chapter__visual {
   width: 100%;
-  max-width: 620px;
+  max-width: 640px;
   padding: 16px 20px;
   border-radius: 16px;
   background: rgba(15, 20, 29, 0.76);
-  border: 1px solid rgba(186, 220, 255, 0.12);
+  border: 1px solid rgba(186, 220, 255, 0.14);
 }
 
 .pillar-chapter__visual svg {
@@ -1966,17 +1994,20 @@ code {
 
 .pillar-chapter__copy {
   margin: 0;
-  max-width: 60ch;
-  font-size: 1rem;
+  max-width: 58ch;
+  font-size: 1.15rem;
+  font-weight: 450;
   line-height: 1.72;
-  color: #b4beca;
+  color: #d8ecff;
 }
 
 .pillar-chapter__copy code {
-  color: #e0f2fe;
-  background: rgba(56, 189, 248, 0.1);
-  padding: 2px 6px;
-  border-radius: 5px;
+  color: #7dd3fc;
+  font-weight: 600;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  padding: 2px 7px;
+  border-radius: 6px;
 }
 
 .neural-hero-head {
@@ -2225,6 +2256,8 @@ code {
   .hero-anim-up,
   .hero-finish-text,
   .neural-hero-title,
+  .model-stage__name,
+  .pillar-chapter__title,
   [data-reveal] {
     animation: none;
     opacity: 1;
