@@ -157,11 +157,12 @@ void main(void) {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const states = [
-      { word: 'AI', agent: 'Antigravity', pct: 74, eta: 'Est. 2m', color: '#818cf8' },
-      { word: 'Claude', agent: 'Claude Code', pct: 86, eta: 'Est. 1m', color: '#e07a5f' },
-      { word: 'Codex', agent: 'Codex CLI', pct: 58, eta: 'Est. 3–4m', color: '#10b981' },
-      { word: 'Gemini', agent: 'Gemini CLI', pct: 42, eta: 'Est. 4–6m', color: '#38bdf8' },
-      { word: 'Grok Build', agent: 'Grok Build', pct: 91, eta: 'Est. <1m', color: '#f97316' },
+      { word: 'AI', agent: 'Antigravity', pct: 74, eta: 'Est. 75s', color: '#818cf8' },
+      { word: 'Claude', agent: 'Claude Code', pct: 86, eta: 'Est. 42s', color: '#e07a5f' },
+      { word: 'Codex', agent: 'Codex CLI', pct: 58, eta: 'Est. 2m 10s', color: '#10b981' },
+      { word: 'OpenCode', agent: 'OpenCode', pct: 67, eta: 'Est. 1m 25s', color: '#38bdf8' },
+      { word: 'Cursor', agent: 'Cursor', pct: 81, eta: 'Est. 50s', color: '#a78bfa' },
+      { word: 'Windsurf', agent: 'Windsurf', pct: 49, eta: 'Est. 2m 40s', color: '#2dd4bf' },
     ];
     const railEl = document.getElementById('hero-flight-rail');
     function applyBrandColor(color) {
@@ -239,39 +240,48 @@ void main(void) {
 
   initHeroKineticHeadline();
 
-  // 3. Live Multi-Agent Tracker Bento
+  // 3. Live Multi-Agent Tracker Bento (matches src/tui/renderer.ts + LinkHorizon-1 schema)
   const mockSessions = [
     {
       tool: 'Antigravity',
-      chat: 'Build adaptive ETA smoothing',
+      chat: 'Wire LinkHorizon-1 EtaProvider',
       model: 'gemini-4-neon-medium',
-      phase: 'coding',
-      task: 'Editing src/engine/estimator.ts',
+      etaStatus: 'editing',
+      etaReason: 'editing implementation, checks pending',
       pct: 74,
-      etaMin: 1,
-      etaMax: 3,
+      etaSec: 75,
+      etaLow: 50,
+      etaHigh: 115,
+      deltaSec: 24,
+      estCostUsd: 0.06,
       elapsedSec: 184,
     },
     {
       tool: 'Codex CLI',
       chat: 'Optimize JSONL tail reader',
       model: 'gpt-6',
-      phase: 'commands',
-      task: 'Running CRLF fixture suite',
-      pct: 52,
-      etaMin: 3,
-      etaMax: 5,
+      etaStatus: 'verifying',
+      etaReason: 'running final checks & summary',
+      pct: 84,
+      etaSec: 26,
+      etaLow: 15,
+      etaHigh: 42,
+      deltaSec: -18,
+      estCostUsd: 0.02,
       elapsedSec: 142,
     },
     {
       tool: 'Claude Code',
       chat: 'Refine Snow Country gradient',
       model: 'claude-sonnet-4-5',
-      phase: 'reading',
-      task: 'Reading src/tui/renderer.ts',
-      pct: 31,
-      etaMin: 5,
-      etaMax: 8,
+      etaStatus: 'reading',
+      etaReason: 'inspecting repo context & tests',
+      pct: 38,
+      etaSec: 108,
+      etaLow: 64,
+      etaHigh: 175,
+      deltaSec: 0,
+      estCostUsd: 0.07,
       elapsedSec: 88,
     },
   ];
@@ -352,8 +362,8 @@ void main(void) {
     const hudPre = document.getElementById('mock-hud-pre');
     if (!hudPre) return;
 
-    const maxEta = Math.max(...mockSessions.map((s) => s.etaMax));
-    const doneClock = fmtClockOffset(maxEta);
+    const maxEtaMin = Math.max(...mockSessions.map((s) => s.etaSec / 60));
+    const doneClock = fmtClockOffset(maxEtaMin);
     if (allDoneEl) allDoneEl.textContent = doneClock;
 
     const hudRows = mockSessions
@@ -361,6 +371,12 @@ void main(void) {
         const barCols = 22;
         const filled = Math.round((s.pct / 100) * barCols);
         const barHtml = `<span class="hud-ice-bar">${'━'.repeat(filled)}</span><span class="hud-track">${'─'.repeat(barCols - filled)}</span>`;
+        const deltaHtml =
+          s.deltaSec > 0
+            ? ` <span class="hud-rose">+${s.deltaSec}s</span>`
+            : s.deltaSec < 0
+              ? ` <span class="hud-green">${s.deltaSec}s</span>`
+              : '';
         return `
           <div class="hud-session">
             <div class="hud-line">
@@ -369,10 +385,10 @@ void main(void) {
             </div>
             <div class="hud-line">
               <span class="hud-bar-text">${barHtml}</span>
-              <span class="hud-eta tabular-nums">${s.etaMin}–${s.etaMax}m left <span class="hud-muted">· ${fmtClockOffset(s.etaMax)}</span></span>
+              <span class="hud-eta tabular-nums"><span class="hud-white">${s.etaSec}s</span>${deltaHtml} <span class="hud-muted">[${s.etaLow}–${s.etaHigh}s] · $${s.estCostUsd.toFixed(2)}</span></span>
             </div>
             <div class="hud-line hud-line--sub">
-              <span><span class="hud-phase">${s.phase}</span> <span class="hud-muted">· ${s.task}</span></span>
+              <span><span class="hud-phase">${s.etaStatus}</span> <span class="hud-muted">· ${s.etaReason}</span></span>
               <span class="hud-muted">${s.model}</span>
             </div>
           </div>`;
@@ -407,8 +423,18 @@ void main(void) {
   renderPreview();
   setInterval(() => {
     for (const s of mockSessions) {
-      s.elapsedSec += 1;
-      s.pct = s.pct >= 96 ? 18 : s.pct + 1;
+      s.elapsedSec += 2;
+      if (s.etaSec <= 6) {
+        s.etaSec = 108;
+        s.etaLow = 64;
+        s.etaHigh = 175;
+        s.pct = 24;
+      } else {
+        s.etaSec = Math.max(4, s.etaSec - 2);
+        s.etaLow = Math.max(2, s.etaLow - 2);
+        s.etaHigh = Math.max(s.etaLow + 6, s.etaHigh - 2);
+        s.pct = Math.min(96, s.pct + 1);
+      }
     }
     renderPreview();
   }, 2200);
