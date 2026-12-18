@@ -308,44 +308,44 @@
           </div>
         </article>
 
-        <!-- Bento 2: 7-Day Accuracy & AI XP (Real node:sqlite stats) -->
+        <!-- Bento 2: LinkHorizon-1 Live Neural Telemetry -->
         <article class="bento-card" data-reveal data-reveal-delay="70">
           <div class="bento-head">
-            <h3 class="bento-title">7-Day Accuracy &amp; AI XP</h3>
-            <span class="bento-tag">NODE:SQLITE · LIVE</span>
+            <h3 class="bento-title">LinkHorizon-1 Live Forecast</h3>
+            <span class="bento-tag">RWKV-7 · JSON STREAM</span>
           </div>
-          <p class="bento-copy">Every completed turn is scored against its initial forecast window and logged locally to track accuracy and active coding XP.</p>
+          <p class="bento-copy">Every 1–2s, LinkHorizon-1 reads only newly appended trace lines to emit remaining work, live throughput, cost, and a plain-English reason.</p>
 
           <div class="xp-metrics tabular-nums">
             <div class="xp-metric">
-              <span class="xp-metric__label">7d ETA Accuracy</span>
-              <strong class="xp-metric__val xp-metric__val--good">94%</strong>
-              <span class="xp-metric__sub">18 scored runs</span>
+              <span class="xp-metric__label">Remaining Work</span>
+              <strong class="xp-metric__val">2.4k tok</strong>
+              <span class="xp-metric__sub">5 tool steps left</span>
             </div>
             <div class="xp-metric">
-              <span class="xp-metric__label">Within Range</span>
-              <strong class="xp-metric__val xp-metric__val--ice">100%</strong>
-              <span class="xp-metric__sub">[low, high] hit rate</span>
+              <span class="xp-metric__label">Live Throughput</span>
+              <strong class="xp-metric__val xp-metric__val--ice">52 tok/s</strong>
+              <span class="xp-metric__sub">2.4s avg tool call</span>
             </div>
             <div class="xp-metric">
-              <span class="xp-metric__label">Active AI Time</span>
-              <strong class="xp-metric__val">1.2h</strong>
-              <span class="xp-metric__sub">waiting time excluded</span>
+              <span class="xp-metric__label">Forecast Window</span>
+              <strong class="xp-metric__val">1m 15s</strong>
+              <span class="xp-metric__sub">[50s – 1m 55s] range</span>
             </div>
             <div class="xp-metric">
-              <span class="xp-metric__label">Total XP</span>
-              <strong class="xp-metric__val">990 XP</strong>
-              <span class="xp-metric__sub">10/min + 15/run</span>
+              <span class="xp-metric__label">Est. Turn Cost</span>
+              <strong class="xp-metric__val xp-metric__val--good">$0.06</strong>
+              <span class="xp-metric__sub">remaining API spend</span>
             </div>
           </div>
 
           <div class="xp-level-bar tabular-nums">
             <div class="xp-level-bar__head">
-              <span><strong>Lv.5</strong> Loop Runner</span>
-              <span>68% to Lv.6</span>
+              <span><strong>EDITING</strong> · test failure detected (+24s spike)</span>
+              <span>74% done</span>
             </div>
             <div class="xp-level-track" aria-hidden="true">
-              <span class="xp-level-fill" style="width: 68%"></span>
+              <span class="xp-level-fill" style="width: 74%"></span>
             </div>
           </div>
         </article>
@@ -354,9 +354,9 @@
         <article class="bento-card" data-reveal data-reveal-delay="140">
           <div class="bento-head">
             <h3 class="bento-title">Where the Minutes Went</h3>
-            <span class="bento-tag">4 PHASES · PAUSE-AWARE</span>
+            <span class="bento-tag">PAUSE-AWARE · 4 PHASES</span>
           </div>
-          <p class="bento-copy">Real phase distribution classified from tool calls across thinking, reading files, writing code, and running commands.</p>
+          <p class="bento-copy">Active turn time classified from live tool calls while automatically pausing the clock during human approvals and idle waits.</p>
 
           <div class="phase-stack" aria-label="Phase breakdown">
             <div class="phase-bar" aria-hidden="true">
@@ -390,33 +390,34 @@
           </div>
         </article>
 
-        <!-- Bento 4: Tool × Model Speed Leaderboard -->
+        <!-- Bento 4: Tool × Model Throughput & Forecast Calibration -->
         <article class="bento-card bento-card--wide" data-reveal data-reveal-delay="180">
           <div class="bento-head">
-            <h3 class="bento-title">Tool × Model Speed Leaderboard</h3>
-            <span class="bento-tag">YOUR REPOS · LOCAL SQLITE</span>
+            <h3 class="bento-title">Tool × Model Throughput &amp; Calibration</h3>
+            <span class="bento-tag">LINKHORIZON-1 · LOCAL SQLITE</span>
           </div>
+          <p class="bento-copy">Completed turns are logged locally in SQLite to calibrate per-repo tool latency priors and score LinkHorizon-1’s initial <code>[low, high]</code> forecast window.</p>
 
-          <div class="leader-table" role="table" aria-label="Speed leaderboard">
+          <div class="leader-table" role="table" aria-label="Tool and model throughput table">
             <div class="leader-row leader-row--head" role="row">
               <span role="columnheader">Tool &amp; Model</span>
               <span role="columnheader" class="is-num">Median Run</span>
-              <span role="columnheader" class="is-num">Pace</span>
-              <span role="columnheader" class="is-num">7d ETA Accuracy</span>
+              <span role="columnheader" class="is-num">Live Throughput</span>
+              <span role="columnheader" class="is-num">Within [low, high]</span>
             </div>
             <div class="leader-row leader-row--top" role="row">
               <span role="cell" class="leader-tool"><strong class="leader-tool__name">Codex CLI</strong> <code class="model-chip">gpt-6</code></span>
               <span role="cell" class="is-num tabular-nums leader-val--strong">2m 02s</span>
-              <span role="cell" class="is-num tabular-nums">12.5s / call</span>
+              <span role="cell" class="is-num tabular-nums">54 tok/s</span>
               <span role="cell" class="is-num tabular-nums leader-acc">
                 <span class="acc-meter" aria-hidden="true"><i style="width: 93%"></i></span>
                 <span class="acc-good">93%</span>
               </span>
             </div>
             <div class="leader-row" role="row">
-              <span role="cell" class="leader-tool"><strong class="leader-tool__name">Grok Build</strong> <code class="model-chip">claude-4-sonnet</code></span>
+              <span role="cell" class="leader-tool"><strong class="leader-tool__name">Grok Build</strong> <code class="model-chip">grok-4-code</code></span>
               <span role="cell" class="is-num tabular-nums">2m 35s</span>
-              <span role="cell" class="is-num tabular-nums">13.0s / call</span>
+              <span role="cell" class="is-num tabular-nums">51 tok/s</span>
               <span role="cell" class="is-num tabular-nums leader-acc">
                 <span class="acc-meter" aria-hidden="true"><i style="width: 93%"></i></span>
                 <span class="acc-good">93%</span>
@@ -425,7 +426,7 @@
             <div class="leader-row" role="row">
               <span role="cell" class="leader-tool"><strong class="leader-tool__name">Antigravity</strong> <code class="model-chip">gemini-4-neon-medium</code></span>
               <span role="cell" class="is-num tabular-nums">3m 13s</span>
-              <span role="cell" class="is-num tabular-nums">14.8s / call</span>
+              <span role="cell" class="is-num tabular-nums">52 tok/s</span>
               <span role="cell" class="is-num tabular-nums leader-acc">
                 <span class="acc-meter" aria-hidden="true"><i style="width: 94%"></i></span>
                 <span class="acc-good">94%</span>
@@ -434,7 +435,7 @@
             <div class="leader-row" role="row">
               <span role="cell" class="leader-tool"><strong class="leader-tool__name">Claude Code</strong> <code class="model-chip">claude-sonnet-4-5</code></span>
               <span role="cell" class="is-num tabular-nums">5m 00s</span>
-              <span role="cell" class="is-num tabular-nums">14.9s / call</span>
+              <span role="cell" class="is-num tabular-nums">46 tok/s</span>
               <span role="cell" class="is-num tabular-nums leader-acc">
                 <span class="acc-meter" aria-hidden="true"><i style="width: 94%"></i></span>
                 <span class="acc-good">94%</span>
