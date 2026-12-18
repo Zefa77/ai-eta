@@ -1680,6 +1680,59 @@ code {
 /* ==========================================================================
    Neural Horizon Engine Showcase
    ========================================================================== */
+.hud-neural-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.1) 0%, rgba(15, 20, 30, 0.85) 65%);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+}
+
+.hud-neural-callout__badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  white-space: nowrap;
+}
+
+.hud-neural-callout__text {
+  margin: 0;
+  flex: 1 1 360px;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.hud-neural-callout__text strong {
+  color: var(--text);
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.hud-neural-callout__link {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #bae6fd;
+  white-space: nowrap;
+  transition: color 150ms ease, transform 150ms ease;
+}
+
+.hud-neural-callout__link:hover {
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
 .neural-banner {
   background:
     radial-gradient(ellipse 65% 80% at 15% 0%, rgba(56, 189, 248, 0.11), transparent 65%),
