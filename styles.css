@@ -1443,7 +1443,7 @@ code {
   grid-template-columns: 1fr auto 44px;
   align-items: center;
   gap: 12px;
-  padding: 10px 2px;
+  padding: 12px 10px;
   border-bottom: 1px solid rgba(214, 218, 223, 0.07);
   font-family: var(--font-mono);
   font-size: 0.8rem;
@@ -1812,10 +1812,171 @@ code {
 }
 
 /* ==========================================================================
-   Neural Horizon Engine Showcase (First Section Below Hero)
+   Neural Horizon Engine Showcase — Open Editorial Hierarchy (Zero Nested Cards)
    ========================================================================== */
 .section-wrap--neural {
-  padding-top: 84px;
+  padding-top: 96px;
+}
+
+.model-stage {
+  max-width: 980px;
+  margin: 0 auto 88px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.model-stage__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.model-stage__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+
+.model-stage__meta {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: #7dd3fc;
+  letter-spacing: 0.03em;
+}
+
+.model-stage__diagram {
+  width: 100%;
+  padding: 20px 18px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse 70% 100% at 50% 50%, rgba(14, 165, 233, 0.09), rgba(14, 18, 26, 0.88) 76%);
+  border: 1px solid rgba(186, 220, 255, 0.14);
+}
+
+.model-stage__formula {
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: rgba(15, 20, 29, 0.86);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.model-stage__formula code {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: #bae6fd;
+  white-space: nowrap;
+}
+
+.model-specs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
+}
+
+.model-spec {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-right: 1px solid var(--line);
+}
+
+.model-spec:last-child {
+  border-right: 0;
+}
+
+.model-spec__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.model-spec__val {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.model-spec__val small {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Spacious Centered Editorial Chapters */
+.pillar-flow {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.pillar-chapter {
+  padding: 64px 0;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.pillar-chapter__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.4vw, 2.45rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.pillar-chapter__visual {
+  width: 100%;
+  max-width: 620px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(15, 20, 29, 0.76);
+  border: 1px solid rgba(186, 220, 255, 0.12);
+}
+
+.pillar-chapter__visual svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pillar-chapter__copy {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 1rem;
+  line-height: 1.72;
+  color: #b4beca;
+}
+
+.pillar-chapter__copy code {
+  color: #e0f2fe;
+  background: rgba(56, 189, 248, 0.1);
+  padding: 2px 6px;
+  border-radius: 5px;
 }
 
 .neural-hero-head {
@@ -2014,6 +2175,16 @@ code {
    Responsive
    ========================================================================== */
 @media (max-width: 900px) {
+  .model-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+  .model-spec:nth-child(2n) {
+    border-right: 0;
+  }
+  .pillar-chapter {
+    padding: 48px 0;
+  }
   .neural-readout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
