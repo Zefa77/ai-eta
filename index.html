@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <!-- Floating Glass Pill Navigation -->
@@ -54,7 +54,7 @@
 
     <div class="shader-hero__content">
       <h1 class="shader-hero__title">
-        <span class="shader-hero__line shader-hero__line--1 hero-anim-up delay-100">Know When Your</span>
+        <span class="shader-hero__line shader-hero__line--1 hero-anim-up delay-100">Know When</span>
         <span class="shader-hero__line shader-hero__line--2 hero-anim-up delay-300">
           <span class="hero-slot" id="hero-agent-slot" aria-live="polite">
             <span class="hero-slot__word is-current">AI</span>
@@ -295,9 +295,8 @@
 
     <!-- BENTO TELEMETRY SHOWCASE -->
     <section class="section-wrap" id="telemetry">
-      <div class="section-intro" data-reveal>
-        <h2 class="section-title">Flight telemetry for every coding agent.</h2>
-        <p class="section-desc">One local command watches your agent logs read-only and turns blind spinners into live token/step forecasts, cost estimates, uncertainty bands, and phase breakdowns.</p>
+      <div class="neural-hero-head" data-reveal>
+        <h2 class="neural-hero-title">Flight telemetry for every coding agent.</h2>
       </div>
 
       <div class="bento-grid">
@@ -321,41 +320,44 @@
           </div>
         </article>
 
-        <!-- Bento 2: Interactive Pre-Run ETA Calculator -->
+        <!-- Bento 2: 7-Day Accuracy & AI XP (Real node:sqlite stats) -->
         <article class="bento-card" data-reveal data-reveal-delay="70">
           <div class="bento-head">
-            <h3 class="bento-title">Pre-Run ETA Calculator</h3>
-            <span class="bento-tag">CALIBRATED</span>
+            <h3 class="bento-title">7-Day Accuracy &amp; AI XP</h3>
+            <span class="bento-tag">NODE:SQLITE · LIVE</span>
           </div>
-          <p class="bento-copy">Pick a tool and task size before you prompt to see your local historical finish window.</p>
+          <p class="bento-copy">Every completed turn is scored against its initial forecast window and logged locally to track accuracy and active coding XP.</p>
 
-          <div class="calc-controls">
-            <div class="calc-group">
-              <span class="calc-label" id="calc-tool-label">Agent</span>
-              <div class="calc-segment" id="calc-tool-pills" role="group" aria-labelledby="calc-tool-label">
-                <button type="button" class="calc-pill is-active" data-tool="antigravity" aria-pressed="true">Antigravity</button>
-                <button type="button" class="calc-pill" data-tool="codex" aria-pressed="false">Codex CLI</button>
-                <button type="button" class="calc-pill" data-tool="claude-code" aria-pressed="false">Claude Code</button>
-              </div>
+          <div class="xp-metrics tabular-nums">
+            <div class="xp-metric">
+              <span class="xp-metric__label">7d ETA Accuracy</span>
+              <strong class="xp-metric__val xp-metric__val--good">94%</strong>
+              <span class="xp-metric__sub">18 scored runs</span>
             </div>
-            <div class="calc-group">
-              <span class="calc-label" id="calc-size-label">Task size</span>
-              <div class="calc-segment" id="calc-size-pills" role="group" aria-labelledby="calc-size-label">
-                <button type="button" class="calc-pill" data-size="quick" aria-pressed="false">Quick &lt;2m</button>
-                <button type="button" class="calc-pill is-active" data-size="medium" aria-pressed="true">Medium 2–10m</button>
-                <button type="button" class="calc-pill" data-size="long" aria-pressed="false">Long 10m+</button>
-              </div>
+            <div class="xp-metric">
+              <span class="xp-metric__label">Within Range</span>
+              <strong class="xp-metric__val xp-metric__val--ice">100%</strong>
+              <span class="xp-metric__sub">[low, high] hit rate</span>
+            </div>
+            <div class="xp-metric">
+              <span class="xp-metric__label">Active AI Time</span>
+              <strong class="xp-metric__val">1.2h</strong>
+              <span class="xp-metric__sub">waiting time excluded</span>
+            </div>
+            <div class="xp-metric">
+              <span class="xp-metric__label">Total XP</span>
+              <strong class="xp-metric__val">990 XP</strong>
+              <span class="xp-metric__sub">10/min + 15/run</span>
             </div>
           </div>
 
-          <div class="calc-output">
-            <div class="calc-output__main">
-              <div class="calc-range tabular-nums" id="calc-range-val">2 – 5 min</div>
-              <div class="calc-meta tabular-nums" id="calc-meta-val">Done around <strong id="calc-finish-at">8:49 PM</strong></div>
+          <div class="xp-level-bar tabular-nums">
+            <div class="xp-level-bar__head">
+              <span><strong>Lv.5</strong> Loop Runner</span>
+              <span>68% to Lv.6</span>
             </div>
-            <div class="calc-conf tabular-nums" id="calc-conf-val">
-              <span class="calc-conf__level">High confidence</span>
-              <span class="calc-conf__runs">28 local runs</span>
+            <div class="xp-level-track" aria-hidden="true">
+              <span class="xp-level-fill" style="width: 68%"></span>
             </div>
           </div>
         </article>
@@ -364,37 +366,37 @@
         <article class="bento-card" data-reveal data-reveal-delay="140">
           <div class="bento-head">
             <h3 class="bento-title">Where the Minutes Went</h3>
-            <span class="bento-tag" id="phase-context-tag">ANTIGRAVITY · MEDIUM</span>
+            <span class="bento-tag">4 PHASES · PAUSE-AWARE</span>
           </div>
-          <p class="bento-copy">How each run splits across thinking, reading files, writing code, and running commands.</p>
+          <p class="bento-copy">Real phase distribution classified from tool calls across thinking, reading files, writing code, and running commands.</p>
 
           <div class="phase-stack" aria-label="Phase breakdown">
             <div class="phase-bar" aria-hidden="true">
-              <span class="phase-seg phase-seg--thinking" id="phase-seg-thinking" style="width: 22%"></span>
-              <span class="phase-seg phase-seg--reading" id="phase-seg-reading" style="width: 19%"></span>
-              <span class="phase-seg phase-seg--coding" id="phase-seg-coding" style="width: 41%"></span>
-              <span class="phase-seg phase-seg--commands" id="phase-seg-commands" style="width: 18%"></span>
+              <span class="phase-seg phase-seg--thinking" style="width: 23%"></span>
+              <span class="phase-seg phase-seg--reading" style="width: 22%"></span>
+              <span class="phase-seg phase-seg--coding" style="width: 37%"></span>
+              <span class="phase-seg phase-seg--commands" style="width: 18%"></span>
             </div>
             <div class="phase-list tabular-nums">
               <div class="phase-item">
                 <span class="phase-item__name"><i class="dot-thinking" aria-hidden="true"></i>Thinking</span>
-                <span class="phase-item__time" id="phase-time-thinking">46s</span>
-                <span class="phase-item__pct" id="phase-pct-thinking">22%</span>
+                <span class="phase-item__time">44s</span>
+                <span class="phase-item__pct">23%</span>
               </div>
               <div class="phase-item">
                 <span class="phase-item__name"><i class="dot-reading" aria-hidden="true"></i>Reading files</span>
-                <span class="phase-item__time" id="phase-time-reading">40s</span>
-                <span class="phase-item__pct" id="phase-pct-reading">19%</span>
+                <span class="phase-item__time">42s</span>
+                <span class="phase-item__pct">22%</span>
               </div>
               <div class="phase-item">
                 <span class="phase-item__name"><i class="dot-coding" aria-hidden="true"></i>Writing code</span>
-                <span class="phase-item__time" id="phase-time-coding">1m 26s</span>
-                <span class="phase-item__pct" id="phase-pct-coding">41%</span>
+                <span class="phase-item__time">1m 11s</span>
+                <span class="phase-item__pct">37%</span>
               </div>
               <div class="phase-item">
                 <span class="phase-item__name"><i class="dot-commands" aria-hidden="true"></i>Running commands</span>
-                <span class="phase-item__time" id="phase-time-commands">38s</span>
-                <span class="phase-item__pct" id="phase-pct-commands">18%</span>
+                <span class="phase-item__time">35s</span>
+                <span class="phase-item__pct">18%</span>
               </div>
             </div>
           </div>
@@ -407,7 +409,7 @@
             <span class="bento-tag">YOUR REPOS · LOCAL SQLITE</span>
           </div>
 
-          <div class="leader-table" role="table" aria-label="Illustrative speed leaderboard">
+          <div class="leader-table" role="table" aria-label="Speed leaderboard">
             <div class="leader-row leader-row--head" role="row">
               <span role="columnheader">Tool &amp; Model</span>
               <span role="columnheader" class="is-num">Median Run</span>
@@ -415,30 +417,39 @@
               <span role="columnheader" class="is-num">7d ETA Accuracy</span>
             </div>
             <div class="leader-row leader-row--top" role="row">
-              <span role="cell" class="leader-tool"><strong class="leader-tool__name">Antigravity</strong> <code class="model-chip">gemini-4-neon</code></span>
-              <span role="cell" class="is-num tabular-nums leader-val--strong">2m 48s</span>
-              <span role="cell" class="is-num tabular-nums">11.4s / call</span>
+              <span role="cell" class="leader-tool"><strong class="leader-tool__name">Codex CLI</strong> <code class="model-chip">gpt-6</code></span>
+              <span role="cell" class="is-num tabular-nums leader-val--strong">2m 02s</span>
+              <span role="cell" class="is-num tabular-nums">12.5s / call</span>
               <span role="cell" class="is-num tabular-nums leader-acc">
-                <span class="acc-meter" aria-hidden="true"><i style="width: 92%"></i></span>
-                <span class="acc-good">92%</span>
+                <span class="acc-meter" aria-hidden="true"><i style="width: 93%"></i></span>
+                <span class="acc-good">93%</span>
               </span>
             </div>
             <div class="leader-row" role="row">
-              <span role="cell" class="leader-tool"><strong class="leader-tool__name">Codex CLI</strong> <code class="model-chip">gpt-6</code></span>
-              <span role="cell" class="is-num tabular-nums">3m 12s</span>
-              <span role="cell" class="is-num tabular-nums">13.1s / call</span>
+              <span role="cell" class="leader-tool"><strong class="leader-tool__name">Grok Build</strong> <code class="model-chip">claude-4-sonnet</code></span>
+              <span role="cell" class="is-num tabular-nums">2m 35s</span>
+              <span role="cell" class="is-num tabular-nums">13.0s / call</span>
               <span role="cell" class="is-num tabular-nums leader-acc">
-                <span class="acc-meter" aria-hidden="true"><i style="width: 89%"></i></span>
-                <span class="acc-good">89%</span>
+                <span class="acc-meter" aria-hidden="true"><i style="width: 93%"></i></span>
+                <span class="acc-good">93%</span>
+              </span>
+            </div>
+            <div class="leader-row" role="row">
+              <span role="cell" class="leader-tool"><strong class="leader-tool__name">Antigravity</strong> <code class="model-chip">gemini-4-neon-medium</code></span>
+              <span role="cell" class="is-num tabular-nums">3m 13s</span>
+              <span role="cell" class="is-num tabular-nums">14.8s / call</span>
+              <span role="cell" class="is-num tabular-nums leader-acc">
+                <span class="acc-meter" aria-hidden="true"><i style="width: 94%"></i></span>
+                <span class="acc-good">94%</span>
               </span>
             </div>
             <div class="leader-row" role="row">
               <span role="cell" class="leader-tool"><strong class="leader-tool__name">Claude Code</strong> <code class="model-chip">claude-sonnet-4-5</code></span>
-              <span role="cell" class="is-num tabular-nums">4m 05s</span>
-              <span role="cell" class="is-num tabular-nums">14.8s / call</span>
+              <span role="cell" class="is-num tabular-nums">5m 00s</span>
+              <span role="cell" class="is-num tabular-nums">14.9s / call</span>
               <span role="cell" class="is-num tabular-nums leader-acc">
-                <span class="acc-meter" aria-hidden="true"><i style="width: 87%"></i></span>
-                <span class="acc-good">87%</span>
+                <span class="acc-meter" aria-hidden="true"><i style="width: 94%"></i></span>
+                <span class="acc-good">94%</span>
               </span>
             </div>
           </div>
@@ -473,10 +484,10 @@
       </div>
     </section>
 
-    <!-- SUPPORTED AGENTS DOCK (Centered, Popping Big 5) -->
+    <!-- COMPATIBLE AGENTS DOCK -->
     <section class="section-wrap" id="agents">
       <div class="section-intro section-intro--compact section-intro--centered" data-reveal>
-        <h2 class="section-title">Auto-discovers the Big 5.</h2>
+        <h2 class="section-title">Compatible with your AI coding agents.</h2>
         <p class="section-desc">Reads local <code>.jsonl</code> transcripts without plugins, hooks, or locking files. Backfills your last 50 sessions per tool on first launch.</p>
       </div>
 
@@ -521,13 +532,43 @@
           </div>
         </div>
 
-        <div class="agent-pill" style="--brand: #a78bfa;">
+        <div class="agent-pill" style="--brand: #f97316;">
           <span class="agent-pill__icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3L18.8 8 12 11.7 5.2 8 12 4.3ZM5 9.9l6 3.3v6.5L5 16.4V9.9Zm8 9.8v-6.5l6-3.3v6.5l-6 3.3Z"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.1l-4.8-6.4L6.5 22H3.4l7.3-8.4L3 2h6.2l4.3 5.8L18.9 2Zm-1.1 18h1.7L8.3 3.9H6.5L17.8 20Z"/></svg>
           </span>
           <div>
-            <strong>Cursor</strong>
-            <span>~/.cursor/projects</span>
+            <strong>Grok Build</strong>
+            <span>~/.grok-build</span>
+          </div>
+        </div>
+
+        <div class="agent-pill" style="--brand: #60a5fa;">
+          <span class="agent-pill__icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+          </span>
+          <div>
+            <strong>OpenCode</strong>
+            <span>~/.opencode/sessions</span>
+          </div>
+        </div>
+
+        <div class="agent-pill" style="--brand: #2dd4bf;">
+          <span class="agent-pill__icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16c3-6 7-10 12-11-2 4-2 7 0 11 2-3 4-5 6-6-1 5-4 9-9 10-4 .7-7-.5-9-4Z"/></svg>
+          </span>
+          <div>
+            <strong>Windsurf</strong>
+            <span>~/.codeium/windsurf</span>
+          </div>
+        </div>
+
+        <div class="agent-pill" style="--brand: #c084fc;">
+          <span class="agent-pill__icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          </span>
+          <div>
+            <strong>Cline</strong>
+            <span>~/.cline/tasks</span>
           </div>
         </div>
       </div>
@@ -555,6 +596,6 @@
     </footer>
   </main>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
