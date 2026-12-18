@@ -45,6 +45,7 @@ async function runApp(options: CliOptions): Promise<void> {
   const etaProvider = createEtaProvider({
     mode: isDemo ? 'mock' : options.etaMode,
     predictScript: options.predictScript,
+    store,
   });
   etaProvider.start();
 
@@ -145,7 +146,10 @@ program
   .option('--open', 'Automatically open the web dashboard in your browser')
   .option('--mute', 'Mute completion and waiting chimes')
   .option('--no-hud', 'Disable the terminal HUD and only run the web dashboard')
-  .option('--eta-mode <mode>', 'ETA provider mode: mock (default), rwkv-1.5b, rwkv-0.4b, or lite')
+  .option(
+    '--eta-mode <mode>',
+    'ETA provider mode: auto (LinkHorizon-1 if predict.py found, else local-sqlite), rwkv-1.5b, rwkv-0.4b, lite, local, or mock'
+  )
   .option('--predict-script <path>', 'Path to LinkHorizon-1 predict.py daemon script')
   .action(async (options: CliOptions) => {
     await runApp(options);
@@ -159,7 +163,10 @@ program
   .option('--open', 'Automatically open the web dashboard in your browser')
   .option('--mute', 'Mute completion and waiting chimes')
   .option('--no-hud', 'Disable the terminal HUD and only run the web dashboard')
-  .option('--eta-mode <mode>', 'ETA provider mode: mock (default), rwkv-1.5b, rwkv-0.4b, or lite')
+  .option(
+    '--eta-mode <mode>',
+    'ETA provider mode: auto (LinkHorizon-1 if predict.py found, else local-sqlite), rwkv-1.5b, rwkv-0.4b, lite, local, or mock'
+  )
   .option('--predict-script <path>', 'Path to LinkHorizon-1 predict.py daemon script')
   .action(async (options: CliOptions) => {
     await runApp(options);

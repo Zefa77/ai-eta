@@ -6,8 +6,10 @@ import path from 'node:path';
 import { SqliteEtaStore } from '../src/store/sqliteStore.js';
 import { classifyPhase } from '../src/engine/phaseClassifier.js';
 import {
+  LocalBaselineEtaProvider,
   MockEtaProvider,
   SubprocessEtaProvider,
+  createEtaProvider,
   parseEtaPredictionLine,
   scoreRunAccuracy,
 } from '../src/engine/etaProvider.js';
@@ -342,6 +344,94 @@ describe('SessionTracker', () => {
       assert.ok(multi.allDoneByIso !== null);
     } finally {
       store.close();
+    }
+  });
+});
+
+describe('LocalBaselineEtaProvider & createEtaProvider auto-detection', () => {
+  it('computes real local SQLite calibrated ETAs and blends step progress', () => {
+    const store = new SqliteEtaStore(':memory:');
+    try {
+      const now = 1_765_000_000_000;
+      for (const dur of [90_000, 120_000, 150_000]) {
+        store.recordRun({
+          id: `codex:hist:${dur}`,
+          tool: 'codex',
+          model: 'gpt-6',
+          repoName: 'lynxpace',
+          chatName: 'hist',
+          startedAtMs: now - dur - 10_000,
+          finishedAtMs: now - 10_000,
+          activeDurationMs: dur,
+          predictedMidMs: null,
+          predictedMinMs: null,
+          predictedMaxMs: null,
+          withinRange: null,
+          accuracyScore: null,
+          taskSize: 'medium',
+          toolCalls: 10,
+          phaseDurations: { thinking: 20_000, reading: 25_000, coding: 50_000, commands: 25_000 },
+        });
+      }
+
+      const provider = new LocalBaselineEtaProvider(store);
+      provider.start();
+      provider.requestUpdate({
+        sessionKey: 'codex:live1',
+        sessionId: 'live1',
+        elapsedMs: 30_000,
+        isDone: false,
+        tool: 'codex',
+        model: 'gpt-6',
+        repoName: 'lynxpace',
+        currentPhase: 'coding',
+        toolCalls: 3,
+      });
+
+      const pred = provider.getLatest('codex:live1')!;
+      assert.equal(pred.mode, 'local-sqlite');
+      assert.equal(pred.status, 'editing');
+      // Median is 120s, elapsed is 30s -> remaining ~90s
+      assert.equal(pred.eta_seconds, 90);
+      assert.ok(pred.eta_range[0] <= pred.eta_seconds && pred.eta_range[1] >= pred.eta_seconds);
+      assert.match(pred.reason, /calibrated from 3 local runs/);
+
+      // Step progress blends with SQLite baseline
+      provider.requestUpdate({
+        sessionKey: 'codex:live1',
+        sessionId: 'live1',
+        elapsedMs: 60_000,
+        isDone: false,
+        tool: 'codex',
+        model: 'gpt-6',
+        repoName: 'lynxpace',
+        currentPhase: 'commands',
+        toolCalls: 6,
+        stepsCompleted: 3,
+        stepsTotal: 4,
+      });
+      const stepPred = provider.getLatest('codex:live1')!;
+      assert.equal(stepPred.status, 'verifying');
+      assert.match(stepPred.reason, /step 3\/4/);
+      assert.ok(stepPred.eta_seconds > 0 && stepPred.eta_seconds < 60);
+    } finally {
+      store.close();
+    }
+  });
+
+  it('defaults to LocalBaselineEtaProvider in auto mode when predict.py is absent, and SubprocessEtaProvider when present', () => {
+    const store = new SqliteEtaStore(':memory:');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lynxpace-auto-'));
+    try {
+      const localProvider = createEtaProvider({ cwd: tmpDir, store });
+      assert.equal(localProvider.mode, 'local-sqlite');
+
+      fs.writeFileSync(path.join(tmpDir, 'predict.py'), '# dummy\n', 'utf8');
+      const neuralProvider = createEtaProvider({ cwd: tmpDir, store });
+      assert.equal(neuralProvider.mode, 'rwkv-1.5b');
+    } finally {
+      store.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
 });

@@ -16,6 +16,7 @@ import {
 import type { EtaStore } from '../store/types.js';
 import {
   DONE_PREDICTION,
+  LocalBaselineEtaProvider,
   MockEtaProvider,
   createWarmingUpPrediction,
   scoreRunAccuracy,
@@ -84,7 +85,11 @@ export class SessionTracker {
     this.completedLingerMs = opts.completedLingerMs ?? 45_000;
     this.muted = opts.muted ?? false;
     this.providerPollIntervalMs = opts.providerPollIntervalMs ?? 2_000;
-    this.etaProvider = opts.etaProvider ?? new MockEtaProvider('mock');
+    this.etaProvider =
+      opts.etaProvider ??
+      (this.mode === 'demo'
+        ? new MockEtaProvider('mock')
+        : new LocalBaselineEtaProvider(store));
 
     this.unsubscribeProvider = this.etaProvider.onPrediction((sessionKey, prediction) => {
       this.applyPrediction(sessionKey, prediction, this.activeClockHintMs ?? Date.now());
@@ -320,6 +325,14 @@ export class SessionTracker {
         filePath: state.filePath,
         elapsedMs,
         isDone: state.isDone,
+        tool: state.tool,
+        model: state.model,
+        repoName: state.repoName,
+        currentPhase: state.currentPhase,
+        toolCalls: state.toolCalls,
+        stepsCompleted: state.stepsCompleted,
+        stepsTotal: state.stepsTotal,
+        isWaiting: state.isWaiting,
       });
     } finally {
       this.activeClockHintMs = null;

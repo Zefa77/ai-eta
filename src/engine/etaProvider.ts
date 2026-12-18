@@ -1,8 +1,19 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 import readline from 'node:readline';
-import type { EtaPrediction, EtaProviderStatus } from '../types.js';
+import type { EtaStore } from '../store/types.js';
+import type { EtaPrediction, EtaProviderStatus, Phase, ToolId } from '../types.js';
 
-export type EtaMode = 'mock' | 'rwkv-1.5b' | 'rwkv-0.4b' | 'lite' | (string & {});
+export type EtaMode =
+  | 'auto'
+  | 'local'
+  | 'local-sqlite'
+  | 'mock'
+  | 'rwkv-1.5b'
+  | 'rwkv-0.4b'
+  | 'lite'
+  | (string & {});
 
 export interface EtaSessionInput {
   sessionKey: string;
@@ -10,6 +21,14 @@ export interface EtaSessionInput {
   filePath?: string;
   elapsedMs: number;
   isDone: boolean;
+  tool?: ToolId;
+  model?: string;
+  repoName?: string;
+  currentPhase?: Phase;
+  toolCalls?: number;
+  stepsCompleted?: number | null;
+  stepsTotal?: number | null;
+  isWaiting?: boolean;
 }
 
 export type PredictionListener = (
@@ -261,13 +280,171 @@ export class MockEtaProvider implements EtaProvider {
   }
 }
 
+function phaseToProviderStatus(
+  phase: Phase | undefined,
+  elapsedSec: number,
+  toolCalls: number
+): Exclude<EtaProviderStatus, 'done'> {
+  if (phase === 'reading') return 'reading';
+  if (phase === 'coding') return 'editing';
+  if (phase === 'commands') return 'verifying';
+  if (toolCalls === 0 && elapsedSec < 12) return 'starting';
+  return 'reading';
+}
+
+/**
+ * Real local ETA provider backed by the user's node:sqlite historical baselines
+ * and live session telemetry (elapsed time, phase, tool calls, step progress).
+ * Used automatically in live mode when LinkHorizon-1's predict.py daemon is not attached.
+ */
+export class LocalBaselineEtaProvider implements EtaProvider {
+  readonly mode: string;
+  private readonly store: EtaStore;
+  private readonly latest = new Map<string, EtaPrediction>();
+  private readonly listeners = new Set<PredictionListener>();
+
+  constructor(store: EtaStore, mode: string = 'local-sqlite') {
+    this.store = store;
+    this.mode = mode;
+  }
+
+  start(): void {
+    // Synchronous local SQLite lookup; no child process required
+  }
+
+  requestUpdate(input: EtaSessionInput): void {
+    const prediction = this.compute(input);
+    this.latest.set(input.sessionKey, prediction);
+    for (const cb of this.listeners) {
+      try {
+        cb(input.sessionKey, prediction);
+      } catch {
+        // Isolate listener failures
+      }
+    }
+  }
+
+  getLatest(sessionKey: string): EtaPrediction | null {
+    return this.latest.get(sessionKey) ?? null;
+  }
+
+  forget(sessionKey: string): void {
+    this.latest.delete(sessionKey);
+  }
+
+  onPrediction(cb: PredictionListener): () => void {
+    this.listeners.add(cb);
+    return () => this.listeners.delete(cb);
+  }
+
+  stop(): void {
+    this.latest.clear();
+  }
+
+  private compute(input: EtaSessionInput): EtaPrediction {
+    if (input.isDone) {
+      return DONE_PREDICTION(this.mode);
+    }
+
+    const elapsedMs = Math.max(0, input.elapsedMs);
+    const elapsedSec = Math.floor(elapsedMs / 1000);
+    const toolCalls = Math.max(0, input.toolCalls ?? 0);
+
+    const baseline = this.store.getBaseline({
+      tool: input.tool,
+      model: input.model,
+      repoName: input.repoName,
+    });
+
+    const p25Sec = Math.max(5, Math.round(baseline.p25Ms / 1000));
+    const medSec = Math.max(p25Sec + 5, Math.round(baseline.medianMs / 1000));
+    const p75Sec = Math.max(medSec + 5, Math.round(baseline.p75Ms / 1000));
+
+    let totalEstSec = medSec;
+    let totalLowSec = p25Sec;
+    let totalHighSec = p75Sec;
+
+    // Blend explicit step progress (e.g. TodoWrite / task steps) when available
+    if (
+      input.stepsCompleted !== null &&
+      input.stepsCompleted !== undefined &&
+      input.stepsTotal !== null &&
+      input.stepsTotal !== undefined &&
+      input.stepsTotal > 0 &&
+      input.stepsCompleted > 0
+    ) {
+      const frac = Math.min(0.95, input.stepsCompleted / input.stepsTotal);
+      const stepTotalSec = Math.round(elapsedSec / frac);
+      // Weight observed step velocity more strongly as progress advances
+      const w = Math.min(0.75, 0.3 + frac * 0.5);
+      totalEstSec = Math.round(stepTotalSec * w + medSec * (1 - w));
+      totalLowSec = Math.round(totalEstSec * 0.72);
+      totalHighSec = Math.round(totalEstSec * 1.38);
+    } else if (elapsedSec >= medSec) {
+      // Turn ran past median baseline: project smoothly toward p75 and beyond
+      const overrun = elapsedSec - medSec;
+      const tailPad = Math.max(15, Math.round((p75Sec - medSec) * 0.6 + overrun * 0.35));
+      totalEstSec = elapsedSec + tailPad;
+      totalLowSec = elapsedSec + Math.max(5, Math.round(tailPad * 0.45));
+      totalHighSec = elapsedSec + Math.max(tailPad + 10, Math.round(tailPad * 1.85));
+    }
+
+    const etaSeconds = Math.max(3, totalEstSec - elapsedSec);
+    const lowSec = Math.max(2, Math.min(etaSeconds, totalLowSec - elapsedSec));
+    const highSec = Math.max(etaSeconds + 4, totalHighSec - elapsedSec);
+
+    const avgToolSec = Math.max(1.5, baseline.avgSecPerToolCall || 14);
+    const remainingSteps = Math.max(1, Math.round(etaSeconds / avgToolSec));
+    const liveTokPerS = 48.0;
+    const remainingTokens = Math.max(100, Math.round((etaSeconds * liveTokPerS * 0.55) / 50) * 50);
+    const estCostUsd = Number(((remainingTokens / 1_000_000) * 15).toFixed(4));
+
+    const status = phaseToProviderStatus(input.currentPhase, elapsedSec, toolCalls);
+
+    let reason: string;
+    if (input.isWaiting) {
+      reason = 'paused · waiting for user input';
+    } else if (
+      input.stepsCompleted !== null &&
+      input.stepsCompleted !== undefined &&
+      input.stepsTotal !== null &&
+      input.stepsTotal !== undefined &&
+      input.stepsTotal > 0
+    ) {
+      reason = `${status} · step ${input.stepsCompleted}/${input.stepsTotal} (local SQLite)`;
+    } else if (baseline.sampleCount > 0) {
+      reason = `${status} · calibrated from ${baseline.sampleCount} local runs (${baseline.source})`;
+    } else {
+      reason = `${status} · ${toolCalls} tool calls (local baseline)`;
+    }
+
+    const prev = this.latest.get(input.sessionKey);
+    const rawDelta = prev ? etaSeconds - prev.eta_seconds : 0;
+    const deltaSeconds = Math.abs(rawDelta) >= 15 ? rawDelta : 0;
+
+    return {
+      eta_seconds: etaSeconds,
+      eta_range: [lowSec, highSec],
+      remaining_tokens: remainingTokens,
+      remaining_steps: remainingSteps,
+      est_cost_usd: estCostUsd,
+      status,
+      reason,
+      delta_seconds: deltaSeconds,
+      live_tok_per_s: liveTokPerS,
+      live_tool_s: Number(avgToolSec.toFixed(1)),
+      mode: this.mode,
+    };
+  }
+}
+
 export interface SubprocessEtaProviderOptions {
   mode?: string;
   pythonBin?: string;
   predictScript?: string;
   cwd?: string;
   extraArgs?: string[];
-  fallback?: MockEtaProvider;
+  fallback?: EtaProvider;
 }
 
 const VALID_STATUSES = new Set<string>([
@@ -363,7 +540,7 @@ export class SubprocessEtaProvider implements EtaProvider {
   private readonly predictScript: string;
   private readonly cwd?: string;
   private readonly extraArgs: string[];
-  private readonly fallback: MockEtaProvider;
+  private readonly fallback: EtaProvider;
 
   private child: ChildProcessWithoutNullStreams | null = null;
   private rl: readline.Interface | null = null;
@@ -551,21 +728,49 @@ export function createEtaProvider(opts: {
   pythonBin?: string;
   predictScript?: string;
   cwd?: string;
+  store?: EtaStore;
 } = {}): EtaProvider {
   const rawMode = (
     opts.mode ??
     process.env.LYNXPACE_ETA_MODE ??
     process.env.LYNXSPACE_ETA_MODE ??
-    'mock'
+    'auto'
   ).trim();
-  if (!rawMode || rawMode === 'mock') {
+
+  if (rawMode === 'mock') {
     return new MockEtaProvider('mock');
   }
+
+  if (rawMode === 'local' || rawMode === 'local-sqlite') {
+    return opts.store ? new LocalBaselineEtaProvider(opts.store) : new MockEtaProvider('mock');
+  }
+
+  const predictScript =
+    opts.predictScript ??
+    process.env.LYNXPACE_PREDICT_SCRIPT ??
+    process.env.LYNXSPACE_PREDICT_SCRIPT ??
+    'predict.py';
+
+  if (rawMode === 'auto' || !rawMode) {
+    const resolvedScript = path.resolve(opts.cwd ?? process.cwd(), predictScript);
+    if (fs.existsSync(resolvedScript)) {
+      return new SubprocessEtaProvider({
+        mode: 'rwkv-1.5b',
+        pythonBin: opts.pythonBin,
+        predictScript: resolvedScript,
+        cwd: opts.cwd,
+        fallback: opts.store ? new LocalBaselineEtaProvider(opts.store) : undefined,
+      });
+    }
+    return opts.store ? new LocalBaselineEtaProvider(opts.store) : new MockEtaProvider('mock');
+  }
+
   return new SubprocessEtaProvider({
     mode: rawMode,
     pythonBin: opts.pythonBin,
-    predictScript: opts.predictScript,
+    predictScript,
     cwd: opts.cwd,
+    fallback: opts.store ? new LocalBaselineEtaProvider(opts.store) : undefined,
   });
 }
 

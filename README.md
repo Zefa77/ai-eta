@@ -98,7 +98,7 @@ Options:
   --open                     Automatically open the web dashboard in your browser
   --mute                     Mute completion and waiting chimes
   --no-hud                   Disable the terminal HUD and only serve the web dashboard
-  --eta-mode <mode>          ETA provider mode: mock (default), rwkv-1.5b, rwkv-0.4b, or lite
+  --eta-mode <mode>          ETA provider mode: auto (LinkHorizon-1 if predict.py found, else local-sqlite), rwkv-1.5b, rwkv-0.4b, lite, local, or mock
   --predict-script <path>    Path to the local neural inference daemon script (default: predict.py)
 ```
 
