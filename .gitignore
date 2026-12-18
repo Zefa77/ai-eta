@@ -20,3 +20,5 @@ Thumbs.db
 .agents/
 .codex/
 .impeccable/config.local.json
+AGENTS.md
+docs/superpowers/

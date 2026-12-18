@@ -6,6 +6,9 @@
 
 **100% local neural flight tracker & execution-horizon engine for AI coding agents.**
 
+[![CI](https://github.com/Zefa77/lynxpace/actions/workflows/ci.yml/badge.svg)](https://github.com/Zefa77/lynxpace/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 [Website](https://zefa77.github.io/lynxpace/) · [Quickstart](https://zefa77.github.io/lynxpace/quickstart.html) · [Neural ETA Engine](#neural-execution-horizon-engine) · [Supported Tools](#supported-ai-coding-tools-read-only-local-logs) · [CLI Options](#cli-options)
 
 </div>
@@ -19,19 +22,19 @@
 Preview all 5 AI tools immediately in live replay mode:
 
 ```bash
-npx lynxpace --demo --open
+npx github:Zefa77/lynxpace --demo --open
 ```
 
 Watch your real local AI coding sessions:
 
 ```bash
-npx lynxpace --open
+npx github:Zefa77/lynxpace --open
 ```
 
 Run with the local neural horizon daemon (`rwkv-1.5b`, `rwkv-0.4b`, or CPU `lite`):
 
 ```bash
-npx lynxpace --open --eta-mode rwkv-1.5b --predict-script path/to/predict.py
+npx github:Zefa77/lynxpace --open --eta-mode rwkv-1.5b --predict-script path/to/predict.py
 ```
 
 ---

@@ -2,6 +2,7 @@
   "name": "lynxpace",
   "version": "0.1.0",
   "description": "100% local, zero-API-key flight tracker & ETA speedometer for AI coding agents",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "lynxpace": "./dist/cli.js",
@@ -11,13 +12,13 @@
     "assets",
     "dist",
     "README.md",
-    "PRODUCT.md",
-    "DESIGN.md"
+    "LICENSE"
   ],
   "engines": {
     "node": ">=22.0.0"
   },
   "scripts": {
+    "prepare": "npm run build",
     "build": "npm run build:cli && npm run build:web",
     "build:cli": "tsc -p tsconfig.json",
     "build:web": "node scripts/build-web.mjs",
