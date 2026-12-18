@@ -1678,66 +1678,128 @@ code {
 }
 
 /* ==========================================================================
-   Neural Horizon Engine Showcase
+   Neural Horizon Engine Showcase (First Section Below Hero)
    ========================================================================== */
-.hud-neural-callout {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 18px;
-  padding: 14px 18px;
-  border-radius: 12px;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.1) 0%, rgba(15, 20, 30, 0.85) 65%);
-  border: 1px solid rgba(125, 211, 252, 0.22);
+.section-wrap--neural {
+  padding-top: 72px;
 }
 
-.hud-neural-callout__badge {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #7dd3fc;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(125, 211, 252, 0.28);
-  white-space: nowrap;
+.neural-hero-head {
+  max-width: 880px;
+  margin: 0 auto 40px;
+  text-align: center;
 }
 
-.hud-neural-callout__text {
+@keyframes ui-color-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.neural-hero-title {
   margin: 0;
-  flex: 1 1 360px;
-  font-size: 0.87rem;
-  line-height: 1.5;
-  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 5.2vw, 4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  background: linear-gradient(
+    110deg,
+    #f8fafc 0%,
+    #cbd5e1 18%,
+    #7dd3fc 38%,
+    #38bdf8 52%,
+    #e0f2fe 72%,
+    #f8fafc 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ui-color-flow 9s ease-in-out infinite;
 }
 
-.hud-neural-callout__text strong {
-  color: var(--text);
-  font-weight: 600;
-  margin-right: 4px;
-}
-
-.hud-neural-callout__link {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #bae6fd;
-  white-space: nowrap;
-  transition: color 150ms ease, transform 150ms ease;
-}
-
-.hud-neural-callout__link:hover {
-  color: #ffffff;
-  transform: translateX(2px);
+.neural-bento {
+  gap: 18px;
 }
 
 .neural-banner {
   background:
-    radial-gradient(ellipse 65% 80% at 15% 0%, rgba(56, 189, 248, 0.11), transparent 65%),
-    var(--bg-card);
-  border-color: rgba(125, 211, 252, 0.18);
+    radial-gradient(ellipse 70% 85% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 65%),
+    linear-gradient(180deg, rgba(20, 27, 40, 0.96) 0%, rgba(12, 16, 24, 0.98) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.14),
+    0 28px 64px -22px rgba(0, 0, 0, 0.82);
+  padding: 26px 28px;
+  gap: 18px;
+}
+
+.bento-tag--ice {
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(125, 211, 252, 0.28);
+}
+
+.neural-visual-stage {
+  border-radius: 14px;
+  background: radial-gradient(ellipse 80% 100% at 62% 50%, rgba(14, 165, 233, 0.12), rgba(6, 9, 15, 0.95) 72%);
+  border: 1px solid rgba(186, 220, 255, 0.12);
+  padding: 14px 16px 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 16px 36px -18px rgba(0, 0, 0, 0.85);
+}
+
+.neural-stage-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.neural-pillar {
+  background: linear-gradient(180deg, rgba(19, 24, 34, 0.94) 0%, rgba(12, 16, 23, 0.98) 100%);
+  border: 1px solid rgba(186, 220, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.08),
+    0 22px 48px -22px rgba(0, 0, 0, 0.78);
+  transition: transform 220ms var(--ease-soft), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.neural-pillar:hover {
+  transform: translateY(-3px);
+  border-color: rgba(125, 211, 252, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.14),
+    0 28px 56px -20px rgba(0, 0, 0, 0.88);
+}
+
+.neural-pillar__art {
+  border-radius: 12px;
+  background: radial-gradient(ellipse 90% 100% at 50% 0%, rgba(56, 189, 248, 0.1), rgba(7, 10, 16, 0.92) 78%);
+  border: 1px solid rgba(186, 220, 255, 0.11);
+  padding: 10px 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.neural-pillar__art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Make terminal HUD and agent icons pop crisply off the surface */
+.hud-shell {
+  box-shadow: 0 26px 60px -20px rgba(0, 0, 0, 0.86);
+}
+
+.agent-pill {
+  box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.78);
 }
 
 .neural-pill {
@@ -1783,8 +1845,8 @@ code {
   gap: 4px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(15, 20, 30, 0.72);
-  border: 1px solid var(--line);
+  background: rgba(15, 20, 30, 0.82);
+  border: 1px solid rgba(186, 220, 255, 0.12);
 }
 
 .neural-stat__label {
@@ -1857,6 +1919,7 @@ code {
 @media (prefers-reduced-motion: reduce) {
   .hero-anim-up,
   .hero-finish-text,
+  .neural-hero-title,
   [data-reveal] {
     animation: none;
     opacity: 1;
