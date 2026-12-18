@@ -174,12 +174,14 @@ void main(void) {
     function measureWordWidth(word) {
       const probe = document.createElement('span');
       probe.className = 'hero-slot__word';
-      probe.style.position = 'absolute';
       probe.style.visibility = 'hidden';
       probe.style.pointerEvents = 'none';
+      probe.style.transform = 'none';
+      probe.style.transition = 'none';
       probe.textContent = word;
       slot.appendChild(probe);
-      const pad = parseFloat(getComputedStyle(slot).paddingLeft) * 2 + 6;
+      const fontSize = parseFloat(getComputedStyle(slot).fontSize) || 64;
+      const pad = Math.round(fontSize * 0.36);
       const w = Math.ceil(probe.getBoundingClientRect().width + pad);
       probe.remove();
       return w;
@@ -188,6 +190,12 @@ void main(void) {
     let idx = 0;
     let heroVisible = true;
     slot.style.width = `${measureWordWidth(states[0].word)}px`;
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        slot.style.width = `${measureWordWidth(states[idx].word)}px`;
+      });
+    }
 
     if (reducedMotion) return;
 
