@@ -5,18 +5,28 @@ import {
   type ActiveSessionView,
   type AdapterEvent,
   type CompletedRunRecord,
+  type Confidence,
   type DashboardSnapshot,
+  type EtaPrediction,
   type Phase,
   type PhaseDurations,
+  type SessionStatus,
   type ToolId,
 } from '../types.js';
 import type { EtaStore } from '../store/types.js';
-import { computeEstimate, scoreRunAccuracy } from './estimator.js';
+import {
+  DONE_PREDICTION,
+  MockEtaProvider,
+  createWarmingUpPrediction,
+  scoreRunAccuracy,
+  type EtaProvider,
+} from './etaProvider.js';
 
 interface LiveTurnState {
   tool: ToolId;
   sessionId: string;
   turnId: string;
+  filePath?: string;
   chatName: string;
   model: string;
   repoName: string;
@@ -29,11 +39,13 @@ interface LiveTurnState {
   isWaiting: boolean;
   isDone: boolean;
   doneAtMs: number | null;
-  progressPct: number;
   toolCalls: number;
   stepsCompleted: number | null;
   stepsTotal: number | null;
   phaseDurations: PhaseDurations;
+  prediction: EtaPrediction | null;
+  lastPredictionSyncMs: number;
+  lastProviderPollMs: number;
   initialPredictedMinMs: number | null;
   initialPredictedMidMs: number | null;
   initialPredictedMaxMs: number | null;
@@ -47,20 +59,44 @@ export interface TrackerNotification {
 export class SessionTracker {
   private readonly store: EtaStore;
   private readonly mode: 'live' | 'demo';
+  private readonly etaProvider: EtaProvider;
+  private readonly unsubscribeProvider: () => void;
   private readonly sessions = new Map<string, LiveTurnState>();
   private readonly listeners = new Set<(event: TrackerNotification) => void>();
   private readonly detectedTools = new Set<ToolId>();
   private muted = false;
   private readonly completedLingerMs: number;
+  private readonly providerPollIntervalMs: number;
+  private activeClockHintMs: number | null = null;
 
   constructor(
     store: EtaStore,
-    opts: { mode?: 'live' | 'demo'; completedLingerMs?: number; muted?: boolean } = {}
+    opts: {
+      mode?: 'live' | 'demo';
+      completedLingerMs?: number;
+      muted?: boolean;
+      etaProvider?: EtaProvider;
+      providerPollIntervalMs?: number;
+    } = {}
   ) {
     this.store = store;
     this.mode = opts.mode ?? 'live';
     this.completedLingerMs = opts.completedLingerMs ?? 45_000;
     this.muted = opts.muted ?? false;
+    this.providerPollIntervalMs = opts.providerPollIntervalMs ?? 2_000;
+    this.etaProvider = opts.etaProvider ?? new MockEtaProvider('mock');
+
+    this.unsubscribeProvider = this.etaProvider.onPrediction((sessionKey, prediction) => {
+      this.applyPrediction(sessionKey, prediction, this.activeClockHintMs ?? Date.now());
+    });
+  }
+
+  getEtaProvider(): EtaProvider {
+    return this.etaProvider;
+  }
+
+  dispose(): void {
+    this.unsubscribeProvider();
   }
 
   setDetectedTools(tools: ToolId[]): void {
@@ -100,16 +136,12 @@ export class SessionTracker {
 
       const model = cleanStr(event.model) ?? 'Unknown model';
       const repoName = cleanStr(event.repoName) ?? 'workspace';
-      const baseline = this.store.getBaseline({
-        tool: event.tool,
-        model: model === 'Unknown model' ? undefined : model,
-        repoName: repoName === 'workspace' ? undefined : repoName,
-      });
 
       const state: LiveTurnState = {
         tool: event.tool,
         sessionId: event.sessionId,
         turnId: event.turnId,
+        filePath: event.filePath,
         chatName: cleanStr(event.chatName) ?? `${TOOL_DISPLAY_NAMES[event.tool]} session`,
         model,
         repoName,
@@ -122,23 +154,25 @@ export class SessionTracker {
         isWaiting: false,
         isDone: false,
         doneAtMs: null,
-        progressPct: 2,
         toolCalls: 0,
         stepsCompleted: null,
         stepsTotal: null,
         phaseDurations: emptyPhaseDurations(),
-        initialPredictedMinMs: baseline.p25Ms,
-        initialPredictedMidMs: baseline.medianMs,
-        initialPredictedMaxMs: baseline.p75Ms,
+        prediction: null,
+        lastPredictionSyncMs: ts,
+        lastProviderPollMs: 0,
+        initialPredictedMinMs: null,
+        initialPredictedMidMs: null,
+        initialPredictedMaxMs: null,
       };
       this.sessions.set(key, state);
+      this.pollProvider(key, state, ts);
       return;
     }
 
     let state = this.sessions.get(key);
     if (!state || state.isDone) {
       if (event.type === 'turn_finished') return;
-      // Implicitly start a turn if we attached mid-session
       const syntheticTurnId = `${event.sessionId}-${ts}`;
       this.ingest({
         type: 'turn_started',
@@ -146,6 +180,7 @@ export class SessionTracker {
         sessionId: event.sessionId,
         turnId: syntheticTurnId,
         timestampMs: ts,
+        filePath: event.filePath,
         chatName: event.chatName,
         model: event.model,
         repoName: event.repoName,
@@ -182,6 +217,7 @@ export class SessionTracker {
         state.toolCalls += 1;
       }
       state.lastEventAtMs = Math.max(state.lastEventAtMs, ts);
+      this.pollProvider(key, state, ts);
       return;
     }
 
@@ -198,6 +234,7 @@ export class SessionTracker {
         state.currentTask = event.currentStepLabel;
       }
       state.lastEventAtMs = Math.max(state.lastEventAtMs, ts);
+      this.pollProvider(key, state, ts);
       return;
     }
 
@@ -213,8 +250,14 @@ export class SessionTracker {
       if (state.isDone && state.doneAtMs !== null) {
         if (nowMs - state.doneAtMs > this.completedLingerMs) {
           this.sessions.delete(key);
+          this.etaProvider.forget(key);
           continue;
         }
+      } else if (
+        !state.isWaiting &&
+        nowMs - state.lastProviderPollMs >= this.providerPollIntervalMs
+      ) {
+        this.pollProvider(key, state, nowMs);
       }
       views.push(this.buildSessionView(state, nowMs));
     }
@@ -261,7 +304,68 @@ export class SessionTracker {
     };
   }
 
+  private pollProvider(sessionKey: string, state: LiveTurnState, nowMs: number): void {
+    state.lastProviderPollMs = nowMs;
+    const liveDelta =
+      !state.isWaiting && !state.isDone
+        ? Math.max(0, nowMs - state.lastActiveTickAtMs)
+        : 0;
+    const elapsedMs = Math.round(state.accumulatedActiveMs + liveDelta);
+
+    this.activeClockHintMs = nowMs;
+    try {
+      this.etaProvider.requestUpdate({
+        sessionKey,
+        sessionId: state.sessionId,
+        filePath: state.filePath,
+        elapsedMs,
+        isDone: state.isDone,
+      });
+    } finally {
+      this.activeClockHintMs = null;
+    }
+  }
+
+  private applyPrediction(
+    sessionKey: string,
+    prediction: EtaPrediction,
+    nowMs: number
+  ): void {
+    const state = this.sessions.get(sessionKey);
+    if (!state) return;
+
+    // Hard-sync directly to the upstream prediction (zero double-smoothing)
+    state.prediction = prediction;
+    state.lastPredictionSyncMs = nowMs;
+
+    if (
+      state.initialPredictedMidMs === null &&
+      prediction.eta_seconds > 0 &&
+      prediction.status !== 'done'
+    ) {
+      const liveDelta =
+        !state.isWaiting && !state.isDone
+          ? Math.max(0, nowMs - state.lastActiveTickAtMs)
+          : 0;
+      const elapsedMs = Math.round(state.accumulatedActiveMs + liveDelta);
+      state.initialPredictedMidMs = elapsedMs + prediction.eta_seconds * 1000;
+      state.initialPredictedMinMs = elapsedMs + prediction.eta_range[0] * 1000;
+      state.initialPredictedMaxMs = elapsedMs + prediction.eta_range[1] * 1000;
+    }
+
+    if (
+      prediction.status === 'done' &&
+      prediction.eta_seconds === 0 &&
+      !state.isDone
+    ) {
+      this.finalizeTurn(state, nowMs);
+    }
+  }
+
   private applyMetadata(state: LiveTurnState, event: AdapterEvent): void {
+    if (event.filePath) {
+      state.filePath = event.filePath;
+    }
     const model = cleanStr(event.model);
     if (model && (state.model === 'Unknown model' || model !== state.model)) {
       state.model = model;
@@ -290,8 +394,9 @@ export class SessionTracker {
     state.isDone = true;
     state.isWaiting = false;
     state.doneAtMs = ts;
-    state.progressPct = 100;
     state.lastEventAtMs = Math.max(state.lastEventAtMs, ts);
+    state.prediction = DONE_PREDICTION(state.prediction?.mode ?? this.etaProvider.mode);
+    state.lastPredictionSyncMs = ts;
 
     const activeDurationMs = Math.max(1_000, Math.round(state.accumulatedActiveMs));
     let withinRange: boolean | null = null;
@@ -347,26 +452,62 @@ export class SessionTracker {
       [state.currentPhase]: state.phaseDurations[state.currentPhase] + liveDelta,
     };
 
-    const baseline = this.store.getBaseline({
-      tool: state.tool,
-      model: state.model === 'Unknown model' ? undefined : state.model,
-      repoName: state.repoName === 'workspace' ? undefined : state.repoName,
-    });
+    const pred =
+      state.prediction ??
+      (state.isDone
+        ? DONE_PREDICTION(this.etaProvider.mode)
+        : createWarmingUpPrediction(this.etaProvider.mode));
 
-    const est = computeEstimate(
-      {
-        elapsedMs,
-        nowMs,
-        status: state.isDone ? 'done' : state.isWaiting ? 'waiting' : 'running',
-        previousProgressPct: state.progressPct,
-        toolCalls: state.toolCalls,
-        stepsCompleted: state.stepsCompleted,
-        stepsTotal: state.stepsTotal,
-      },
-      baseline
-    );
+    // Local 1 Hz countdown tick between fresh provider JSON updates
+    const elapsedSinceSyncSec =
+      !state.isWaiting && !state.isDone && pred.eta_seconds > 0
+        ? Math.max(0, Math.floor((nowMs - state.lastPredictionSyncMs) / 1000))
+        : 0;
 
-    state.progressPct = est.progressPct;
+    const etaSeconds = state.isDone
+      ? 0
+      : Math.max(0, pred.eta_seconds - elapsedSinceSyncSec);
+    const lowSec = state.isDone
+      ? 0
+      : Math.max(0, pred.eta_range[0] - elapsedSinceSyncSec);
+    const highSec = state.isDone
+      ? 0
+      : Math.max(lowSec, pred.eta_range[1] - elapsedSinceSyncSec);
+    const etaRange: [number, number] = [lowSec, highSec];
+
+    let status: SessionStatus;
+    if (state.isDone || pred.status === 'done') {
+      status = 'done';
+    } else if (state.isWaiting) {
+      status = 'waiting';
+    } else {
+      status = 'running';
+    }
+
+    let progressPct: number;
+    if (status === 'done') {
+      progressPct = 100;
+    } else if (etaSeconds > 0) {
+      const totalMs = elapsedMs + etaSeconds * 1000;
+      const ratio = totalMs > 0 ? (elapsedMs / totalMs) * 100 : 2;
+      progressPct = Number(Math.min(99, Math.max(2, ratio)).toFixed(1));
+    } else {
+      progressPct = 2;
+    }
+
+    const finishAtIso =
+      status === 'done'
+        ? new Date(state.doneAtMs ?? nowMs).toISOString()
+        : status === 'waiting' || etaSeconds <= 0
+          ? null
+          : new Date(nowMs + etaSeconds * 1000).toISOString();
+
+    const confidence: Confidence =
+      pred.eta_seconds > 0 && pred.reason !== 'warming up...'
+        ? 'high'
+        : status === 'done'
+          ? 'high'
+          : 'low';
 
     return {
       tool: state.tool,
@@ -378,14 +519,26 @@ export class SessionTracker {
       repoName: state.repoName,
       currentTask: state.currentTask,
       currentPhase: state.currentPhase,
-      status: est.status,
-      progressPct: est.progressPct,
-      etaMinMs: est.etaMinMs,
-      etaMaxMs: est.etaMaxMs,
-      finishAtIso: est.finishAtIso,
+      status,
+      progressPct,
+      etaSeconds,
+      etaRange,
+      remainingTokens: state.isDone ? 0 : pred.remaining_tokens,
+      remainingSteps: state.isDone ? 0 : pred.remaining_steps,
+      estCostUsd: state.isDone ? 0 : pred.est_cost_usd,
+      etaStatus: state.isDone ? 'done' : pred.status,
+      etaReason: state.isDone ? 'turn complete' : pred.reason,
+      deltaSeconds: state.isDone ? 0 : pred.delta_seconds,
+      liveTokPerS: pred.live_tok_per_s,
+      liveToolS: pred.live_tool_s,
+      etaMode: pred.mode,
+      speedNote: pred.speed_note,
+      etaMinMs: etaRange[0] * 1000,
+      etaMaxMs: etaRange[1] * 1000,
+      finishAtIso,
       elapsedMs,
-      overrunMs: est.overrunMs,
-      confidence: est.confidence,
+      overrunMs: 0,
+      confidence,
       phaseDurations: livePhaseDurations,
       toolCalls: state.toolCalls,
       stepsCompleted: state.stepsCompleted,

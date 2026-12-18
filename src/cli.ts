@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { runBackfill } from './adapters/backfill.js';
 import { LogWatcher } from './adapters/watcher.js';
 import { DemoReplayer } from './demo/demoReplayer.js';
+import { createEtaProvider } from './engine/etaProvider.js';
 import { SessionTracker } from './engine/sessionTracker.js';
 import { startServer } from './server/httpServer.js';
 import { SqliteEtaStore, createStore } from './store/index.js';
@@ -21,6 +22,8 @@ interface CliOptions {
   open?: boolean;
   mute?: boolean;
   hud: boolean;
+  etaMode?: string;
+  predictScript?: string;
 }
 
 function openBrowser(url: string): void {
@@ -39,9 +42,16 @@ async function runApp(options: CliOptions): Promise<void> {
   const isDemo = Boolean(options.demo);
   const port = Number.parseInt(options.port, 10) || 4310;
   const store = isDemo ? new SqliteEtaStore(':memory:') : createStore();
+  const etaProvider = createEtaProvider({
+    mode: isDemo ? 'mock' : options.etaMode,
+    predictScript: options.predictScript,
+  });
+  etaProvider.start();
+
   const tracker = new SessionTracker(store, {
     mode: isDemo ? 'demo' : 'live',
     muted: Boolean(options.mute),
+    etaProvider,
   });
 
   let watcher: LogWatcher | null = null;
@@ -77,6 +87,8 @@ async function runApp(options: CliOptions): Promise<void> {
     if (tickInterval) clearInterval(tickInterval);
     demoReplayer?.stop();
     await watcher?.stop();
+    tracker.dispose();
+    await etaProvider.stop();
     hud?.stop();
     await server.close();
     store.close();
@@ -133,6 +145,8 @@ program
   .option('--open', 'Automatically open the web dashboard in your browser')
   .option('--mute', 'Mute completion and waiting chimes')
   .option('--no-hud', 'Disable the terminal HUD and only run the web dashboard')
+  .option('--eta-mode <mode>', 'ETA provider mode: mock (default), rwkv-1.5b, rwkv-0.4b, or lite')
+  .option('--predict-script <path>', 'Path to LinkHorizon-1 predict.py daemon script')
   .action(async (options: CliOptions) => {
     await runApp(options);
   });
@@ -145,6 +159,8 @@ program
   .option('--open', 'Automatically open the web dashboard in your browser')
   .option('--mute', 'Mute completion and waiting chimes')
   .option('--no-hud', 'Disable the terminal HUD and only run the web dashboard')
+  .option('--eta-mode <mode>', 'ETA provider mode: mock (default), rwkv-1.5b, rwkv-0.4b, or lite')
+  .option('--predict-script <path>', 'Path to LinkHorizon-1 predict.py daemon script')
   .action(async (options: CliOptions) => {
     await runApp(options);
   });

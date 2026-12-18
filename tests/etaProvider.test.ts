@@ -1,0 +1,347 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { SqliteEtaStore } from '../src/store/sqliteStore.js';
+import { classifyPhase } from '../src/engine/phaseClassifier.js';
+import {
+  MockEtaProvider,
+  SubprocessEtaProvider,
+  parseEtaPredictionLine,
+  scoreRunAccuracy,
+} from '../src/engine/etaProvider.js';
+import { SessionTracker } from '../src/engine/sessionTracker.js';
+import type { EtaPrediction } from '../src/types.js';
+
+describe('phaseClassifier', () => {
+  it('classifies tool calls into thinking, reading, coding, and commands', () => {
+    assert.equal(classifyPhase('read_file', 'Reading src/index.ts'), 'reading');
+    assert.equal(classifyPhase('edit_file', 'Updating etaProvider'), 'coding');
+    assert.equal(classifyPhase('run_command', 'npm test'), 'commands');
+    assert.equal(classifyPhase(undefined, 'Planning refactor'), 'thinking');
+  });
+});
+
+describe('MockEtaProvider & parseEtaPredictionLine', () => {
+  it('steps smoothly through starting -> reading -> editing -> verifying -> done', () => {
+    const provider = new MockEtaProvider('mock');
+    provider.start();
+
+    const stages: string[] = [];
+    for (const elapsedSec of [5, 30, 65, 105, 140]) {
+      provider.requestUpdate({
+        sessionKey: 'claude-code:s1',
+        sessionId: 's1',
+        elapsedMs: elapsedSec * 1000,
+        isDone: false,
+      });
+      const pred = provider.getLatest('claude-code:s1')!;
+      assert.ok(pred);
+      assert.equal(pred.mode, 'mock');
+      assert.ok(pred.eta_seconds > 0);
+      assert.ok(pred.eta_range[1] >= pred.eta_range[0]);
+      assert.ok(pred.remaining_tokens > 0);
+      assert.ok(pred.remaining_steps > 0);
+      assert.ok(pred.est_cost_usd > 0);
+      assert.ok(pred.reason.length > 0);
+      stages.push(pred.status);
+    }
+
+    assert.deepEqual(stages, ['starting', 'reading', 'editing', 'editing', 'verifying']);
+
+    // Done payload must match exact Section 05 contract
+    provider.requestUpdate({
+      sessionKey: 'claude-code:s1',
+      sessionId: 's1',
+      elapsedMs: 160_000,
+      isDone: true,
+    });
+    const done = provider.getLatest('claude-code:s1')!;
+    assert.equal(done.eta_seconds, 0);
+    assert.deepEqual(done.eta_range, [0, 0]);
+    assert.equal(done.remaining_tokens, 0);
+    assert.equal(done.remaining_steps, 0);
+    assert.equal(done.est_cost_usd, 0);
+    assert.equal(done.status, 'done');
+    assert.equal(done.reason, 'turn complete');
+    assert.equal(done.delta_seconds, 0);
+  });
+
+  it('parses valid JSON lines and handles transient error lines safely', () => {
+    const ok = parseEtaPredictionLine(
+      JSON.stringify({
+        eta_seconds: 75,
+        eta_range: [50, 115],
+        remaining_tokens: 2400,
+        remaining_steps: 5,
+        est_cost_usd: 0.06,
+        status: 'editing',
+        reason: 'editing auth.ts, checks pending',
+        delta_seconds: 24,
+        live_tok_per_s: 48.0,
+        live_tool_s: 2.5,
+        mode: 'rwkv-1.5b',
+      }),
+      'rwkv-1.5b'
+    );
+    assert.equal(ok.error, null);
+    assert.equal(ok.prediction?.eta_seconds, 75);
+    assert.deepEqual(ok.prediction?.eta_range, [50, 115]);
+    assert.equal(ok.prediction?.delta_seconds, 24);
+    assert.equal(ok.prediction?.mode, 'rwkv-1.5b');
+
+    const errRes = parseEtaPredictionLine('{"error": "warming up model"}', 'rwkv-1.5b');
+    assert.equal(errRes.prediction, null);
+    assert.equal(errRes.error, 'warming up model');
+
+    const bad = parseEtaPredictionLine('not-json', 'rwkv-1.5b');
+    assert.equal(bad.prediction, null);
+    assert.ok(bad.error !== null);
+  });
+});
+
+describe('SubprocessEtaProvider', () => {
+  it('communicates over stdin/stdout, ignores transient {"error": ...}, and falls back on exit', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lynxpace-subproc-'));
+    const scriptPath = path.join(tmpDir, 'fake_predict.mjs');
+    fs.writeFileSync(
+      scriptPath,
+      [
+        "import readline from 'node:readline';",
+        'const rl = readline.createInterface({ input: process.stdin });',
+        'let count = 0;',
+        "rl.on('line', () => {",
+        '  count++;',
+        '  if (count === 1) {',
+        '    console.log(JSON.stringify({ error: "cold start" }));',
+        '  } else if (count === 2) {',
+        '    console.log(JSON.stringify({',
+        '      eta_seconds: 75, eta_range: [50, 115], remaining_tokens: 2400,',
+        '      remaining_steps: 5, est_cost_usd: 0.06, status: "editing",',
+        '      reason: "editing auth.ts", delta_seconds: 0, live_tok_per_s: 48.0,',
+        '      live_tool_s: 2.5, mode: "rwkv-1.5b"',
+        '    }));',
+        '  } else {',
+        '    process.exit(1);',
+        '  }',
+        '});',
+      ].join('\n'),
+      'utf8'
+    );
+
+    const provider = new SubprocessEtaProvider({
+      mode: 'rwkv-1.5b',
+      pythonBin: process.execPath,
+      predictScript: scriptPath,
+    });
+
+    const received: EtaPrediction[] = [];
+    provider.onPrediction((_key, pred) => received.push(pred));
+    provider.start();
+
+    try {
+      // Request 1 -> subprocess returns {"error": "cold start"}, should stay at "warming up..."
+      provider.requestUpdate({
+        sessionKey: 'claude-code:s1',
+        sessionId: 's1',
+        filePath: '/tmp/session.jsonl',
+        elapsedMs: 5_000,
+        isDone: false,
+      });
+
+      await new Promise((r) => setTimeout(r, 150));
+      assert.equal(provider.getLatest('claude-code:s1')?.reason, 'warming up...');
+
+      // Request 2 -> subprocess returns real LinkHorizon-1 JSON payload
+      provider.requestUpdate({
+        sessionKey: 'claude-code:s1',
+        sessionId: 's1',
+        filePath: '/tmp/session.jsonl',
+        elapsedMs: 15_000,
+        isDone: false,
+      });
+
+      await new Promise((r) => setTimeout(r, 150));
+      const live = provider.getLatest('claude-code:s1')!;
+      assert.equal(live.eta_seconds, 75);
+      assert.equal(live.status, 'editing');
+      assert.equal(live.est_cost_usd, 0.06);
+      assert.equal(live.mode, 'rwkv-1.5b');
+
+      // Request 3 -> subprocess exits, next request falls back cleanly to MockEtaProvider
+      provider.requestUpdate({
+        sessionKey: 'claude-code:s1',
+        sessionId: 's1',
+        filePath: '/tmp/session.jsonl',
+        elapsedMs: 25_000,
+        isDone: false,
+      });
+      await new Promise((r) => setTimeout(r, 150));
+
+      provider.requestUpdate({
+        sessionKey: 'claude-code:s1',
+        sessionId: 's1',
+        filePath: '/tmp/session.jsonl',
+        elapsedMs: 30_000,
+        isDone: false,
+      });
+      const fallback = provider.getLatest('claude-code:s1')!;
+      assert.equal(fallback.mode, 'mock');
+      assert.ok(fallback.eta_seconds > 0);
+      assert.ok(received.length >= 3);
+    } finally {
+      await provider.stop();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('scoreRunAccuracy', () => {
+  it('scores accuracy higher when actual lands within predicted range', () => {
+    const hit = scoreRunAccuracy(190_000, 150_000, 220_000, 185_000);
+    assert.equal(hit.withinRange, true);
+    assert.ok(hit.accuracyScore >= 85);
+
+    const miss = scoreRunAccuracy(400_000, 150_000, 220_000, 185_000);
+    assert.equal(miss.withinRange, false);
+    assert.ok(miss.accuracyScore < 60);
+  });
+});
+
+describe('SessionTracker', () => {
+  it('ticks down locally at 1 Hz and hard-syncs on fresh provider updates without double-smoothing', () => {
+    const store = new SqliteEtaStore(':memory:');
+    const provider = new MockEtaProvider('mock');
+    try {
+      const tracker = new SessionTracker(store, {
+        etaProvider: provider,
+        providerPollIntervalMs: 10_000,
+      });
+
+      const t0 = 1_765_000_000_000;
+      tracker.ingest({
+        type: 'turn_started',
+        tool: 'antigravity',
+        sessionId: 's1',
+        turnId: 't1',
+        timestampMs: t0,
+        chatName: 'Wire EtaProvider',
+        model: 'gemini-4-neon-medium',
+      });
+
+      const snap0 = tracker.tick(t0);
+      const initialEta = snap0.sessions[0].etaSeconds;
+      assert.ok(initialEta > 10);
+
+      // 3 seconds later (before next provider poll): local 1 Hz countdown ticks down by exactly 3s
+      const snap3 = tracker.tick(t0 + 3_000);
+      assert.equal(snap3.sessions[0].etaSeconds, initialEta - 3);
+    } finally {
+      store.close();
+    }
+  });
+
+  it('pauses active timer during waiting_for_user and excludes idle wait time', () => {
+    const store = new SqliteEtaStore(':memory:');
+    try {
+      const tracker = new SessionTracker(store);
+      const notifications: string[] = [];
+      tracker.onNotification((n) => notifications.push(n.type));
+
+      const t0 = 1_765_000_000_000;
+      tracker.ingest({
+        type: 'turn_started',
+        tool: 'antigravity',
+        sessionId: 's1',
+        turnId: 't1',
+        timestampMs: t0,
+        chatName: 'Build engine',
+      });
+
+      tracker.ingest({
+        type: 'phase_activity',
+        tool: 'antigravity',
+        sessionId: 's1',
+        timestampMs: t0 + 30_000,
+        phase: 'coding',
+        taskLabel: 'Editing etaProvider.ts',
+        isToolCall: true,
+      });
+
+      tracker.ingest({
+        type: 'waiting_for_user',
+        tool: 'antigravity',
+        sessionId: 's1',
+        timestampMs: t0 + 60_000,
+        reason: 'Confirm migration plan',
+      });
+
+      // 20 minutes pass while waiting for user
+      const pausedSnap = tracker.tick(t0 + 60_000 + 1_200_000);
+      assert.equal(pausedSnap.sessions[0].status, 'waiting');
+      assert.equal(pausedSnap.sessions[0].model, 'Unknown model');
+      assert.equal(pausedSnap.sessions[0].elapsedMs, 60_000);
+      assert.equal(pausedSnap.waitingCount, 1);
+      assert.deepEqual(notifications, ['waiting']);
+
+      // User resumes at +20m, turn finishes 30s later -> total active = 90s
+      tracker.ingest({
+        type: 'phase_activity',
+        tool: 'antigravity',
+        sessionId: 's1',
+        timestampMs: t0 + 60_000 + 1_200_000,
+        phase: 'commands',
+        taskLabel: 'Running tests',
+        isToolCall: true,
+      });
+      tracker.ingest({
+        type: 'turn_finished',
+        tool: 'antigravity',
+        sessionId: 's1',
+        timestampMs: t0 + 90_000 + 1_200_000,
+      });
+
+      const runs = store.getRecentRuns(5);
+      assert.equal(runs.length, 1);
+      assert.equal(runs[0].activeDurationMs, 90_000);
+      assert.deepEqual(notifications, ['waiting', 'completed']);
+    } finally {
+      store.close();
+    }
+  });
+
+  it('computes combined allDoneByIso when 2+ sessions run concurrently', () => {
+    const store = new SqliteEtaStore(':memory:');
+    try {
+      const tracker = new SessionTracker(store);
+      const t0 = 1_765_000_000_000;
+
+      tracker.ingest({
+        type: 'turn_started',
+        tool: 'antigravity',
+        sessionId: 's1',
+        turnId: 't1',
+        timestampMs: t0,
+        model: 'gemini-4-neon-medium',
+      });
+      const single = tracker.tick(t0 + 10_000);
+      assert.equal(single.activeCount, 1);
+      assert.equal(single.allDoneByIso, null);
+
+      tracker.ingest({
+        type: 'turn_started',
+        tool: 'codex',
+        sessionId: 's2',
+        turnId: 't2',
+        timestampMs: t0 + 5_000,
+        model: 'gpt-6',
+      });
+      const multi = tracker.tick(t0 + 15_000);
+      assert.equal(multi.activeCount, 2);
+      assert.ok(multi.allDoneByIso !== null);
+    } finally {
+      store.close();
+    }
+  });
+});

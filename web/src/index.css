@@ -586,6 +586,63 @@ code {
   flex-shrink: 0;
 }
 
+.delta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 650;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.delta-pill--up {
+  background: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  color: #fda4af;
+}
+
+.delta-pill--down {
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: var(--status-done);
+}
+
+.session-card__range {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+}
+
+.session-card__telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.telemetry-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  background: rgba(17, 23, 35, 0.72);
+  border: 1px solid rgba(186, 220, 255, 0.09);
+}
+
+.telemetry-chip--mode {
+  margin-left: auto;
+  color: var(--accent-bright);
+  border-color: rgba(125, 211, 252, 0.2);
+  background: rgba(56, 189, 248, 0.08);
+}
+
 /* ==========================================================================
    Signature Smooth Glowing Arctic Ice Segmented Progress Bar
    ========================================================================== */

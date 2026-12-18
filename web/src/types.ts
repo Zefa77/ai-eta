@@ -10,6 +10,13 @@ export type TaskSize = 'quick' | 'medium' | 'long';
 export type Confidence = 'low' | 'medium' | 'high';
 export type SessionStatus = 'running' | 'waiting' | 'overrunning' | 'done';
 
+export type EtaProviderStatus =
+  | 'starting'
+  | 'reading'
+  | 'editing'
+  | 'verifying'
+  | 'done';
+
 export type PhaseDurations = Record<Phase, number>;
 
 export interface ActiveSessionView {
@@ -24,6 +31,18 @@ export interface ActiveSessionView {
   currentPhase: Phase;
   status: SessionStatus;
   progressPct: number;
+  etaSeconds: number;
+  etaRange: [number, number];
+  remainingTokens: number;
+  remainingSteps: number;
+  estCostUsd: number;
+  etaStatus: EtaProviderStatus;
+  etaReason: string;
+  deltaSeconds: number;
+  liveTokPerS: number;
+  liveToolS: number;
+  etaMode: string;
+  speedNote?: string;
   etaMinMs: number;
   etaMaxMs: number;
   finishAtIso: string | null;

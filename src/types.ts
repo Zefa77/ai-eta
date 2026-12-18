@@ -50,6 +50,7 @@ export interface BaseAdapterEvent {
   tool: ToolId;
   sessionId: string;
   timestampMs: number;
+  filePath?: string;
   chatName?: string;
   model?: string;
   repoName?: string;
@@ -95,6 +96,29 @@ export type AdapterEvent =
 
 export type SessionStatus = 'running' | 'waiting' | 'overrunning' | 'done';
 
+export type EtaProviderStatus =
+  | 'starting'
+  | 'reading'
+  | 'editing'
+  | 'verifying'
+  | 'done';
+
+export interface EtaPrediction {
+  eta_seconds: number;
+  eta_range: [number, number];
+  remaining_tokens: number;
+  remaining_steps: number;
+  est_cost_usd: number;
+  status: EtaProviderStatus;
+  reason: string;
+  delta_seconds: number;
+  live_tok_per_s: number;
+  live_tool_s: number;
+  mode: string;
+  speed_note?: string;
+  error?: string;
+}
+
 export interface ActiveSessionView {
   tool: ToolId;
   toolDisplayName: string;
@@ -107,6 +131,18 @@ export interface ActiveSessionView {
   currentPhase: Phase;
   status: SessionStatus;
   progressPct: number;
+  etaSeconds: number;
+  etaRange: [number, number];
+  remainingTokens: number;
+  remainingSteps: number;
+  estCostUsd: number;
+  etaStatus: EtaProviderStatus;
+  etaReason: string;
+  deltaSeconds: number;
+  liveTokPerS: number;
+  liveToolS: number;
+  etaMode: string;
+  speedNote?: string;
   etaMinMs: number;
   etaMaxMs: number;
   finishAtIso: string | null;

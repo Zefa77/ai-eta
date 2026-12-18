@@ -111,6 +111,7 @@ export class LogWatcher {
       ctx.fallbackTimestampMs = Date.now();
       const events = adapter.parseLine(line, ctx);
       for (const evt of events) {
+        evt.filePath = evt.filePath ?? filePath;
         this.tracker.ingest(evt);
         emittedAny = true;
       }

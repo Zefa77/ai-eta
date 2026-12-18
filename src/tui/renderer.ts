@@ -292,17 +292,28 @@ function renderCompactSession(s: ActiveSessionView, colWidth: number): string[] 
   } else if (s.status === 'overrunning') {
     const overM = Math.max(1, Math.round(s.overrunMs / 60_000));
     etaRight = `${FG_ROSE_SOFT}Overrunning (+${overM}m)${RESET}`;
+  } else if (s.etaSeconds === 0 && s.etaReason === 'warming up...') {
+    etaRight = `${FG_MUTED}warming up...${RESET}`;
   } else {
-    etaRight = `${FG_WHITE}${formatEtaShort(s.etaMinMs, s.etaMaxMs)}${RESET} ${FG_MUTED}· ${formatWallClock(s.finishAtIso)}${RESET}`;
+    const deltaTag =
+      s.deltaSeconds > 0
+        ? ` ${FG_ROSE_SOFT}+${s.deltaSeconds}s${RESET}`
+        : s.deltaSeconds < 0
+          ? ` ${FG_EMERALD}${s.deltaSeconds}s${RESET}`
+          : '';
+    const [lo, hi] = s.etaRange;
+    etaRight = `${FG_WHITE}${s.etaSeconds}s${RESET}${deltaTag} ${FG_MUTED}[${lo}–${hi}s] · $${s.estCostUsd.toFixed(2)}${RESET}`;
   }
 
-  const barWidth = Math.max(14, Math.min(28, colWidth - visibleLen(etaRight) - 3));
+  const barWidth = Math.max(12, Math.min(28, colWidth - visibleLen(etaRight) - 3));
   const row2 = splitRow(renderSmoothBar(s.progressPct, barWidth, s.status), etaRight, colWidth);
 
-  const phaseTag = `${FG_ICE_CORE}${s.currentPhase}${RESET}`;
+  const stageLabel = s.status === 'done' ? 'done' : s.etaStatus;
+  const phaseTag = `${FG_ICE_CORE}${stageLabel}${RESET}`;
   const modelPlain = truncatePlain(s.model, Math.min(22, Math.floor(colWidth * 0.42)));
-  const maxTask = Math.max(10, colWidth - modelPlain.length - s.currentPhase.length - 6);
-  const row3Left = `${phaseTag} ${FG_MUTED}· ${truncatePlain(s.currentTask, maxTask)}${RESET}`;
+  const maxTask = Math.max(10, colWidth - modelPlain.length - stageLabel.length - 6);
+  const reasonText = s.etaReason || s.currentTask;
+  const row3Left = `${phaseTag} ${FG_MUTED}· ${truncatePlain(reasonText, maxTask)}${RESET}`;
   const row3Right = `${FG_MUTED}${modelPlain}${RESET}`;
   const row3 = splitRow(row3Left, row3Right, colWidth);
 
