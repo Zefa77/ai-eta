@@ -22,6 +22,8 @@ Powered by [**agent-eta**](https://github.com/notnotnotnoone/agent-eta) and [**`
 
 ## Quick Start
 
+> **Requirements:** **Node.js 22+** and **Python 3.10–3.14** (**Python 3.13 recommended** for `lynxhorizon-1` model installation; Python 3.15+ is not yet supported because `onnxruntime` does not publish Python 3.15 wheels yet).
+
 **1. Try the interactive TUI immediately in demo mode** (zero downloads — simulates all 5 AI coding tools):
 
 ```bash
@@ -178,7 +180,7 @@ Environment variables: `LYNXPACE_ETA_MODE`, `LYNXPACE_PREDICT_SCRIPT`, `LYNXPACE
 ## Privacy & Development
 
 - **100% local:** Zero external API calls, zero telemetry, zero accounts.
-- **Node 22+:** Uses built-in `node:sqlite`, `node:test`, and `esbuild-wasm`.
+- **Node 22+ & Python 3.10–3.14 (3.13 recommended):** Uses built-in `node:sqlite`, `node:test`, `esbuild-wasm`, and `onnxruntime`/`fastembed` (Python 3.15+ is not yet supported by `onnxruntime`).
 
 ```bash
 npm install
