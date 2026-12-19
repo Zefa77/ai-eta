@@ -173,7 +173,22 @@ describe('Terminal HUD renderer', () => {
     assert.ok(modelsTab.includes('lynxhorizon-1 flash'));
     assert.ok(modelsTab.includes('lynxhorizon-1 pro'));
     assert.ok(modelsTab.includes('local-sqlite'));
+    assert.ok(modelsTab.includes('23.8s'));
+    assert.ok(modelsTab.includes('93.1s'));
     for (const line of modelsTab.split('\n')) {
+      assert.equal(line.length, 110);
+    }
+
+    const modelsProTab = stripAnsi(
+      renderHudFrame(makeSnapshot(), 110, 'http://localhost:4310', 30, {
+        ...baseState,
+        activeTab: 'models',
+        selectedModelIdx: 2,
+      })
+    );
+    assert.ok(modelsProTab.includes('hf.co/notnotnotnoone/lynxhorizon-1'));
+    assert.ok(modelsProTab.includes('3.1 GB'));
+    for (const line of modelsProTab.split('\n')) {
       assert.equal(line.length, 110);
     }
 

@@ -16,8 +16,11 @@ import {
   scoreRunAccuracy,
 } from '../src/engine/etaProvider.js';
 import {
+  DEFAULT_HF_REPO,
+  getModelDownloadUrl,
   getModelStatuses,
   loadModelConfig,
+  removeModelWeights,
   setActiveModel,
 } from '../src/models/manager.js';
 import { SessionTracker } from '../src/engine/sessionTracker.js';
@@ -482,6 +485,31 @@ describe('LocalBaselineEtaProvider & createEtaProvider auto-detection', () => {
       assert.equal(statuses[0].id, 'lite');
       assert.equal(statuses[0].recommended, true);
       assert.equal(statuses[2].active, true);
+
+      // Single-model Hugging Face download URLs target only the requested file
+      assert.equal(DEFAULT_HF_REPO, 'notnotnotnoone/lynxhorizon-1');
+      assert.equal(getModelDownloadUrl('lite'), null);
+      assert.equal(
+        getModelDownloadUrl('flash'),
+        'https://huggingface.co/notnotnotnoone/lynxhorizon-1/resolve/main/rwkv-0.4b.pth'
+      );
+      assert.equal(
+        getModelDownloadUrl('pro'),
+        'https://huggingface.co/notnotnotnoone/lynxhorizon-1/resolve/main/rwkv-1.5b.pth'
+      );
+      assert.equal(
+        getModelDownloadUrl('pro', { hfFilename: 'rwkv-1.5b-ep1.pth' }),
+        'https://huggingface.co/notnotnotnoone/lynxhorizon-1/resolve/main/rwkv-1.5b-ep1.pth'
+      );
+
+      // Removing a single optional checkpoint deletes only that file and resets active model cleanly
+      const proWeightsPath = path.join(tmpDir, 'home', 'agent-eta', 'models', 'rwkv-1.5b.pth');
+      fs.mkdirSync(path.dirname(proWeightsPath), { recursive: true });
+      fs.writeFileSync(proWeightsPath, 'stub', 'utf8');
+      const rem = removeModelWeights('pro');
+      assert.equal(rem.ok, true);
+      assert.equal(fs.existsSync(proWeightsPath), false);
+      assert.equal(loadModelConfig().activeModel, 'local');
     } finally {
       if (prevHome === undefined) delete process.env.LYNXPACE_HOME;
       else process.env.LYNXPACE_HOME = prevHome;

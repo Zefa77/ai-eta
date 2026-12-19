@@ -324,37 +324,45 @@ void main(void) {
       id: 'lite',
       name: 'lynxhorizon-1 lite',
       badge: '★ RECOMMENDED',
-      desc: 'BGE-small + dual-head XGBoost · CPU only (~4 MB weights)',
-      stats: 'Median 23.8s · Token MAE 4,028 · Step MAE 5.74',
-      note: 'Best overall accuracy on 5,104 held-out traces; bundled in notnotnotnoone/agent-eta.',
-      cmd: 'npx github:Zefa77/lynxpace setup',
+      desc: 'BGE-small + XGBoost · CPU only (~4 MB + ~130 MB embedder)',
+      stats: 'Med 23.8s · ETA MAE 93.1s · Tok 4,028 · Step 5.74 · 50ms CPU',
+      note: 'Best overall on 5,104 held-out traces; bundled in agent-eta (no .pth download).',
+      cmd: 'lynxpace models install lite',
+      sourceLabel: 'github.com/notnotnotnoone/agent-eta',
+      sourceHref: 'https://github.com/notnotnotnoone/agent-eta',
     },
     {
       id: 'flash',
       name: 'lynxhorizon-1 flash',
-      badge: '○ OPTIONAL',
-      desc: 'RWKV-7 0.4B LoRA · GPU recommended (~0.8 GB, torch + rwkv)',
-      stats: 'Median 25.0s · Token MAE 4,513 · Step MAE 8.15',
-      note: 'Optional smaller RWKV — heavier GPU/RAM cost with higher error than Lite.',
-      cmd: 'lynxpace models install flash --hf-repo <user/repo>',
+      badge: '○ OPTIONAL GPU',
+      desc: 'RWKV-7 0.4B LoRA · downloads ONLY rwkv-0.4b.pth (~0.9 GB)',
+      stats: 'Med 25.0s · ETA MAE 107.9s · Tok 4,513 · Step 8.15 · 1.23s GPU',
+      note: 'Optional single-file download from Hugging Face — higher error than Lite.',
+      cmd: 'lynxpace models install flash',
+      sourceLabel: 'hf.co/notnotnotnoone/lynxhorizon-1',
+      sourceHref: 'https://huggingface.co/notnotnotnoone/lynxhorizon-1',
     },
     {
       id: 'pro',
       name: 'lynxhorizon-1 pro',
-      badge: '○ OPTIONAL',
-      desc: 'RWKV-7 1.5B LoRA · GPU recommended (~3.0 GB, ~100x compute)',
-      stats: 'Median 27.4s · Token MAE 4,073 · Step MAE 6.57',
-      note: 'Slightly better on early turns, but worse overall than Lite for the VRAM.',
-      cmd: 'lynxpace models install pro --hf-repo <user/repo>',
+      badge: '○ OPTIONAL GPU',
+      desc: 'RWKV-7 1.5B LoRA · downloads ONLY rwkv-1.5b.pth (~3.1 GB)',
+      stats: 'Med 27.4s · ETA MAE 96.7s · Tok 4,073 · Step 6.57 · 1.26s GPU',
+      note: 'Best on early turns (6,454 tok MAE), higher overall error than Lite for ~100x compute.',
+      cmd: 'lynxpace models install pro',
+      sourceLabel: 'hf.co/notnotnotnoone/lynxhorizon-1',
+      sourceHref: 'https://huggingface.co/notnotnotnoone/lynxhorizon-1',
     },
     {
       id: 'local',
       name: 'local-sqlite',
       badge: '✓ BUILT-IN',
-      desc: 'Zero-Python local SQLite history calibration (always offline)',
-      stats: 'Instant · Zero downloads · Calibrated from ~/.lynxpace/history.db',
-      note: 'Built-in fallback that works immediately before installing agent-eta.',
+      desc: '0 MB download · Zero-Python SQLite history calibration',
+      stats: 'Instant · Offline · Calibrated from ~/.lynxpace/history.db',
+      note: 'Built-in fallback that works immediately before installing any model.',
       cmd: 'lynxpace models use local',
+      sourceLabel: 'github.com/Zefa77/lynxpace',
+      sourceHref: 'https://github.com/Zefa77/lynxpace',
     },
   ];
 
@@ -553,7 +561,7 @@ void main(void) {
           `<div class="hud-sec">${activeModelObj.stats}</div>` +
           `<div class="hud-muted" style="margin-top:6px;">${activeModelObj.note}</div>` +
           `<div class="hud-cmd-chip"><code>${activeModelObj.cmd}</code></div>` +
-          `<div class="hud-muted" style="margin-top:8px;">Source: <a href="https://github.com/notnotnotnoone/agent-eta" target="_blank" rel="noopener" class="hud-ice">notnotnotnoone/agent-eta</a></div>` +
+          `<div class="hud-muted" style="margin-top:8px;">Source: <a href="${activeModelObj.sourceHref}" target="_blank" rel="noopener" class="hud-ice">${activeModelObj.sourceLabel}</a></div>` +
         `</div>`;
     }
 

@@ -8,6 +8,10 @@ export type ActiveModelSetting = ModelTierId | 'local';
 
 export const AGENT_ETA_REPO_WEB = 'https://github.com/notnotnotnoone/agent-eta';
 export const AGENT_ETA_REPO_GIT = 'https://github.com/notnotnotnoone/agent-eta.git';
+export const AGENT_ETA_WHITEPAPER_WEB =
+  'https://github.com/notnotnotnoone/agent-eta/blob/main/docs/whitepaper.md';
+export const DEFAULT_HF_REPO = 'notnotnotnoone/lynxhorizon-1';
+export const DEFAULT_HF_REPO_WEB = `https://huggingface.co/${DEFAULT_HF_REPO}`;
 
 export interface ModelCatalogEntry {
   id: ModelTierId;
@@ -16,15 +20,123 @@ export interface ModelCatalogEntry {
   recommended: boolean;
   architecture: string;
   hardware: string;
+  downloadSize: string;
   medianErrorSec: number;
+  etaMaeSec: number;
   tokenMae: number;
   stepMae: number;
+  latencyMs: number;
+  latencyDevice: string;
+  flopsPerQuery: string;
   summary: string;
   tradeoffNote: string;
   weightsRelPath: string;
   hfFilename: string;
   bundledInRepo: boolean;
+  sourceUrl: string;
 }
+
+export interface BenchmarkBaselineRow {
+  label: string;
+  tokenMae: number | null;
+  stepMae: number | null;
+  etaMaeSec: number;
+  medianErrorSec: number;
+  latencyLabel: string;
+}
+
+/**
+ * Full held-out split from notnotnotnoone/agent-eta (5,104 examples across 111 sessions).
+ */
+export const BENCHMARK_BASELINES: readonly BenchmarkBaselineRow[] = [
+  {
+    label: 'Always typical median',
+    tokenMae: 4379.4,
+    stepMae: 6.57,
+    etaMaeSec: 102.0,
+    medianErrorSec: 27.3,
+    latencyLabel: '0.0 ms',
+  },
+  {
+    label: 'Stats only (XGBoost)',
+    tokenMae: 4056.3,
+    stepMae: 5.86,
+    etaMaeSec: 93.7,
+    medianErrorSec: 24.8,
+    latencyLabel: '0.0 ms',
+  },
+  {
+    label: 'Direct-seconds ablation',
+    tokenMae: null,
+    stepMae: null,
+    etaMaeSec: 91.3,
+    medianErrorSec: 25.1,
+    latencyLabel: '0.0 ms',
+  },
+] as const;
+
+export interface FrontierComparisonRow {
+  label: string;
+  tokenMae: number;
+  etaMaeSec: number;
+  medianErrorSec: number;
+  flopsPerQuery: string;
+  harness: string;
+}
+
+/**
+ * 100-row stratified slice from docs/whitepaper.md Section 7.2.
+ */
+export const FRONTIER_BENCHMARK_SLICE: readonly FrontierComparisonRow[] = [
+  {
+    label: 'lynxhorizon-1 lite',
+    tokenMae: 3699,
+    etaMaeSec: 97.4,
+    medianErrorSec: 23.0,
+    flopsPerQuery: '1.0e10',
+    harness: 'local (CPU)',
+  },
+  {
+    label: 'lynxhorizon-1 pro (ep1)',
+    tokenMae: 3461,
+    etaMaeSec: 97.5,
+    medianErrorSec: 19.8,
+    flopsPerQuery: '1.0e12',
+    harness: 'local (GPU)',
+  },
+  {
+    label: 'claude-sonnet-5.5',
+    tokenMae: 3407,
+    etaMaeSec: 94.5,
+    medianErrorSec: 22.7,
+    flopsPerQuery: '2.3e13–7.8e13',
+    harness: 'Claude Code',
+  },
+  {
+    label: 'deepseek-v4.1-flash',
+    tokenMae: 3370,
+    etaMaeSec: 97.4,
+    medianErrorSec: 27.1,
+    flopsPerQuery: '1.4e13',
+    harness: 'opencode',
+  },
+  {
+    label: 'kimi-k3.1-pro',
+    tokenMae: 3440,
+    etaMaeSec: 99.6,
+    medianErrorSec: 27.3,
+    flopsPerQuery: '2.9e14',
+    harness: 'opencode',
+  },
+  {
+    label: 'gpt-6-luna',
+    tokenMae: 3842,
+    etaMaeSec: 100.2,
+    medianErrorSec: 25.8,
+    flopsPerQuery: '8.3e12–3.1e13',
+    harness: 'opencode',
+  },
+] as const;
 
 export const MODEL_CATALOG: readonly ModelCatalogEntry[] = [
   {
@@ -33,47 +145,68 @@ export const MODEL_CATALOG: readonly ModelCatalogEntry[] = [
     predictMode: 'lite',
     recommended: true,
     architecture: 'BGE-small embeddings + dual-head XGBoost (20/80 quantile)',
-    hardware: 'CPU only (~4 MB weights + ~130 MB embedder)',
+    hardware: 'CPU only',
+    downloadSize: '~4 MB (+ ~130 MB bge-small on 1st run)',
     medianErrorSec: 23.8,
+    etaMaeSec: 93.1,
     tokenMae: 4027.7,
     stepMae: 5.74,
-    summary: 'Recommended for most tasks — lowest error, instant on laptop CPU.',
-    tradeoffNote: 'Best overall accuracy on 5,104 held-out traces; bundled directly in agent-eta.',
+    latencyMs: 50.4,
+    latencyDevice: 'CPU',
+    flopsPerQuery: '~1.0e10',
+    summary: 'Recommended — lowest overall error (23.8s med), runs on laptop CPU.',
+    tradeoffNote:
+      'Beats Flash, Pro, and baselines on the full 5,104-example held-out split; bundled in agent-eta (no .pth download).',
     weightsRelPath: path.join('models', 'lite.json'),
     hfFilename: 'lite.json',
     bundledInRepo: true,
+    sourceUrl: AGENT_ETA_REPO_WEB,
   },
   {
     id: 'flash',
     displayName: 'lynxhorizon-1 flash',
     predictMode: 'rwkv-0.4b',
     recommended: false,
-    architecture: 'RWKV-7 0.4B LoRA (BlinkDL)',
-    hardware: 'GPU recommended (~0.8 GB weights, requires torch + rwkv)',
+    architecture: 'RWKV-7 0.4B LoRA (rwkv7-g1d-0.4b, BlinkDL)',
+    hardware: 'GPU recommended (requires torch + rwkv)',
+    downloadSize: '~0.9 GB (rwkv-0.4b.pth only)',
     medianErrorSec: 25.0,
+    etaMaeSec: 107.9,
     tokenMae: 4512.7,
     stepMae: 8.15,
-    summary: 'Optional smaller RWKV model (weights coming soon on Hugging Face).',
-    tradeoffNote: 'Uses GPU/RAM for worse accuracy than Lite — optional for experimentation.',
+    latencyMs: 1231.6,
+    latencyDevice: 'GPU (CUDA)',
+    flopsPerQuery: '~2.7e11',
+    summary: 'Optional RWKV-7 0.4B checkpoint from Hugging Face (~0.9 GB single file).',
+    tradeoffNote:
+      'Measured negative result: higher error and GPU cost than Lite, provided as an optional standalone download.',
     weightsRelPath: path.join('models', 'rwkv-0.4b.pth'),
     hfFilename: 'rwkv-0.4b.pth',
     bundledInRepo: false,
+    sourceUrl: DEFAULT_HF_REPO_WEB,
   },
   {
     id: 'pro',
     displayName: 'lynxhorizon-1 pro',
     predictMode: 'rwkv-1.5b',
     recommended: false,
-    architecture: 'RWKV-7 1.5B LoRA (BlinkDL)',
-    hardware: 'GPU recommended (~3.0 GB weights, ~100x compute vs Lite)',
+    architecture: 'RWKV-7 1.5B LoRA (rwkv7-g1n-1.5b, BlinkDL)',
+    hardware: 'GPU recommended (~100x compute vs Lite, torch + rwkv)',
+    downloadSize: '~3.1 GB (rwkv-1.5b.pth only)',
     medianErrorSec: 27.4,
+    etaMaeSec: 96.7,
     tokenMae: 4072.6,
     stepMae: 6.57,
-    summary: 'Optional flagship RWKV model (weights coming soon on Hugging Face).',
-    tradeoffNote: 'Slightly better on early-stage turns, but worse overall than Lite relative to VRAM cost.',
+    latencyMs: 1263.0,
+    latencyDevice: 'GPU (CUDA)',
+    flopsPerQuery: '~1.0e12',
+    summary: 'Optional RWKV-7 1.5B checkpoint from Hugging Face (~3.1 GB single file).',
+    tradeoffNote:
+      'Best on early-stage turns (6,454 vs 6,999.9 token MAE), but higher overall ETA error than Lite for ~100x compute.',
     weightsRelPath: path.join('models', 'rwkv-1.5b.pth'),
     hfFilename: 'rwkv-1.5b.pth',
     bundledInRepo: false,
+    sourceUrl: DEFAULT_HF_REPO_WEB,
   },
 ] as const;
 
@@ -92,6 +225,7 @@ export interface ModelStatusView extends ModelCatalogEntry {
 
 export interface InstallModelOptions {
   hfRepo?: string;
+  hfFilename?: string;
   weightsPath?: string;
   skipPip?: boolean;
   onProgress?: (message: string) => void;
@@ -102,6 +236,12 @@ export interface InstallModelResult {
   tier: ModelTierId;
   message: string;
   needsWeightsUrl?: boolean;
+}
+
+export interface RemoveModelResult {
+  ok: boolean;
+  tier: ModelTierId;
+  message: string;
 }
 
 export function getLynxpaceHome(): string {
@@ -158,7 +298,10 @@ export function loadModelConfig(): ModelConfig {
         : 'lite';
     return {
       activeModel,
-      hfRepo: typeof parsed.hfRepo === 'string' && parsed.hfRepo.trim() ? parsed.hfRepo.trim() : undefined,
+      hfRepo:
+        typeof parsed.hfRepo === 'string' && parsed.hfRepo.trim()
+          ? parsed.hfRepo.trim()
+          : undefined,
     };
   } catch {
     return { activeModel: 'lite' };
@@ -188,6 +331,21 @@ export function getModelEntry(tier: string): ModelCatalogEntry | null {
   return MODEL_CATALOG.find((m) => m.id === normalized) ?? null;
 }
 
+export function getModelDownloadUrl(
+  tier: ModelTierId,
+  opts: { hfRepo?: string; hfFilename?: string } = {}
+): string | null {
+  const entry = getModelEntry(tier);
+  if (!entry || entry.bundledInRepo) return null;
+  const repo =
+    opts.hfRepo?.trim() ||
+    process.env.LYNXPACE_HF_REPO?.trim() ||
+    loadModelConfig().hfRepo ||
+    DEFAULT_HF_REPO;
+  const filename = opts.hfFilename?.trim() || entry.hfFilename;
+  return `https://huggingface.co/${repo}/resolve/main/${filename}`;
+}
+
 export function getModelStatuses(): ModelStatusView[] {
   const engineDir = getAgentEtaDir();
   const engineInstalled = fs.existsSync(getManagedPredictScript());
@@ -207,6 +365,47 @@ export function getModelStatuses(): ModelStatusView[] {
       weightsPath,
     };
   });
+}
+
+export function removeModelWeights(tier: ModelTierId): RemoveModelResult {
+  const entry = getModelEntry(tier);
+  if (!entry) {
+    return { ok: false, tier, message: `Unknown model tier: ${tier}` };
+  }
+  if (entry.bundledInRepo) {
+    return {
+      ok: false,
+      tier,
+      message: `${entry.displayName} (~4 MB) is bundled inside agent-eta and cannot be removed separately. Use "lynxpace models use local" to disable Python inference.`,
+    };
+  }
+  const weightsPath = path.join(getAgentEtaDir(), entry.weightsRelPath);
+  if (!fs.existsSync(weightsPath)) {
+    return {
+      ok: true,
+      tier,
+      message: `${entry.displayName} weights are not downloaded (${entry.hfFilename}).`,
+    };
+  }
+  try {
+    fs.unlinkSync(weightsPath);
+    const cfg = loadModelConfig();
+    if (cfg.activeModel === tier) {
+      const liteAvailable = fs.existsSync(path.join(getAgentEtaDir(), MODEL_CATALOG[0].weightsRelPath));
+      setActiveModel(liteAvailable ? 'lite' : 'local');
+    }
+    return {
+      ok: true,
+      tier,
+      message: `Removed ${entry.hfFilename} for ${entry.displayName}.`,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      tier,
+      message: `Failed to remove ${weightsPath}: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
 }
 
 function runSubprocess(
@@ -288,9 +487,9 @@ async function downloadFileWithProgress(
           if (totalBytes > 0) {
             const pct = Math.min(100, Math.round((downloaded / totalBytes) * 100));
             const totalMb = (totalBytes / (1024 * 1024)).toFixed(1);
-            onProgress?.(`Downloading weights: ${mb}/${totalMb} MB (${pct}%)`);
+            onProgress?.(`Downloading ${path.basename(destPath)}: ${mb}/${totalMb} MB (${pct}%)`);
           } else {
-            onProgress?.(`Downloading weights: ${mb} MB...`);
+            onProgress?.(`Downloading ${path.basename(destPath)}: ${mb} MB...`);
           }
         }
       }
@@ -328,9 +527,9 @@ export async function installModel(
   const engineDir = getAgentEtaDir();
   fs.mkdirSync(home, { recursive: true });
 
-  // 1. Clone or update notnotnotnoone/agent-eta
+  // 1. Clone or update notnotnotnoone/agent-eta (lightweight runtime only — no RWKV .pth files)
   if (!fs.existsSync(getManagedPredictScript())) {
-    report(`Cloning agent-eta from ${AGENT_ETA_REPO_WEB}...`);
+    report(`Cloning agent-eta runtime from ${AGENT_ETA_REPO_WEB}...`);
     const cloneRes = await runSubprocess('git', [
       'clone',
       '--depth',
@@ -350,7 +549,7 @@ export async function installModel(
     await runSubprocess('git', ['pull', '--ff-only'], { cwd: engineDir });
   }
 
-  // 2. Create Python venv and install requirements
+  // 2. Create Python venv and install core requirements
   let venvPython = getManagedPythonBin();
   if (!venvPython) {
     const sysPython = await findSystemPython();
@@ -393,7 +592,7 @@ export async function installModel(
     }
   }
 
-  // 3. Ensure weights exist for the selected tier
+  // 3. Ensure weights exist ONLY for the selected tier (never downloads other models)
   const weightsDest = path.join(engineDir, entry.weightsRelPath);
   if (tier === 'lite') {
     if (!fs.existsSync(weightsDest)) {
@@ -408,13 +607,18 @@ export async function installModel(
     return {
       ok: true,
       tier,
-      message: 'Installed lynxhorizon-1 lite (CPU, recommended) and set as active model.',
+      message: 'Installed lynxhorizon-1 lite (CPU, ~4 MB weights) and set as active model.',
     };
   }
 
-  // Flash / Pro RWKV-7 tiers
+  // Flash / Pro RWKV-7 tiers: download ONLY the requested single .pth file from Hugging Face
   const config = loadModelConfig();
-  const hfRepo = opts.hfRepo?.trim() || process.env.LYNXPACE_HF_REPO?.trim() || config.hfRepo;
+  const hfRepo =
+    opts.hfRepo?.trim() ||
+    process.env.LYNXPACE_HF_REPO?.trim() ||
+    config.hfRepo ||
+    DEFAULT_HF_REPO;
+  const hfFilename = opts.hfFilename?.trim() || entry.hfFilename;
 
   if (opts.weightsPath) {
     const src = path.resolve(opts.weightsPath);
@@ -425,24 +629,18 @@ export async function installModel(
     report(`Copying ${path.basename(src)} into agent-eta models/...`);
     fs.copyFileSync(src, weightsDest);
   } else if (!fs.existsSync(weightsDest)) {
-    if (!hfRepo) {
-      return {
-        ok: false,
-        tier,
-        needsWeightsUrl: true,
-        message: `${entry.displayName} weights aren't published on Hugging Face yet. Once published, run: lynxpace models install ${tier} --hf-repo <user/repo> (or --weights path/to/${entry.hfFilename}). Tip: lynxhorizon-1 lite is already available and beats ${tier} overall on CPU.`,
-      };
-    }
-    const url = `https://huggingface.co/${hfRepo}/resolve/main/${entry.hfFilename}`;
-    report(`Downloading ${entry.displayName} from huggingface.co/${hfRepo}...`);
+    const url = `https://huggingface.co/${hfRepo}/resolve/main/${hfFilename}`;
+    report(`Downloading ${hfFilename} (${entry.downloadSize}) from huggingface.co/${hfRepo}...`);
     const dl = await downloadFileWithProgress(url, weightsDest, report);
     if (!dl.ok) {
       return {
         ok: false,
         tier,
-        message: `Failed to download ${entry.hfFilename} from ${hfRepo}: ${dl.error}`,
+        message: `Failed to download ${hfFilename} from ${hfRepo}: ${dl.error}`,
       };
     }
+  } else {
+    report(`${entry.hfFilename} is already downloaded; skipping download.`);
   }
 
   if (!opts.skipPip) {
@@ -461,11 +659,11 @@ export async function installModel(
     }
   }
 
-  setActiveModel(tier, hfRepo);
+  setActiveModel(tier, hfRepo !== DEFAULT_HF_REPO ? hfRepo : undefined);
   report(`${entry.displayName} is ready and set as your active model!`);
   return {
     ok: true,
     tier,
-    message: `Installed ${entry.displayName} and set as active model.`,
+    message: `Installed ${entry.displayName} (${hfFilename} only) and set as active model.`,
   };
 }

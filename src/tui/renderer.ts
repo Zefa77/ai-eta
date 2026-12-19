@@ -1,6 +1,7 @@
 import { formatModelDisplayName } from '../engine/etaProvider.js';
 import {
   AGENT_ETA_REPO_WEB,
+  DEFAULT_HF_REPO,
   type ActiveModelSetting,
   type ModelStatusView,
 } from '../models/manager.js';
@@ -548,8 +549,8 @@ function renderModelsLeftRows(uiState: TuiViewState, colWidth: number): string[]
   const rows: string[] = [''];
   rows.push(
     splitRow(
-      `${FG_WHITE}${BOLD}agent-eta (lynxhorizon-1) Models${RESET}`,
-      `${FG_MUTED}Enter / D to install or use${RESET}`,
+      `${FG_WHITE}${BOLD}lynxhorizon-1 Models (pick 1 — never downloads all)${RESET}`,
+      `${FG_MUTED}Enter / D to download or use${RESET}`,
       colWidth
     )
   );
@@ -563,19 +564,20 @@ function renderModelsLeftRows(uiState: TuiViewState, colWidth: number): string[]
     metrics: string;
   }> = [
     ...uiState.models.map((m) => {
-      const badge = m.active
-        ? `${FG_EMERALD}${BOLD}● ACTIVE${RESET}`
-        : m.installed
-          ? `${FG_ICE_BRIGHT}✓ INSTALLED${RESET}`
-          : m.recommended
-            ? `${FG_AMBER}★ RECOMMENDED${RESET}`
-            : `${FG_MUTED}○ OPTIONAL${RESET}`;
+      const badge =
+        m.active && m.installed
+          ? `${FG_EMERALD}${BOLD}● ACTIVE${RESET}`
+          : m.installed
+            ? `${FG_ICE_BRIGHT}✓ INSTALLED${RESET}`
+            : m.recommended
+              ? `${FG_AMBER}★ RECOMMENDED${RESET}`
+              : `${FG_MUTED}○ OPTIONAL${RESET}`;
       return {
         id: m.id as ActiveModelSetting,
         title: m.recommended ? `${m.displayName} (Recommended)` : m.displayName,
         badge,
-        subtitle: m.summary,
-        metrics: `Median ${m.medianErrorSec}s · Token MAE ${Math.round(m.tokenMae)} · ${m.hardware}`,
+        subtitle: `${m.downloadSize} · ${m.hardware}`,
+        metrics: `Med ${m.medianErrorSec}s · ETA MAE ${m.etaMaeSec}s · Tok ${Math.round(m.tokenMae)} · Step ${m.stepMae} · ${Math.round(m.latencyMs)}ms`,
       };
     }),
     {
@@ -585,8 +587,8 @@ function renderModelsLeftRows(uiState: TuiViewState, colWidth: number): string[]
         uiState.activeModelSetting === 'local'
           ? `${FG_EMERALD}${BOLD}● ACTIVE${RESET}`
           : `${FG_ICE_BRIGHT}✓ BUILT-IN${RESET}`,
-      subtitle: 'Zero-Python SQLite history calibration from your own past runs.',
-      metrics: 'Instant · Zero downloads · Always available offline',
+      subtitle: '0 MB download · Zero-Python SQLite history calibration.',
+      metrics: 'Instant · Offline · Calibrated from your own past runs',
     },
   ];
 
@@ -626,7 +628,7 @@ function renderModelsRightLines(uiState: TuiViewState, rightWidth: number): stri
     lines.push(`${FG_ICE_BRIGHT}${BOLD}LOCAL SQLITE MODE${RESET}`);
     lines.push('');
     for (const l of wrapPlain(
-      'Uses your local ~/.lynxpace/history.db medians per tool, model, and repo. Zero Python needed.',
+      'Uses your local ~/.lynxpace/history.db medians per tool, model, and repo. Zero Python or weights needed.',
       rightWidth
     )) {
       lines.push(`${FG_SECONDARY}${l}${RESET}`);
@@ -639,18 +641,36 @@ function renderModelsRightLines(uiState: TuiViewState, rightWidth: number): stri
   lines.push(`${FG_ICE_BRIGHT}${BOLD}${selected.displayName.toUpperCase()}${RESET}`);
   lines.push(`${FG_MUTED}${truncatePlain(selected.architecture, rightWidth)}${RESET}`);
   lines.push('');
+  lines.push(`${FG_MUTED}5,104-example held-out split:${RESET}`);
   lines.push(
-    `${FG_MUTED}Median ETA err:${RESET} ${FG_WHITE}${BOLD}${selected.medianErrorSec}s${RESET}`
+    `${FG_MUTED}  ETA Median / MAE:${RESET} ${FG_WHITE}${BOLD}${selected.medianErrorSec}s${RESET} ${FG_MUTED}/${RESET} ${FG_SECONDARY}${selected.etaMaeSec}s${RESET}`
   );
   lines.push(
-    `${FG_MUTED}Token / Step MAE:${RESET} ${FG_SECONDARY}${Math.round(selected.tokenMae)} / ${selected.stepMae}${RESET}`
+    `${FG_MUTED}  Token / Step MAE:${RESET} ${FG_SECONDARY}${selected.tokenMae.toFixed(1)} / ${selected.stepMae}${RESET}`
+  );
+  lines.push(
+    `${FG_MUTED}  Speed / Compute:${RESET} ${FG_SECONDARY}${selected.latencyMs}ms (${selected.latencyDevice}) · ${selected.flopsPerQuery}${RESET}`
+  );
+  lines.push(
+    `${FG_MUTED}  Download only:${RESET} ${FG_ICE_BRIGHT}${truncatePlain(selected.downloadSize, rightWidth - 16)}${RESET}`
   );
   lines.push('');
   for (const l of wrapPlain(selected.tradeoffNote, rightWidth)) {
     lines.push(`${selected.recommended ? FG_EMERALD : FG_AMBER}${l}${RESET}`);
   }
   lines.push('');
-  lines.push(`${FG_MUTED}Source:${RESET} ${FG_ICE_CORE}${truncatePlain(AGENT_ETA_REPO_WEB.replace('https://', ''), rightWidth - 8)}${RESET}`);
+  lines.push(
+    `${FG_MUTED}Baselines:${RESET} ${FG_SECONDARY}Stats 24.8s med · Median 27.3s${RESET}`
+  );
+  lines.push(
+    `${FG_MUTED}100-row slice:${RESET} ${FG_SECONDARY}Lite 97.4s ≈ Frontier 94–100s${RESET}`
+  );
+  lines.push('');
+  const srcLabel = selected.bundledInRepo
+    ? AGENT_ETA_REPO_WEB.replace('https://', '')
+    : `hf.co/${DEFAULT_HF_REPO}`;
+  lines.push(`${FG_MUTED}Source:${RESET}`);
+  lines.push(`  ${FG_ICE_CORE}${truncatePlain(srcLabel, rightWidth - 2)}${RESET}`);
   return lines;
 }
 

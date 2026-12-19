@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
 <body>
   <!-- Floating Glass Pill Navigation -->
@@ -31,9 +31,9 @@
 
       <nav class="header-nav" aria-label="Primary">
         <a href="#intelligence" class="nav-link">Neural Engine</a>
+        <a href="#benchmarks" class="nav-link">Benchmarks</a>
         <a href="#telemetry" class="nav-link">Telemetry</a>
         <a href="#install" class="nav-link">Install</a>
-        <a href="#agents" class="nav-link">Agents</a>
         <a href="quickstart.html" class="nav-link">Quickstart</a>
       </nav>
 
@@ -182,19 +182,249 @@
         <div class="model-specs tabular-nums" aria-label="lynxhorizon-1 model specifications">
           <div class="model-spec">
             <span class="model-spec__label">Recommended Default</span>
-            <strong class="model-spec__val">Lite <small>(BGE + XGBoost · CPU)</small></strong>
+            <strong class="model-spec__val">Lite <small>(~4 MB · CPU)</small></strong>
           </div>
           <div class="model-spec">
             <span class="model-spec__label">Median ETA Error</span>
             <strong class="model-spec__val">23.8s <small>(5,104 held-out)</small></strong>
           </div>
           <div class="model-spec">
-            <span class="model-spec__label">Optional Neural Tiers</span>
-            <strong class="model-spec__val">Flash <small>(0.4B)</small> · Pro <small>(1.5B)</small></strong>
+            <span class="model-spec__label">Hugging Face Weights</span>
+            <strong class="model-spec__val"><a href="https://huggingface.co/notnotnotnoone/lynxhorizon-1" target="_blank" rel="noopener">Flash <small>(0.9 GB)</small> · Pro <small>(3.1 GB)</small></a></strong>
           </div>
           <div class="model-spec">
             <span class="model-spec__label">Zero-Python Fallback</span>
-            <strong class="model-spec__val">local-sqlite <small>(built-in)</small></strong>
+            <strong class="model-spec__val">local-sqlite <small>(0 MB · built-in)</small></strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1b. Single-Model Picker & Published Benchmarks (agent-eta + Hugging Face) -->
+      <div class="bench-stage" id="benchmarks" data-reveal>
+        <div class="bench-stage__head">
+          <div>
+            <span class="bento-tag">SINGLE-MODEL DOWNLOADS · PUBLISHED BENCHMARKS</span>
+            <h3 class="bench-stage__title">Download only the model you want.</h3>
+            <p class="bench-stage__sub">
+              Weights live on <a href="https://huggingface.co/notnotnotnoone/lynxhorizon-1" target="_blank" rel="noopener"><code>notnotnotnoone/lynxhorizon-1</code></a> (~7 GB total across all checkpoints), but Lynxpace fetches <strong>only the single file you pick</strong>. Benchmarks from <a href="https://github.com/notnotnotnoone/agent-eta#results" target="_blank" rel="noopener"><code>notnotnotnoone/agent-eta</code></a> &amp; the <a href="https://github.com/notnotnotnoone/agent-eta/blob/main/docs/whitepaper.md" target="_blank" rel="noopener">technical report</a>.
+            </p>
+          </div>
+        </div>
+
+        <div class="model-picker-grid tabular-nums">
+          <article class="model-pick-card model-pick-card--rec">
+            <div class="model-pick-card__top">
+              <strong>lynxhorizon-1 lite</strong>
+              <span class="pick-badge pick-badge--rec">★ Recommended</span>
+            </div>
+            <p class="model-pick-card__arch">BGE-small + dual-head XGBoost · CPU only</p>
+            <div class="model-pick-card__metrics">
+              <span><strong>23.8s</strong> median</span>
+              <span><strong>93.1s</strong> ETA MAE</span>
+              <span><strong>50.4ms</strong> CPU</span>
+              <span><strong>~4 MB</strong> (+130 MB embed)</span>
+            </div>
+            <div class="model-pick-card__cmd">
+              <code>npx github:Zefa77/lynxpace models install lite</code>
+              <button type="button" class="pill-copy-btn" data-copy="npx github:Zefa77/lynxpace models install lite">Copy</button>
+            </div>
+          </article>
+
+          <article class="model-pick-card">
+            <div class="model-pick-card__top">
+              <strong>lynxhorizon-1 flash</strong>
+              <span class="pick-badge">Optional GPU</span>
+            </div>
+            <p class="model-pick-card__arch">RWKV-7 0.4B LoRA · <code>rwkv-0.4b.pth</code> only</p>
+            <div class="model-pick-card__metrics">
+              <span><strong>25.0s</strong> median</span>
+              <span><strong>107.9s</strong> ETA MAE</span>
+              <span><strong>1.23s</strong> CUDA</span>
+              <span><strong>~0.9 GB</strong> single file</span>
+            </div>
+            <div class="model-pick-card__cmd">
+              <code>npx github:Zefa77/lynxpace models install flash</code>
+              <button type="button" class="pill-copy-btn" data-copy="npx github:Zefa77/lynxpace models install flash">Copy</button>
+            </div>
+          </article>
+
+          <article class="model-pick-card">
+            <div class="model-pick-card__top">
+              <strong>lynxhorizon-1 pro</strong>
+              <span class="pick-badge">Optional GPU</span>
+            </div>
+            <p class="model-pick-card__arch">RWKV-7 1.5B LoRA · <code>rwkv-1.5b.pth</code> only</p>
+            <div class="model-pick-card__metrics">
+              <span><strong>27.4s</strong> median</span>
+              <span><strong>96.7s</strong> ETA MAE</span>
+              <span><strong>1.26s</strong> CUDA</span>
+              <span><strong>~3.1 GB</strong> single file</span>
+            </div>
+            <div class="model-pick-card__cmd">
+              <code>npx github:Zefa77/lynxpace models install pro</code>
+              <button type="button" class="pill-copy-btn" data-copy="npx github:Zefa77/lynxpace models install pro">Copy</button>
+            </div>
+          </article>
+
+          <article class="model-pick-card">
+            <div class="model-pick-card__top">
+              <strong>local-sqlite</strong>
+              <span class="pick-badge pick-badge--builtin">✓ Built-in</span>
+            </div>
+            <p class="model-pick-card__arch">Zero-Python SQLite history calibration</p>
+            <div class="model-pick-card__metrics">
+              <span><strong>0 MB</strong> download</span>
+              <span><strong>Offline</strong> local DB</span>
+              <span><strong>Instant</strong> startup</span>
+              <span><strong>No Python</strong> needed</span>
+            </div>
+            <div class="model-pick-card__cmd">
+              <code>npx github:Zefa77/lynxpace models use local</code>
+              <button type="button" class="pill-copy-btn" data-copy="npx github:Zefa77/lynxpace models use local">Copy</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="bench-tables-grid">
+          <div class="bench-panel">
+            <div class="bench-panel__head">
+              <h4>Full Held-Out Split (5,104 examples · 111 sessions)</h4>
+              <span class="bento-tag">AGENT-ETA EVAL</span>
+            </div>
+            <div class="bench-table-wrap">
+              <table class="bench-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th class="is-num">Token MAE</th>
+                    <th class="is-num">Step MAE</th>
+                    <th class="is-num">ETA MAE</th>
+                    <th class="is-num">Median</th>
+                    <th class="is-num">Latency</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Always typical median</td>
+                    <td class="is-num">4,379.4</td>
+                    <td class="is-num">6.57</td>
+                    <td class="is-num">102.0s</td>
+                    <td class="is-num">27.3s</td>
+                    <td class="is-num">0.0 ms</td>
+                  </tr>
+                  <tr>
+                    <td>Stats only (XGBoost)</td>
+                    <td class="is-num">4,056.3</td>
+                    <td class="is-num">5.86</td>
+                    <td class="is-num">93.7s</td>
+                    <td class="is-num">24.8s</td>
+                    <td class="is-num">0.0 ms</td>
+                  </tr>
+                  <tr>
+                    <td>Direct-seconds ablation</td>
+                    <td class="is-num">—</td>
+                    <td class="is-num">—</td>
+                    <td class="is-num">91.3s</td>
+                    <td class="is-num">25.1s</td>
+                    <td class="is-num">0.0 ms</td>
+                  </tr>
+                  <tr class="bench-row--best">
+                    <td><strong>lynxhorizon-1 lite</strong></td>
+                    <td class="is-num"><strong>4,027.7</strong></td>
+                    <td class="is-num"><strong>5.74</strong></td>
+                    <td class="is-num"><strong>93.1s</strong></td>
+                    <td class="is-num"><strong>23.8s</strong></td>
+                    <td class="is-num"><strong>50.4 ms</strong></td>
+                  </tr>
+                  <tr>
+                    <td>lynxhorizon-1 flash (0.4B)</td>
+                    <td class="is-num">4,512.7</td>
+                    <td class="is-num">8.15</td>
+                    <td class="is-num">107.9s</td>
+                    <td class="is-num">25.0s</td>
+                    <td class="is-num">1,231.6 ms</td>
+                  </tr>
+                  <tr>
+                    <td>lynxhorizon-1 pro (1.5B ep2)</td>
+                    <td class="is-num">4,072.6</td>
+                    <td class="is-num">6.57</td>
+                    <td class="is-num">96.7s</td>
+                    <td class="is-num">27.4s</td>
+                    <td class="is-num">1,263.0 ms</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="bench-footnote">
+              Measured negative result: larger RWKV fine-tunes did not beat <code>lite</code> overall (though <code>pro</code> leads on early turns: 6,454 vs 6,999.9 token MAE). Latency for flash/pro measured on CUDA; lite on CPU.
+            </p>
+          </div>
+
+          <div class="bench-panel">
+            <div class="bench-panel__head">
+              <h4>100-Row Slice vs. Frontier CLIs</h4>
+              <span class="bento-tag">FLOPS PARETO</span>
+            </div>
+            <div class="bench-table-wrap">
+              <table class="bench-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th class="is-num">Token MAE</th>
+                    <th class="is-num">ETA MAE</th>
+                    <th class="is-num">Median</th>
+                    <th class="is-num">FLOPs / query</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bench-row--best">
+                    <td><strong>lynxhorizon-1 lite</strong> <small>CPU</small></td>
+                    <td class="is-num">3,699</td>
+                    <td class="is-num">97.4s</td>
+                    <td class="is-num">23.0s</td>
+                    <td class="is-num"><strong>1.0e10</strong></td>
+                  </tr>
+                  <tr>
+                    <td>lynxhorizon-1 pro (ep1) <small>GPU</small></td>
+                    <td class="is-num">3,461</td>
+                    <td class="is-num">97.5s</td>
+                    <td class="is-num"><strong>19.8s</strong></td>
+                    <td class="is-num">1.0e12</td>
+                  </tr>
+                  <tr>
+                    <td>claude-sonnet-5.5 <small>Claude Code</small></td>
+                    <td class="is-num">3,407</td>
+                    <td class="is-num"><strong>94.5s</strong></td>
+                    <td class="is-num">22.7s</td>
+                    <td class="is-num">2.3–7.8e13</td>
+                  </tr>
+                  <tr>
+                    <td>deepseek-v4.1-flash <small>opencode</small></td>
+                    <td class="is-num"><strong>3,370</strong></td>
+                    <td class="is-num">97.4s</td>
+                    <td class="is-num">27.1s</td>
+                    <td class="is-num">1.4e13</td>
+                  </tr>
+                  <tr>
+                    <td>kimi-k3.1-pro <small>opencode</small></td>
+                    <td class="is-num">3,440</td>
+                    <td class="is-num">99.6s</td>
+                    <td class="is-num">27.3s</td>
+                    <td class="is-num">2.9e14</td>
+                  </tr>
+                  <tr>
+                    <td>gpt-6-luna <small>opencode</small></td>
+                    <td class="is-num">3,842</td>
+                    <td class="is-num">100.2s</td>
+                    <td class="is-num">25.8s</td>
+                    <td class="is-num">0.8–3.1e13</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="bench-footnote">
+              At n=100, frontier CLIs land at 94–100s mean ETA error vs 97.4s for CPU <code>lite</code> at 1,000×–30,000× less compute. Full caveats &amp; stage breakdowns in <a href="https://github.com/notnotnotnoone/agent-eta/blob/main/docs/whitepaper.md" target="_blank" rel="noopener"><code>docs/whitepaper.md</code></a>.
+            </p>
           </div>
         </div>
       </div>
@@ -554,6 +784,6 @@
     </footer>
   </main>
 
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

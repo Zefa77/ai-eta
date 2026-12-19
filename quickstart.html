@@ -76,6 +76,25 @@
           </div>
         </section>
 
+        <section class="qs-card" data-reveal data-reveal-delay="180">
+          <div class="qs-card-head">
+            <span class="qs-step-label">3 · PICK ONE ETA MODEL (OPTIONAL)</span>
+          </div>
+          <div class="qs-card-body">
+            <p>Weights live on <a href="https://huggingface.co/notnotnotnoone/lynxhorizon-1" target="_blank" rel="noopener"><code>notnotnotnoone/lynxhorizon-1</code></a> (~7 GB total), but Lynxpace downloads <strong>only the single model you pick</strong>. <code>lite</code> (~4 MB, CPU) has the lowest error (23.8s median); <code>flash</code> (~0.9 GB) and <code>pro</code> (~3.1 GB) are optional GPU downloads.</p>
+            <div class="term-block">
+              <div class="term-block-head">
+                <span class="term-block-lang">TERMINAL</span>
+                <button type="button" class="pill-copy-btn" data-copy="npx github:Zefa77/lynxpace setup">COPY</button>
+              </div>
+              <pre class="term-block-code"><code>npx github:Zefa77/lynxpace setup               # interactive picker (lite / flash / pro / local)
+npx github:Zefa77/lynxpace models install lite  # CPU ~4 MB (recommended)
+npx github:Zefa77/lynxpace models install flash # GPU ~0.9 GB (rwkv-0.4b.pth only)
+npx github:Zefa77/lynxpace models install pro   # GPU ~3.1 GB (rwkv-1.5b.pth only)</code></pre>
+            </div>
+          </div>
+        </section>
+
         <section class="qs-card" data-reveal data-reveal-delay="240">
           <div class="qs-card-head">
             <span class="qs-step-label">CLI OPTIONS</span>
@@ -88,8 +107,8 @@
               <li><code>--mute</code> — Mute completion and waiting-for-user chimes (or press <code>m</code> anytime)</li>
               <li><code>--no-hud</code> — Run only the web dashboard without the terminal HUD</li>
               <li><code>--eta-mode &lt;mode&gt;</code> — ETA model mode: <code>auto</code>, <code>lite</code> (recommended, CPU), <code>flash</code> (rwkv-0.4b), <code>pro</code> (rwkv-1.5b), <code>local</code>, or <code>mock</code></li>
-              <li><code>lynxpace setup</code> — Download and configure <code>lynxhorizon-1 lite</code> from <code>notnotnotnoone/agent-eta</code></li>
-              <li><code>lynxpace models</code> — List, install (<code>lite</code> / <code>flash</code> / <code>pro</code>), or switch active ETA models</li>
+              <li><code>lynxpace setup [lite|flash|pro|local]</code> — Interactive single-model downloader (never downloads all models)</li>
+              <li><code>lynxpace models</code> — Show full benchmarks, install a single model, switch active model, or remove an optional <code>.pth</code> checkpoint</li>
             </ul>
           </div>
         </section>
