@@ -1397,7 +1397,7 @@
       concatCells(
         seg('~/projects/lynxpace', COLORS.iceCore, { bold: true }),
         seg(' $ ', COLORS.muted),
-        seg('npx github:Zefa77/lynxpace', COLORS.white)
+        seg('npx lynxpace', COLORS.white)
       ),
       concatCells(
         seg('◆ ', COLORS.iceCore, { bold: true }),

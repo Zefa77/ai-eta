@@ -273,11 +273,11 @@ void main(void) {
   // 4. One-Command Terminal Launcher Tabs + Copy
   const installModes = {
     live: {
-      cmd: 'npx github:Zefa77/lynxpace',
+      cmd: 'npx lynxpace',
       hint: 'Launches the live Snow Country Terminal HUD and backfills your last 50 runs per tool into ~/.lynxpace/history.db.',
     },
     global: {
-      cmd: 'npm i -g github:Zefa77/lynxpace',
+      cmd: 'npm i -g lynxpace',
       hint: 'Installs the lynxpace CLI globally so you can run lynxpace from any repo.',
     },
   };
@@ -354,7 +354,7 @@ void main(void) {
       lite: {
         name: 'lynxhorizon-1 lite',
         label: 'lynxhorizon-1 lite (Recommended · CPU)',
-        cmd: 'npx github:Zefa77/lynxpace models install lite',
+        cmd: 'npx lynxpace models install lite',
         gb: 0.004,
         sizeLabel: '~4 MB (+ ~130 MB embedder)',
         note: 'Lowest overall error on 5,104 held-out traces (23.8s median, 50.4ms on CPU) — zero GPU required.',
@@ -362,7 +362,7 @@ void main(void) {
       flash: {
         name: 'lynxhorizon-1 flash',
         label: 'lynxhorizon-1 flash (0.4B · GPU)',
-        cmd: 'npx github:Zefa77/lynxpace models install flash',
+        cmd: 'npx lynxpace models install flash',
         gb: 0.9,
         sizeLabel: '~0.9 GB (rwkv-0.4b.pth only)',
         note: 'Downloads ONLY rwkv-0.4b.pth (~0.9 GB). Measured negative result vs Lite, optional for GPU experimentation.',
@@ -370,7 +370,7 @@ void main(void) {
       pro: {
         name: 'lynxhorizon-1 pro (ep2)',
         label: 'lynxhorizon-1 pro ep2 (1.5B · GPU)',
-        cmd: 'npx github:Zefa77/lynxpace models install pro',
+        cmd: 'npx lynxpace models install pro',
         gb: 3.1,
         sizeLabel: '~3.1 GB (rwkv-1.5b.pth only)',
         note: 'Downloads ONLY rwkv-1.5b.pth (~3.1 GB). Best on early turns (6,454 token MAE), higher overall error than Lite.',
@@ -378,7 +378,7 @@ void main(void) {
       'pro-ep1': {
         name: 'lynxhorizon-1 pro (ep1)',
         label: 'lynxhorizon-1 pro ep1 (1.5B · 19.8s slice)',
-        cmd: 'npx github:Zefa77/lynxpace models install pro --file rwkv-1.5b-ep1.pth',
+        cmd: 'npx lynxpace models install pro --file rwkv-1.5b-ep1.pth',
         gb: 3.1,
         sizeLabel: '~3.1 GB (rwkv-1.5b-ep1.pth only)',
         note: 'Downloads ONLY the epoch-1 Pro checkpoint (~3.1 GB), which scored 19.8s median on the 100-row slice.',
@@ -425,7 +425,7 @@ void main(void) {
           noteEl.textContent =
             'Downloads lite, flash, and pro together so you can hot-swap anytime. Sets lite as your active default.';
         }
-        cmdEl.textContent = 'npx github:Zefa77/lynxpace models install all';
+        cmdEl.textContent = 'npx lynxpace models install all';
       } else if (activeIds.length === 1) {
         const item = catalog[activeIds[0]];
         if (summaryEl) summaryEl.textContent = item.label;

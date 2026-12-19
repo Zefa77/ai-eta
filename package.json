@@ -3,6 +3,26 @@
   "version": "0.1.0",
   "description": "100% local, zero-API-key flight tracker & ETA speedometer for AI coding agents",
   "license": "MIT",
+  "homepage": "https://zefa77.github.io/lynxpace/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zefa77/lynxpace.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Zefa77/lynxpace/issues"
+  },
+  "keywords": [
+    "ai",
+    "coding-agents",
+    "eta",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "tui",
+    "cli",
+    "devtools"
+  ],
   "type": "module",
   "bin": {
     "lynxpace": "./dist/cli.js",

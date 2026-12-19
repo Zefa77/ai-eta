@@ -19,7 +19,7 @@ A 100% local terminal HUD & live ETA tracker for AI coding agents — reads the 
 </div>
 
 ```bash
-npx github:Zefa77/lynxpace --demo
+npx lynxpace --demo
 ```
 
 ```text
@@ -40,6 +40,7 @@ npx github:Zefa77/lynxpace --demo
 - **Work first, seconds second.** Powered by [`agent-eta`](https://github.com/notnotnotnoone/agent-eta) and [`lynxhorizon-1`](https://huggingface.co/notnotnotnoone/lynxhorizon-1) — predicts remaining tokens and tool steps, then divides by your session's live speed.
 - **Honest uncertainty.** Shows `[low–high]` bands and scope-spike deltas (`+24s` / `-18s`) when an agent hits a test failure or expands scope.
 - **100% local.** Zero API keys, zero cloud calls, zero accounts, zero telemetry.
+- **Part of a two-tool local agent suite.** [**Foxback**](https://github.com/Zefa77/foxback) catches meltdowns (retry loops, thinking spirals, risky edits); **Lynxpace** predicts finish time. Both read the same 5 agent logs read-only with zero hooks.
 
 ---
 
@@ -52,20 +53,26 @@ npx github:Zefa77/lynxpace --demo
 **Try it in 5 seconds** (demo mode — zero Python or model downloads, simulates all 5 agents):
 
 ```bash
-npx github:Zefa77/lynxpace --demo
+npx lynxpace --demo
 ```
 
 **Watch your real local sessions** (prompts on first run to pick 1 of the 3 `lynxhorizon-1` models, or install all 3):
 
 ```bash
-npx github:Zefa77/lynxpace
+npx lynxpace
 ```
 
 **Or pick and install your model upfront:**
 
 ```bash
-npx github:Zefa77/lynxpace setup                  # interactive picker (lite / flash / pro / all)
-npx github:Zefa77/lynxpace models install lite    # ~4 MB CPU model (recommended)
+npx lynxpace setup                  # interactive picker (lite / flash / pro / all)
+npx lynxpace models install lite    # ~4 MB CPU model (recommended)
+```
+
+**Install globally (optional):**
+
+```bash
+npm i -g lynxpace
 ```
 
 Need Python 3.13 first?
