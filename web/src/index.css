@@ -190,6 +190,13 @@ code {
   flex-shrink: 0;
 }
 
+.brand-logo.brand-logo--tui {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(214, 218, 223, 0.18));
+}
+
 .brand-logo {
   width: 24px;
   height: 24px;

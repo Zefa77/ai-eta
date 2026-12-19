@@ -152,6 +152,19 @@ code {
   object-fit: contain;
 }
 
+/* Terminal braille lynx (assets/logo-tui.svg, generated from src/tui/lynxBackdrop.ts) */
+.brand-logo--tui {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(214, 218, 223, 0.18));
+}
+
+.brand-lockup--sm .brand-logo--tui {
+  width: 28px;
+  height: 28px;
+}
+
 .brand-wordmark {
   font-family: var(--font-display);
   font-size: 0.96rem;

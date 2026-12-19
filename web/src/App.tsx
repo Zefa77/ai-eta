@@ -60,15 +60,13 @@ export function App() {
       <div className="shell">
         <header className="topbar">
           <div className="topbar__brand">
-            <span className="brand-emblem">
-              <img
-                src="/logo.svg"
-                alt="Lynxpace logo"
-                className="brand-logo"
-                width={26}
-                height={26}
-              />
-            </span>
+            <img
+              src="/logo-tui.svg"
+              alt="Lynxpace logo"
+              className="brand-logo brand-logo--tui"
+              width={36}
+              height={36}
+            />
             <h1 className="brand-wordmark">
               <span className="brand-wordmark__main">LYNX</span>
               <span className="brand-wordmark__accent">PACE</span>
