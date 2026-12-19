@@ -4,124 +4,154 @@
 
 # Lynxpace
 
-**100% local interactive TUI & live ETA tracker for AI coding agents.**
+**Your coding agent has said `Working…` for four minutes. How much longer?**
+
+A 100% local terminal HUD & live ETA tracker for AI coding agents — reads the session logs your agents already write and predicts remaining tokens, tool steps, seconds, and cost in real time.
 
 [![CI](https://github.com/Zefa77/lynxpace/actions/workflows/ci.yml/badge.svg)](https://github.com/Zefa77/lynxpace/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Hugging Face Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-notnotnotnoone%2Flynxhorizon--1-yellow.svg)](https://huggingface.co/notnotnotnoone/lynxhorizon-1)
+[![Node 22+](https://img.shields.io/badge/node-22%2B-339933?logo=nodedotjs&logoColor=white)](package.json)
+[![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-3776AB?logo=python&logoColor=white)](#quickstart)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Website](https://img.shields.io/badge/website-zefa77.github.io%2Flynxpace-0f172a?logo=githubpages&logoColor=white)](https://zefa77.github.io/lynxpace/)
 
-[Quick Start](#quick-start) · [Interactive TUI](#interactive-tui) · [Models & Benchmarks](#eta-models--benchmarks-lynxhorizon-1) · [Supported Tools](#supported-ai-coding-tools) · [CLI Reference](#cli-reference) · [Website](https://zefa77.github.io/lynxpace/)
+[Quickstart](#quickstart) · [How it works](#how-it-works) · [Terminal UI](#terminal-ui) · [Models & Benchmarks](#models--benchmarks) · [Supported Agents](#supported-agents) · [Reference](#reference)
 
 </div>
-
-`Lynxpace` watches your local coding agent logs **read-only** and gives you a live interactive terminal UI (plus an optional local web dashboard) with real-time ETA countdowns, `[low–high]` uncertainty bands, remaining tokens/steps, estimated cost, scope-spike alerts, and run history.
-
-Powered by [**agent-eta**](https://github.com/notnotnotnoone/agent-eta) and [**`notnotnotnoone/lynxhorizon-1`**](https://huggingface.co/notnotnotnoone/lynxhorizon-1) — pick whichever model you want (`lite`, `flash`, or `pro`), or install all three.
-
----
-
-## Quick Start
-
-> **Requirements:** **Node.js 22+** and **Python 3.13 or below (Python 3.10–3.13)** — **Python 3.14+ is not supported** by `onnxruntime` / `fastembed`. Lynxpace automatically selects Python 3.13/3.12/3.11/3.10 if multiple versions are installed.
-
-**1. Try the interactive TUI immediately in demo mode** (zero downloads — simulates all 5 AI coding tools):
 
 ```bash
 npx github:Zefa77/lynxpace --demo
 ```
 
-**2. Watch your real local AI coding sessions** (prompts you on first run to pick 1 of the 3 `lynxhorizon-1` models, or install all 3):
+```text
+  ◆ LYNXPACE  ● LIVE   [1] Live  [2] History  [3] Models           ALL DONE BY 9:14 PM  ·  2 running
+  ──────────────────────────────────────────────────────────────────────────────────────────────────
+  ▸ Antigravity · gemini-4-neon-medium · ai-eta                      ETA 2m 45s  [2m–4m]  +24s
+    ████████████████████████░░░░░░░░░░░░  62%  ·  editing renderer.ts
+    3.2k tok · 6 steps left · $0.08 · 48 tok/s
+
+    Codex CLI · gpt-6 · api-gateway                                  ETA 55s  [30s–1m 30s]
+    ██████████████████████████████████░░  96%  ·  verifying test suite
+    900 tok · 2 steps left · $0.03 · 51 tok/s
+  ──────────────────────────────────────────────────────────────────────────────────────────────────
+  [↑↓ Select] [Enter Inspect] [Tab View] [O Web] [M Mute] [Q Quit]             http://localhost:4310
+```
+
+- **Read-only on your logs.** Watches local JSONL transcripts without locking, patching, or modifying a single file.
+- **Work first, seconds second.** Powered by [`agent-eta`](https://github.com/notnotnotnoone/agent-eta) and [`lynxhorizon-1`](https://huggingface.co/notnotnotnoone/lynxhorizon-1) — predicts remaining tokens and tool steps, then divides by your session's live speed.
+- **Honest uncertainty.** Shows `[low–high]` bands and scope-spike deltas (`+24s` / `-18s`) when an agent hits a test failure or expands scope.
+- **100% local.** Zero API keys, zero cloud calls, zero accounts, zero telemetry.
+
+---
+
+## Quickstart
+
+> [!IMPORTANT]
+> **Requirements:** **Node.js 22+** and **Python 3.10–3.13 (`<= 3.13`, 3.13 recommended)**.
+> Python 3.14+ is **not** supported yet because `onnxruntime` (used by `fastembed`) doesn't publish wheels for it. If you have multiple Python versions installed, Lynxpace automatically picks `3.13` → `3.10`.
+
+**Try it in 5 seconds** (demo mode — zero Python or model downloads, simulates all 5 agents):
+
+```bash
+npx github:Zefa77/lynxpace --demo
+```
+
+**Watch your real local sessions** (prompts on first run to pick 1 of the 3 `lynxhorizon-1` models, or install all 3):
 
 ```bash
 npx github:Zefa77/lynxpace
 ```
 
-**3. Or pick and download your model(s) upfront:**
+**Or pick and install your model upfront:**
 
 ```bash
-npx github:Zefa77/lynxpace setup
+npx github:Zefa77/lynxpace setup                  # interactive picker (lite / flash / pro / all)
+npx github:Zefa77/lynxpace models install lite    # ~4 MB CPU model (recommended)
 ```
 
-Or press **`3`** inside the TUI to open the **Models** tab, compare benchmarks, and download or switch models without leaving the terminal.
+Need Python 3.13 first?
+- **Windows:** `winget install Python.Python.3.13` (then open a new terminal)
+- **macOS:** `brew install python@3.13`
 
 ---
 
-## Interactive TUI
+## How it works
 
-Lynxpace runs in your terminal's alternate screen buffer (leaving your scrollback clean when you exit) with three live views:
-
-- **`[1] Live`** — Active coding sessions, smooth progress bars, ETA + `[low–high]` bands, scope-spike deltas (`+24s` / `-18s`), and an expandable **Session Inspector** (`Enter`) with remaining tokens/steps, live `tok/s`, phase breakdown, and `agent-eta` status diagnostics (`fixing errors`, `tests failing`, `verifying`, `wrapping_up`).
-- **`[2] History`** — Completed runs from your local SQLite store (`~/.lynxpace/history.db`), durations, ETA accuracy badges, and per-run phase breakdowns.
-- **`[3] Models`** — Compare benchmarks and download or hot-swap **1 of the 3 `lynxhorizon-1` models** (`lite`, `flash`, `pro`) — or install all three together.
-
-| Key | Action |
-|---|---|
-| `1` / `2` / `3` or `Tab` / `←` `→` | Switch between **Live**, **History**, and **Models** |
-| `↑` / `↓` or `j` / `k` | Select a session, history run, or model |
-| `Enter` / `Space` | Inspect selected session (Live) or download/activate selected model (Models) |
-| `D` | Download / install only the selected model (Models tab) |
-| `O` | Open the local web dashboard in your browser |
-| `M` | Mute / unmute completion & waiting chimes |
-| `Esc` | Close session inspector / return to Live tab |
-| `Q` / `Ctrl+C` | Quit cleanly |
-
----
-
-## ETA Models & Benchmarks (`lynxhorizon-1`)
-
-Lynxpace integrates directly with [**notnotnotnoone/agent-eta**](https://github.com/notnotnotnoone/agent-eta) and downloads individual checkpoints from [**`notnotnotnoone/lynxhorizon-1`** on Hugging Face](https://huggingface.co/notnotnotnoone/lynxhorizon-1).
-
-Instead of predicting wall-clock seconds directly, `lynxhorizon-1` predicts remaining output tokens and tool steps and converts them using your session's live speed:
+The model never guesses wall-clock seconds directly. It predicts **remaining work**, and Lynxpace converts that to time using the live speed measured from your running session:
 
 ```text
 ETA = (remaining_tokens / live_tok_per_s) + (remaining_steps × live_tool_s)
 ```
 
-### Download 1 of the 3 models — or install all 3
-
-On first live launch, Lynxpace asks you to choose one of the three `lynxhorizon-1` models (or install all three together). Picking a single model fetches **only** that model's file:
-
-| Tier | Model | Architecture | Download | Hardware | Recommendation |
-|---|---|---|---|---|---|
-| **`lite`** | `lynxhorizon-1 lite` | `BAAI/bge-small-en-v1.5` + dual-head XGBoost (20/80 quantile) | **~4 MB** (`models/lite.json` + ~130 MB embedder on 1st run) | CPU only (~50 ms) | **Recommended** — lowest overall error, zero GPU needed |
-| `flash` | `lynxhorizon-1 flash` | RWKV-7 0.4B LoRA (`rwkv7-g1d-0.4b`) | **~0.9 GB** (`rwkv-0.4b.pth` only) | GPU (`torch` + `rwkv`) | Optional — heavier GPU cost with higher error than Lite |
-| `pro` | `lynxhorizon-1 pro` | RWKV-7 1.5B LoRA (`rwkv7-g1n-1.5b`) | **~3.1 GB** (`rwkv-1.5b.pth` only) | GPU (`torch` + `rwkv`, ~100× compute) | Optional — best on `early` turns, higher overall error than Lite |
-
-```bash
-# Interactive picker — choose lite, flash, pro, or install all 3
-lynxpace setup
-
-# Or install directly:
-lynxpace models install lite     # CPU only (~4 MB weights, recommended)
-lynxpace models install flash    # Downloads ONLY rwkv-0.4b.pth (~0.9 GB)
-lynxpace models install pro      # Downloads ONLY rwkv-1.5b.pth (~3.1 GB)
-lynxpace models install all      # Downloads all 3 models (~4.0 GB total, sets lite active)
-
-# Optional: download the epoch-1 Pro checkpoint instead of epoch-2
-lynxpace models install pro --file rwkv-1.5b-ep1.pth
-
-# View full benchmarks, switch active model, or delete an optional .pth file
-lynxpace models
-lynxpace models use lite         # lite | flash | pro
-lynxpace models remove pro       # deletes models/rwkv-1.5b.pth to reclaim ~3.1 GB
+```text
+  Antigravity / Codex / Claude Code / Gemini CLI / Cursor
+                         │  (read-only JSONL tail)
+                         ▼
+               ~/.lynxpace/agent-eta
+           compress trace → lynxhorizon-1
+           (remaining tokens + steps + 20/80 band)
+                         │
+          ┌──────────────┴──────────────┐
+          ▼                             ▼
+    Terminal HUD                 Local Web Dashboard
+    Live / History / Models      http://localhost:4310
+          └──────────────┬──────────────┘
+                         ▼
+               ~/.lynxpace/history.db  (SQLite)
 ```
 
-### Published Benchmarks (`notnotnotnoone/agent-eta`)
+1. **Tail** active agent logs read-only and backfill up to 50 recent sessions per tool into `~/.lynxpace/history.db`.
+2. **Predict** remaining tokens (with a 20th/80th percentile band), remaining steps, cost, and agent status (`editing`, `fixing errors`, `verifying`, `wrapping_up`).
+3. **Track** live countdowns at 1 Hz, pause timers automatically when an agent is waiting on you, and chime when a long run finishes.
 
-All results below are from [`notnotnotnoone/agent-eta`](https://github.com/notnotnotnoone/agent-eta#results) and its [technical report (`docs/whitepaper.md`)](https://github.com/notnotnotnoone/agent-eta/blob/main/docs/whitepaper.md).
+---
 
-#### Full held-out split (5,104 examples across 111 sessions)
+## Terminal UI
 
-| Model | Token MAE | Step MAE | ETA MAE (s) | ETA Median (s) | Latency / est |
+Runs in your terminal's alternate screen buffer (leaving your scrollback untouched when you quit) with three live views:
+
+- **`[1] Live`** — Active sessions, combined `ALL DONE BY` clock when 2+ agents run together, `[low–high]` bands, scope-spike deltas, and an expandable **Session Inspector** (`Enter`).
+- **`[2] History`** — Completed runs from `~/.lynxpace/history.db` with durations, ETA accuracy badges, and per-run phase breakdowns (`thinking`, `reading`, `coding`, `commands`).
+- **`[3] Models`** — Side-by-side benchmarks and one-key download/hot-swap between `lite`, `flash`, and `pro` without leaving the terminal.
+
+| Key | Action |
+|---|---|
+| `1` / `2` / `3` or `Tab` / `←` `→` | Switch between **Live**, **History**, and **Models** |
+| `↑` / `↓` or `j` / `k` | Move selection |
+| `Enter` / `Space` | Inspect session (Live) or install/activate model (Models) |
+| `D` | Download selected model (Models tab) |
+| `O` | Open the local web dashboard in your browser |
+| `M` | Mute / unmute completion & waiting chimes |
+| `Esc` | Close inspector or return to Live |
+| `Q` / `Ctrl+C` | Quit cleanly |
+
+---
+
+## Models & Benchmarks
+
+Lynxpace ships with full support for [**`notnotnotnoone/lynxhorizon-1`**](https://huggingface.co/notnotnotnoone/lynxhorizon-1) via [**`notnotnotnoone/agent-eta`**](https://github.com/notnotnotnoone/agent-eta). Picking a single model downloads **only** that checkpoint:
+
+| Tier | Architecture | Download | Hardware | Verdict |
+|---|---|---|---|---|
+| **`lite`** | `bge-small-en-v1.5` + dual-head XGBoost (20/80 quantile) | **~4 MB** (+ ~130 MB embedder on 1st run) | CPU (~50 ms) | **Recommended** — lowest overall error, zero GPU |
+| `flash` | RWKV-7 0.4B LoRA (`rwkv7-g1d-0.4b`) | **~0.9 GB** (`rwkv-0.4b.pth`) | GPU (`torch` + `rwkv`) | Optional — heavier GPU cost, higher error than Lite |
+| `pro` | RWKV-7 1.5B LoRA (`rwkv7-g1n-1.5b`) | **~3.1 GB** (`rwkv-1.5b.pth`) | GPU (~100× compute) | Optional — best on `early` turns, higher overall error |
+
+### What the benchmarks actually found
+
+Remaining work in an agent turn is noisy, and throwing 100× more compute at it didn't beat the small CPU model:
+
+- **Full held-out split** (5,104 examples across 111 sessions — from [`agent-eta`](https://github.com/notnotnotnoone/agent-eta#results)):
+
+| Model | Token MAE | Step MAE | ETA MAE (s) | ETA Median (s) | Latency |
 |---|---:|---:|---:|---:|---:|
 | Always typical median | 4,379.4 | 6.57 | 102.0 | 27.3 | 0.0 ms (CPU) |
 | Stats only (XGBoost) | 4,056.3 | 5.86 | 93.7 | 24.8 | 0.0 ms (CPU) |
 | Direct-seconds ablation | — | — | 91.3 | 25.1 | 0.0 ms (CPU) |
 | **`lynxhorizon-1 lite`** | **4,027.7** | **5.74** | **93.1** | **23.8** | **50.4 ms (CPU)** |
-| `lynxhorizon-1 flash` (RWKV-7 0.4B) | 4,512.7 | 8.15 | 107.9 | 25.0 | 1,231.6 ms (CUDA) |
-| `lynxhorizon-1 pro` (RWKV-7 1.5B, ep2) | 4,072.6 | 6.57 | 96.7 | 27.4 | 1,263.0 ms (CUDA) |
+| `lynxhorizon-1 flash` (0.4B) | 4,512.7 | 8.15 | 107.9 | 25.0 | 1,231.6 ms (CUDA) |
+| `lynxhorizon-1 pro` (1.5B, ep2) | 4,072.6 | 6.57 | 96.7 | 27.4 | 1,263.0 ms (CUDA) |
 
-#### 100-row stratified slice vs. frontier CLIs
+- **100-row stratified slice vs. frontier CLIs** ([`docs/whitepaper.md` §7.2](https://github.com/notnotnotnoone/agent-eta/blob/main/docs/whitepaper.md)):
 
 | Model | Token MAE | ETA MAE (s) | ETA Median (s) | FLOPs / query | Harness |
 |---|---:|---:|---:|---|---|
@@ -129,22 +159,20 @@ All results below are from [`notnotnotnoone/agent-eta`](https://github.com/notno
 | `lynxhorizon-1 flash` | 4,220 | 105.0 | 20.2 | 2.7e11 | local (GPU) |
 | `lynxhorizon-1 pro` (ep1) | 3,461 | 97.5 | **19.8** | 1.0e12 | local (GPU) |
 | `claude-sonnet-5.5` | 3,407 | **94.5** | 22.7 | 2.3e13–7.8e13 | Claude Code |
-| `deepseek-v4.1-flash` | **3,370** | 97.4 | 27.1 | 1.4e13 | opencode (headless) |
-| `kimi-k3.1-pro` | 3,440 | 99.6 | 27.3 | 2.9e14 | opencode (headless) |
-| `gpt-6-luna` | 3,842 | 100.2 | 25.8 | 8.3e12–3.1e13 | opencode (headless) |
+| `deepseek-v4.1-flash` | **3,370** | 97.4 | 27.1 | 1.4e13 | opencode |
+| `kimi-k3.1-pro` | 3,440 | 99.6 | 27.3 | 2.9e14 | opencode |
+| `gpt-6-luna` | 3,842 | 100.2 | 25.8 | 8.3e12–3.1e13 | opencode |
 
-**Key findings & caveats from `agent-eta`:**
-- **Measured negative result for larger models:** `lynxhorizon-1 lite` (~1e10 FLOPs on CPU) beats both larger RWKV-7 fine-tunes on the full held-out split and lands within noise of frontier CLIs (94–100s mean ETA error on the 100-row slice) at 1,000×–30,000× less compute.
-- **`pro` shines on early turns:** `lynxhorizon-1 pro` has the best early-stage token MAE (6,454 vs. 6,999.9 for `lite`), and `rwkv-1.5b-ep1.pth` scored 19.8s median on the 100-row slice.
-- **Honest limitations:** ~88% of training and ~77% of test examples come from the author's private sessions (weights-only release; headline numbers reflect personalization to those traces). Offline ETA error uses static speed priors, and 20/80 quantile bands cover 44% of ETA / 55% of token outcomes vs. a 60% target.
+**Honest caveats:**
+- On the 100-row slice, `lite` lands within noise of frontier CLIs (94–100s mean ETA error) at 1,000×–30,000× less compute.
+- `pro` is stronger on `early`-stage turns (6,454 vs. 6,999.9 token MAE for `lite`), and `rwkv-1.5b-ep1.pth` hit 19.8s median on the 100-row slice.
+- ~88% of training and ~77% of test examples in `agent-eta` came from the model author's own sessions, offline ETA uses static speed priors, and the 20/80 quantile bands cover 44% of ETA / 55% of token outcomes (vs. a 60% target).
 
 ---
 
-## Supported AI Coding Tools
+## Supported Agents
 
-Lynxpace reads your local session logs strictly **read-only** (never locks or modifies files):
-
-| Tool | Local Log Path |
+| Agent | Local Log Path (read-only) |
 |---|---|
 | **Antigravity** | `~/.gemini/antigravity/brain/**/.system_generated/logs/transcript.jsonl` |
 | **Codex CLI** | `~/.codex/sessions/**/*.jsonl` |
@@ -152,35 +180,34 @@ Lynxpace reads your local session logs strictly **read-only** (never locks or mo
 | **Gemini CLI** | `~/.gemini/tmp/**/chats/*.jsonl` |
 | **Cursor** | `~/.cursor/projects/**/agent-transcripts/**/*.jsonl` |
 
-On first launch, Lynxpace backfills up to 50 recent sessions per detected tool into `~/.lynxpace/history.db` (using Node's built-in `node:sqlite` with a JSON fallback).
-
 ---
 
-## CLI Reference
+## Reference
 
-```text
-lynxpace [watch] [options]
-lynxpace setup [lite|flash|pro|all] [--hf-repo <repo>] [--file <filename>] [--weights <path>]
-lynxpace models [list | install <tier|all> | use <tier> | remove <tier>]
+```bash
+lynxpace                                   # launch live TUI + local web dashboard
+lynxpace --demo                            # simulated live sessions across all 5 tools
+lynxpace --open                            # also open web dashboard in your browser
+lynxpace --no-hud -p 4310                  # web dashboard only on port 4310
 
-Options:
-  --demo                     Replay live simulated sessions across all 5 AI tools (no download)
-  -p, --port <n>             Port for the local web dashboard (default: 4310)
-  --open                     Automatically open the web dashboard in your browser
-  --mute                     Mute completion and waiting chimes
-  --no-hud                   Disable the interactive TUI and only serve the web dashboard
-  --eta-mode <mode>          auto, lite (recommended), flash (rwkv-0.4b), pro (rwkv-1.5b), or mock
-  --predict-script <path>    Custom path to agent-eta predict.py
+lynxpace setup                             # interactive model picker (1 of 3, or all 3)
+lynxpace models                            # status + full benchmarks
+lynxpace models install lite               # CPU (~4 MB, recommended)
+lynxpace models install flash              # GPU (~0.9 GB, rwkv-0.4b.pth)
+lynxpace models install pro                # GPU (~3.1 GB, rwkv-1.5b.pth)
+lynxpace models install pro --file rwkv-1.5b-ep1.pth
+lynxpace models install all                # all 3 models (~4.0 GB total)
+lynxpace models use lite                   # switch active model (lite | flash | pro)
+lynxpace models remove pro                 # delete .pth file to reclaim ~3.1 GB
 ```
 
-Environment variables: `LYNXPACE_ETA_MODE`, `LYNXPACE_PREDICT_SCRIPT`, `LYNXPACE_PYTHON`, `LYNXPACE_HF_REPO` (defaults to `notnotnotnoone/lynxhorizon-1`), `LYNXPACE_HOME`.
+**Environment variables:** `LYNXPACE_ETA_MODE`, `LYNXPACE_PREDICT_SCRIPT`, `LYNXPACE_PYTHON` (override Python 3.10–3.13 path), `LYNXPACE_HF_REPO` (default: `notnotnotnoone/lynxhorizon-1`), `LYNXPACE_HOME` (default: `~/.lynxpace`).
 
 ---
 
-## Privacy & Development
+## Development
 
-- **100% local:** Zero external API calls, zero telemetry, zero accounts.
-- **Node 22+ & Python 3.10–3.13 (3.13 or below):** Uses built-in `node:sqlite`, `node:test`, `esbuild-wasm`, and `onnxruntime`/`fastembed` (Python 3.14+ is not supported).
+Uses Node.js 22+ built-ins (`node:sqlite`, `node:test`) and `esbuild-wasm`.
 
 ```bash
 npm install
@@ -190,4 +217,8 @@ npm run build
 node dist/cli.js --demo
 ```
 
-Built to pair with [**notnotnotnoone/agent-eta**](https://github.com/notnotnotnoone/agent-eta) and [**`notnotnotnoone/lynxhorizon-1`**](https://huggingface.co/notnotnotnoone/lynxhorizon-1). Licensed under [MIT](LICENSE).
+---
+
+## License & Credits
+
+MIT — see [LICENSE](LICENSE). Built on [**notnotnotnoone/agent-eta**](https://github.com/notnotnotnoone/agent-eta) and [**`notnotnotnoone/lynxhorizon-1`**](https://huggingface.co/notnotnotnoone/lynxhorizon-1).
