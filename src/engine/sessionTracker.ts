@@ -50,6 +50,7 @@ interface LiveTurnState {
   initialPredictedMinMs: number | null;
   initialPredictedMidMs: number | null;
   initialPredictedMaxMs: number | null;
+  predictionCount: number;
 }
 
 export interface TrackerNotification {
@@ -186,6 +187,7 @@ export class SessionTracker {
         initialPredictedMinMs: null,
         initialPredictedMidMs: null,
         initialPredictedMaxMs: null,
+        predictionCount: 0,
       };
       this.sessions.set(key, state);
       this.pollProvider(key, state, ts);
@@ -367,6 +369,10 @@ export class SessionTracker {
     // Hard-sync directly to the upstream prediction (zero double-smoothing)
     state.prediction = prediction;
     state.lastPredictionSyncMs = nowMs;
+
+    if (prediction.eta_seconds > 0 && prediction.reason !== 'warming up...' && prediction.status !== 'done') {
+      state.predictionCount += 1;
+    }
 
     if (
       state.initialPredictedMidMs === null &&
@@ -563,6 +569,11 @@ export class SessionTracker {
       liveToolS: pred.live_tool_s,
       etaMode: pred.mode,
       speedNote: pred.speed_note,
+      initialEtaSeconds:
+        state.initialPredictedMidMs !== null
+          ? Math.round(state.initialPredictedMidMs / 1000)
+          : null,
+      predictionCount: state.predictionCount,
       etaMinMs: etaRange[0] * 1000,
       etaMaxMs: etaRange[1] * 1000,
       finishAtIso,

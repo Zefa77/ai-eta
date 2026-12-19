@@ -30,6 +30,7 @@ export class TerminalHud {
 
   private started = false;
   private lastLineCount = 0;
+  private lastFrame = '';
   private lastSnapshot: DashboardSnapshot | null = null;
 
   private uiState: TuiViewState;
@@ -85,18 +86,25 @@ export class TerminalHud {
       return;
     }
 
-    const cols = process.stdout.columns || 104;
-    const rows = process.stdout.rows || 28;
+    const rawCols = process.stdout.columns || 104;
+    const rawRows = process.stdout.rows || 28;
+    // On Windows (PowerShell conhost + Windows Terminal), leaving 1 col & 1 row margin
+    // prevents writing into the bottom-right cell which can force a vertical scroll jump.
+    const cols = process.platform === 'win32' ? Math.max(58, rawCols - 1) : rawCols;
+    const rows = process.platform === 'win32' ? Math.max(12, rawRows - 1) : rawRows;
     const frame = renderHudFrame(snapshot, cols, this.dashboardUrl, rows, this.uiState);
+    if (frame === this.lastFrame) {
+      return;
+    }
+    this.lastFrame = frame;
 
     // Clamp to viewport height and position every row explicitly with CSI row;1H.
     // Disable auto-wrap (\x1b[?7l) during paint + avoid '\n' between/after rows so writing
-    // full-width lines (including the bottom-right cell) can NEVER trigger scrolling/shaking
-    // in Windows Terminal, PowerShell ConPTY, or Unix terminals.
+    // full-width lines can NEVER trigger scrolling/shaking.
     const frameLines = frame.split('\n').slice(0, rows);
     let output = '\x1b[?2026h\x1b[?25l\x1b[?7l';
     for (let i = 0; i < frameLines.length; i++) {
-      output += `\x1b[${i + 1};1H${frameLines[i]}`;
+      output += `\x1b[${i + 1};1H${frameLines[i]}\x1b[K`;
     }
     if (frameLines.length < this.lastLineCount) {
       for (let i = frameLines.length; i < Math.min(this.lastLineCount, rows); i++) {
@@ -162,6 +170,7 @@ export class TerminalHud {
 
   private readonly handleResize = (): void => {
     this.lastLineCount = 0;
+    this.lastFrame = '';
     if (process.stdout.isTTY) {
       process.stdout.write('\x1b[2J\x1b[H');
     }

@@ -148,6 +148,8 @@ export interface ActiveSessionView {
   liveToolS: number;
   etaMode: string;
   speedNote?: string;
+  initialEtaSeconds?: number | null;
+  predictionCount?: number;
   etaMinMs: number;
   etaMaxMs: number;
   finishAtIso: string | null;

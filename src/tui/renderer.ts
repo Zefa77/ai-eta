@@ -118,9 +118,10 @@ function visibleLen(text: string): number {
 }
 
 function truncatePlain(text: string, maxLen: number): string {
+  const clean = text.replace(/[\r\n\t]+/g, ' ').replace(/[\x00-\x1f\x7f]/g, '');
   if (maxLen <= 1) return '';
-  if (text.length <= maxLen) return text;
-  return `${text.slice(0, Math.max(1, maxLen - 1))}…`;
+  if (clean.length <= maxLen) return clean;
+  return `${clean.slice(0, Math.max(1, maxLen - 1))}…`;
 }
 
 function wrapPlain(text: string, maxLen: number): string[] {
@@ -247,6 +248,17 @@ export function formatDurationShort(ms: number): string {
   return `${secs}s`;
 }
 
+export function formatEtaHuman(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const remS = s % 60;
+  if (m < 60) return remS > 0 ? `${m}m ${String(remS).padStart(2, '0')}s` : `${m}m`;
+  const h = Math.floor(m / 60);
+  const remM = m % 60;
+  return remM > 0 ? `${h}h ${remM}m` : `${h}h`;
+}
+
 export function formatEtaShort(minMs: number, maxMs: number): string {
   if (maxMs < 90_000) {
     const lo = Math.max(5, Math.round(minMs / 1000));
@@ -312,6 +324,161 @@ function statusBadgeColor(status: ActiveSessionView['etaStatus']): string {
   return FG_ICE_CORE;
 }
 
+function renderThickBar(
+  progressPct: number,
+  barWidth: number,
+  status: ActiveSessionView['status']
+): string {
+  const clamped = Math.min(100, Math.max(0, progressPct));
+  const exactFilled = (clamped / 100) * barWidth;
+  const fullCells = Math.floor(exactFilled);
+  const hasHalf = exactFilled - fullCells >= 0.35 && fullCells < barWidth;
+  const stops = status === 'overrunning' ? ROSE_STOPS : ICE_STOPS;
+
+  let out = '';
+  for (let i = 0; i < barWidth; i++) {
+    if (i < fullCells) {
+      if (status === 'done') {
+        out += `${FG_EMERALD}█${RESET}`;
+      } else if (status === 'waiting') {
+        out += `${FG_AMBER}█${RESET}`;
+      } else {
+        const stopIdx = Math.min(
+          stops.length - 1,
+          Math.floor((i / Math.max(1, fullCells - 1)) * (stops.length - 1))
+        );
+        out += `${stops[stopIdx]}█${RESET}`;
+      }
+    } else if (i === fullCells && hasHalf) {
+      const tip =
+        status === 'done'
+          ? FG_EMERALD
+          : status === 'waiting'
+            ? FG_AMBER
+            : stops[stops.length - 1];
+      out += `${tip}▌${RESET}`;
+    } else {
+      out += `${FG_TRACK}░${RESET}`;
+    }
+  }
+  return out;
+}
+
+function renderHeroSessionCard(s: ActiveSessionView, colWidth: number): string[] {
+  const pctNum = Math.round(s.progressPct);
+  const pctColor =
+    s.status === 'done'
+      ? FG_EMERALD
+      : s.status === 'waiting'
+        ? FG_AMBER
+        : s.status === 'overrunning'
+          ? FG_ROSE
+          : FG_ICE_BRIGHT;
+
+  const pulse = Math.floor(s.elapsedMs / 1000) % 2 === 0 ? '●' : '◉';
+  const liveTag =
+    s.status === 'done'
+      ? `${FG_EMERALD}${BOLD}✓ DONE${RESET}`
+      : s.status === 'waiting'
+        ? `${FG_AMBER}${BOLD}⏸ WAITING${RESET}`
+        : s.status === 'overrunning'
+          ? `${FG_ROSE}${BOLD}${pulse} OVERRUNNING${RESET}`
+          : s.etaSeconds === 0 && s.etaReason === 'warming up...'
+            ? `${FG_AMBER}${BOLD}${pulse} ESTIMATING${RESET}`
+            : `${FG_ICE_BRIGHT}${BOLD}${pulse} LIVE${RESET}`;
+
+  const modelLabel = truncatePlain(s.model, Math.min(24, Math.floor(colWidth * 0.42)));
+  const titleMax = Math.max(12, colWidth - visibleLen(liveTag) - modelLabel.length - 6);
+  const titleLeft = `${FG_ICE_BRIGHT}${BOLD}▸ ${s.toolDisplayName}${RESET} ${FG_MUTED}·${RESET} ${FG_WHITE}${truncatePlain(s.chatName, Math.max(8, titleMax - s.toolDisplayName.length - 3))}${RESET}`;
+  const titleRight = `${liveTag}  ${FG_MUTED}${modelLabel}${RESET}`;
+  const row1 = splitRow(titleLeft, titleRight, colWidth);
+
+  // Row 2: BIG unmistakable ETA + BIG Percentage Done + Wall-clock finish
+  let heroLeft: string;
+  if (s.status === 'done') {
+    heroLeft = `${FG_EMERALD}${BOLD}FINISHED IN ${formatDurationShort(s.elapsedMs)}${RESET}`;
+  } else if (s.status === 'waiting') {
+    heroLeft = `${FG_AMBER}${BOLD}PAUSED — WAITING FOR YOUR INPUT${RESET}`;
+  } else if (s.status === 'overrunning') {
+    const overM = Math.max(1, Math.round(s.overrunMs / 60_000));
+    heroLeft = `${FG_ROSE}${BOLD}OVERRUNNING (+${overM}m)${RESET}  ${FG_MUTED}elapsed ${formatDurationShort(s.elapsedMs)}${RESET}`;
+  } else if (s.etaSeconds === 0 && s.etaReason === 'warming up...') {
+    heroLeft = `${FG_AMBER}${BOLD}INITIAL ESTIMATE…${RESET}  ${FG_MUTED}reading prompt & tool activity${RESET}`;
+  } else {
+    const [lo, hi] = s.etaRange;
+    const deltaTag =
+      s.deltaSeconds > 0
+        ? `  ${FG_ROSE_SOFT}${BOLD}+${formatEtaHuman(s.deltaSeconds)}${RESET}`
+        : s.deltaSeconds < 0
+          ? `  ${FG_EMERALD}${BOLD}-${formatEtaHuman(Math.abs(s.deltaSeconds))}${RESET}`
+          : '';
+    heroLeft = `${FG_WHITE}${BOLD}ETA  ${FG_ICE_BRIGHT}${formatEtaHuman(s.etaSeconds)}${RESET}${deltaTag}  ${FG_MUTED}[${formatEtaHuman(lo)}–${formatEtaHuman(hi)}]${RESET}`;
+  }
+
+  const finishPart =
+    s.finishAtIso && s.status !== 'done' && s.status !== 'waiting'
+      ? ` ${FG_MUTED}· ~${formatWallClock(s.finishAtIso)}${RESET}`
+      : '';
+  const heroRight = `${BOLD}${pctColor}${pctNum}% DONE${RESET}${finishPart}`;
+  const row2 = splitRow(heroLeft, heroRight, colWidth);
+
+  // Row 3: Thick full-width progress bar
+  const row3 = renderThickBar(s.progressPct, colWidth, s.status);
+
+  // Row 4: Initial Guess -> Educated / Refined Estimate progression
+  const predCount = s.predictionCount ?? (s.etaSeconds > 0 ? 2 : 0);
+  const isInitialStage =
+    s.status === 'running' &&
+    s.etaSeconds > 0 &&
+    predCount <= 1 &&
+    s.toolCalls < 2 &&
+    s.elapsedMs < 15_000;
+
+  let thoughtRow: string;
+  if (s.status === 'done') {
+    thoughtRow = `${FG_EMERALD}COMPLETED${RESET}  ${FG_SECONDARY}Finished in ${formatDurationShort(s.elapsedMs)} · ${s.toolCalls} tool calls${RESET}`;
+  } else if (s.status === 'waiting') {
+    thoughtRow = `${FG_AMBER}PAUSED${RESET}  ${FG_SECONDARY}Timer paused until you reply · ${pctNum}% through turn${RESET}`;
+  } else if (s.status === 'overrunning') {
+    const overM = Math.max(1, Math.round(s.overrunMs / 60_000));
+    thoughtRow = `${FG_ROSE_SOFT}Overrunning (+${overM}m)${RESET}  ${FG_MUTED}Taking longer than initial estimate · still active${RESET}`;
+  } else if (s.etaSeconds === 0 && s.etaReason === 'warming up...') {
+    thoughtRow = `${FG_AMBER}INITIAL GUESS${RESET}  ${FG_SECONDARY}Warming up estimate — will refine once tools run${RESET}`;
+  } else if (isInitialStage) {
+    thoughtRow = `${FG_AMBER}${BOLD}INITIAL GUESS${RESET}  ${FG_SECONDARY}~${formatEtaHuman(s.etaSeconds)} · refining into educated estimate as tools run…${RESET}`;
+  } else {
+    const currentTotalSec = Math.round(s.elapsedMs / 1000) + s.etaSeconds;
+    const initSec = s.initialEtaSeconds ?? null;
+    if (initSec !== null && Math.abs(currentTotalSec - initSec) >= 5) {
+      const diff = currentTotalSec - initSec;
+      const diffText =
+        diff > 0
+          ? `${FG_ROSE_SOFT}+${formatEtaHuman(diff)}${RESET}`
+          : `${FG_EMERALD}-${formatEtaHuman(Math.abs(diff))}${RESET}`;
+      thoughtRow = `${FG_ICE_CORE}${BOLD}REFINED ETA${RESET}   ${FG_SECONDARY}Started ~${formatEtaHuman(initSec)} → now ~${formatEtaHuman(currentTotalSec)} total (${diffText})${RESET}`;
+    } else {
+      thoughtRow = `${FG_ICE_CORE}${BOLD}REFINED ETA${RESET}   ${FG_SECONDARY}Educated from ${s.toolCalls} tools & ${s.liveTokPerS.toFixed(0)} tok/s live speed${RESET}`;
+    }
+  }
+  const row4 = truncatePlain(stripAnsi(thoughtRow), colWidth).length < stripAnsi(thoughtRow).length
+    ? `${FG_ICE_CORE}${truncatePlain(stripAnsi(thoughtRow), colWidth)}${RESET}`
+    : thoughtRow;
+
+  // Row 5: Live activity + remaining tokens/steps/cost
+  const stageLabel = s.status === 'done' ? 'done' : s.etaStatus;
+  const phaseTag = `${statusBadgeColor(s.etaStatus)}${stageLabel}${RESET}`;
+  const metricsRight =
+    s.status === 'done'
+      ? `${FG_MUTED}elapsed ${formatDurationShort(s.elapsedMs)}${RESET}`
+      : `${FG_MUTED}${s.remainingTokens > 0 ? `${(s.remainingTokens / 1000).toFixed(1)}k tok · ` : ''}${s.remainingSteps} steps · $${s.estCostUsd.toFixed(2)}${RESET}`;
+  const maxTask = Math.max(10, colWidth - visibleLen(metricsRight) - stageLabel.length - 5);
+  const reasonText = s.etaReason || s.currentTask;
+  const row5Left = `${phaseTag} ${FG_MUTED}· ${truncatePlain(reasonText, maxTask)}${RESET}`;
+  const row5 = splitRow(row5Left, metricsRight, colWidth);
+
+  return [row1, row2, row3, row4, row5];
+}
+
 function renderCompactSession(
   s: ActiveSessionView,
   colWidth: number,
@@ -360,7 +527,7 @@ function renderCompactSession(
           ? ` ${FG_EMERALD}${s.deltaSeconds}s${RESET}`
           : '';
     const [lo, hi] = s.etaRange;
-    etaRight = `${FG_WHITE}${s.etaSeconds}s${RESET}${deltaTag} ${FG_MUTED}[${lo}–${hi}s] · $${s.estCostUsd.toFixed(2)}${RESET}`;
+    etaRight = `${FG_WHITE}${formatEtaHuman(s.etaSeconds)}${RESET}${deltaTag} ${FG_MUTED}[${formatEtaHuman(lo)}–${formatEtaHuman(hi)}] · $${s.estCostUsd.toFixed(2)}${RESET}`;
   }
 
   const barWidth = Math.max(10, Math.min(28, innerWidth - visibleLen(etaRight) - 3));
@@ -755,39 +922,47 @@ export function renderHudFrame(
     }
 
     const interactive = Boolean(uiState);
-    const maxVisible = uiState?.inspectSession ? 3 : 4;
     const clampedSel = Math.max(
       0,
       Math.min(uiState?.selectedSessionIdx ?? 0, snapshot.sessions.length - 1)
     );
-    const start = Math.max(
-      0,
-      Math.min(clampedSel - Math.floor(maxVisible / 2), snapshot.sessions.length - maxVisible)
-    );
-    const visible = snapshot.sessions.slice(start, start + maxVisible);
-    const gapRows = visible.length <= 3 && !uiState?.inspectSession ? 2 : 1;
+    const heroSession = snapshot.sessions[clampedSel];
+    const others = snapshot.sessions
+      .map((session, globalIdx) => ({ session, globalIdx }))
+      .filter(({ globalIdx }) => globalIdx !== clampedSel);
 
     leftRows.push('');
-    visible.forEach((session, idx) => {
-      const globalIdx = start + idx;
-      const isSelected = interactive && globalIdx === clampedSel;
-      for (const row of renderCompactSession(session, colWidth, isSelected, interactive)) {
-        leftRows.push(row);
+    // Big unmistakable spotlight card for the active/selected session
+    for (const row of renderHeroSessionCard(heroSession, colWidth)) {
+      leftRows.push(row);
+    }
+    if (interactive && uiState?.inspectSession) {
+      leftRows.push('');
+      for (const detailRow of renderSessionInspector(heroSession, colWidth)) {
+        leftRows.push(detailRow);
       }
-      if (isSelected && uiState?.inspectSession) {
-        leftRows.push('');
-        for (const detailRow of renderSessionInspector(session, colWidth)) {
-          leftRows.push(detailRow);
+    }
+
+    // Compact rows for any other concurrent sessions
+    const maxOthers = uiState?.inspectSession ? 1 : 2;
+    const visibleOthers = others.slice(0, maxOthers);
+    if (visibleOthers.length > 0) {
+      leftRows.push('');
+      leftRows.push(`${FG_HAIRLINE}${'─'.repeat(colWidth)}${RESET}`);
+      visibleOthers.forEach(({ session }, idx) => {
+        for (const row of renderCompactSession(session, colWidth, false, interactive)) {
+          leftRows.push(row);
         }
-      }
-      if (idx < visible.length - 1) {
-        for (let g = 0; g < gapRows; g++) leftRows.push('');
-      }
-    });
-    if (snapshot.sessions.length > visible.length) {
+        if (idx < visibleOthers.length - 1) {
+          leftRows.push('');
+        }
+      });
+    }
+    const shownCount = 1 + visibleOthers.length;
+    if (snapshot.sessions.length > shownCount) {
       leftRows.push('');
       leftRows.push(
-        `${FG_MUTED}Showing ${start + 1}–${start + visible.length} of ${snapshot.sessions.length} · ↑/↓ to scroll${RESET}`
+        `${FG_MUTED}Showing ${shownCount} of ${snapshot.sessions.length} · ↑/↓ to switch spotlight${RESET}`
       );
     }
     return leftRows;

@@ -215,4 +215,39 @@ describe('Terminal HUD renderer', () => {
       }
     }
   });
+
+  it('shows big hero ETA, percentage done, and initial-to-refined estimate progression', () => {
+    const earlySnap = makeSnapshot({
+      sessions: [
+        {
+          ...makeSnapshot().sessions[0],
+          elapsedMs: 4_000,
+          toolCalls: 0,
+          predictionCount: 1,
+          initialEtaSeconds: 169,
+        },
+      ],
+    });
+    const earlyPlain = stripAnsi(renderHudFrame(earlySnap, 104, 'http://localhost:4310', 28));
+    assert.ok(earlyPlain.includes('ETA'));
+    assert.ok(earlyPlain.includes('62% DONE'));
+    assert.ok(earlyPlain.includes('INITIAL GUESS'));
+    assert.ok(earlyPlain.includes('█'));
+
+    const refinedSnap = makeSnapshot({
+      sessions: [
+        {
+          ...makeSnapshot().sessions[0],
+          elapsedMs: 90_000,
+          etaSeconds: 120,
+          toolCalls: 8,
+          predictionCount: 5,
+          initialEtaSeconds: 180,
+        },
+      ],
+    });
+    const refinedPlain = stripAnsi(renderHudFrame(refinedSnap, 104, 'http://localhost:4310', 28));
+    assert.ok(refinedPlain.includes('REFINED ETA'));
+    assert.ok(refinedPlain.includes('Started ~3m'));
+  });
 });
