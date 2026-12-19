@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=24" />
 </head>
 <body>
   <!-- Floating Glass Pill Navigation -->
@@ -190,241 +190,476 @@
           </div>
           <div class="model-spec">
             <span class="model-spec__label">Optional GPU Tiers</span>
-            <strong class="model-spec__val"><a href="#benchmarks">Flash <small>(0.9 GB)</small> · Pro <small>(3.1 GB)</small></a></strong>
+            <strong class="model-spec__val"><a href="#benchmarks">Flash · Pro <small>(0.9 / 3.1 GB)</small></a></strong>
           </div>
           <div class="model-spec">
-            <span class="model-spec__label">Zero-Python Fallback</span>
-            <strong class="model-spec__val">local-sqlite <small>(0 MB · built-in)</small></strong>
+            <span class="model-spec__label">Compute vs Frontier</span>
+            <strong class="model-spec__val">1e10 FLOPs <small>(1,000× less)</small></strong>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- 1b. Interactive Benchmarks & Model Chooser -->
-      <div class="bench-stage" id="benchmarks" data-reveal>
-        <div class="bench-stage__head">
-          <div>
-            <span class="bento-tag">PUBLISHED BENCHMARKS · PICK YOUR MODEL</span>
-            <h3 class="bench-stage__title">Compare the benchmarks. Download only what you pick.</h3>
-            <p class="bench-stage__sub">
-              Click any downloadable model row in the benchmark tables below to select it. Lynxpace installs <strong>only the exact model(s) you choose</strong> — never all weights. Full evaluation from <a href="https://github.com/notnotnotnoone/agent-eta#results" target="_blank" rel="noopener"><code>notnotnotnoone/agent-eta</code></a> &amp; <a href="https://github.com/notnotnotnoone/agent-eta/blob/main/docs/whitepaper.md" target="_blank" rel="noopener"><code>docs/whitepaper.md</code></a>.
-            </p>
+    <!-- BENCHMARKS & MODEL DOWNLOAD CHOOSER (STANDALONE FULL-WIDTH PEAK SECTION) -->
+    <section class="section-wrap section-wrap--benchmarks" id="benchmarks">
+      <div class="bench-hero-head" data-reveal>
+        <h2 class="neural-hero-title">Compare the benchmarks.<br />Pick your model.</h2>
+        <p class="bench-hero-sub">
+          Evaluated across 5,104 held-out coding-agent examples from <a href="https://github.com/notnotnotnoone/agent-eta#results" target="_blank" rel="noopener">notnotnotnoone/agent-eta</a>. Select the exact <code>lynxhorizon-1</code> checkpoint you want right from the results — Lynxpace downloads only what you choose.
+        </p>
+      </div>
+
+      <div class="bench-arena" data-reveal>
+        <div class="bench-arena__bar">
+          <div class="segmented-switch bench-view-switch" role="tablist" aria-label="Benchmark dataset view">
+            <button type="button" class="seg-tab is-active" data-bench-view="full" role="tab" aria-selected="true">
+              Full Held-Out Split · 5,104 examples
+            </button>
+            <button type="button" class="seg-tab" data-bench-view="frontier" role="tab" aria-selected="false">
+              100-Row Slice vs. Frontier CLIs
+            </button>
           </div>
+          <span class="bench-arena__hint">Click any <code>lynxhorizon-1</code> row to toggle it for download</span>
         </div>
 
-        <div class="bench-tables-grid">
-          <div class="bench-panel">
-            <div class="bench-panel__head">
-              <h4>Full Held-Out Split (5,104 examples · 111 sessions)</h4>
-              <span class="bento-tag">CLICK A MODEL TO SELECT</span>
-            </div>
-            <div class="bench-table-wrap">
-              <table class="bench-table tabular-nums" aria-label="Full held-out benchmark comparison and model selector">
-                <thead>
-                  <tr>
-                    <th>Pick</th>
-                    <th>Model</th>
-                    <th class="is-num">Token MAE</th>
-                    <th class="is-num">Step MAE</th>
-                    <th class="is-num">ETA MAE</th>
-                    <th class="is-num">Median</th>
-                    <th class="is-num">Speed / Size</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr class="bench-row--selectable bench-row--best is-picked" data-pick-model="lite" tabindex="0" role="checkbox" aria-checked="true">
-                    <td class="bench-check-cell"><span class="bench-check" aria-hidden="true">✓</span></td>
-                    <td><strong>lynxhorizon-1 lite</strong> <span class="bench-mini-tag bench-mini-tag--rec">★ Best</span></td>
-                    <td class="is-num"><strong>4,027.7</strong></td>
-                    <td class="is-num"><strong>5.74</strong></td>
-                    <td class="is-num"><strong>93.1s</strong></td>
-                    <td class="is-num"><strong>23.8s</strong></td>
-                    <td class="is-num">50ms CPU · ~4 MB</td>
-                  </tr>
-                  <tr class="bench-row--selectable" data-pick-model="flash" tabindex="0" role="checkbox" aria-checked="false">
-                    <td class="bench-check-cell"><span class="bench-check" aria-hidden="true">+</span></td>
-                    <td><strong>lynxhorizon-1 flash</strong> <small>0.4B</small></td>
-                    <td class="is-num">4,512.7</td>
-                    <td class="is-num">8.15</td>
-                    <td class="is-num">107.9s</td>
-                    <td class="is-num">25.0s</td>
-                    <td class="is-num">1.23s GPU · ~0.9 GB</td>
-                  </tr>
-                  <tr class="bench-row--selectable" data-pick-model="pro" tabindex="0" role="checkbox" aria-checked="false">
-                    <td class="bench-check-cell"><span class="bench-check" aria-hidden="true">+</span></td>
-                    <td><strong>lynxhorizon-1 pro</strong> <small>1.5B ep2</small></td>
-                    <td class="is-num">4,072.6</td>
-                    <td class="is-num">6.57</td>
-                    <td class="is-num">96.7s</td>
-                    <td class="is-num">27.4s</td>
-                    <td class="is-num">1.26s GPU · ~3.1 GB</td>
-                  </tr>
-                  <tr class="bench-row--selectable" data-pick-model="local" tabindex="0" role="checkbox" aria-checked="false">
-                    <td class="bench-check-cell"><span class="bench-check" aria-hidden="true">+</span></td>
-                    <td><strong>local-sqlite</strong> <span class="bench-mini-tag">Built-in</span></td>
-                    <td class="is-num">—</td>
-                    <td class="is-num">—</td>
-                    <td class="is-num">Local DB</td>
-                    <td class="is-num">History</td>
-                    <td class="is-num">0 ms · 0 MB</td>
-                  </tr>
-                  <tr class="bench-row--ref">
-                    <td class="bench-check-cell"><span class="bench-ref-dot" title="Reference baseline">ref</span></td>
-                    <td>Stats only (XGBoost)</td>
-                    <td class="is-num">4,056.3</td>
-                    <td class="is-num">5.86</td>
-                    <td class="is-num">93.7s</td>
-                    <td class="is-num">24.8s</td>
-                    <td class="is-num">0.0 ms</td>
-                  </tr>
-                  <tr class="bench-row--ref">
-                    <td class="bench-check-cell"><span class="bench-ref-dot" title="Reference baseline">ref</span></td>
-                    <td>Direct-seconds ablation</td>
-                    <td class="is-num">—</td>
-                    <td class="is-num">—</td>
-                    <td class="is-num">91.3s</td>
-                    <td class="is-num">25.1s</td>
-                    <td class="is-num">0.0 ms</td>
-                  </tr>
-                  <tr class="bench-row--ref">
-                    <td class="bench-check-cell"><span class="bench-ref-dot" title="Reference baseline">ref</span></td>
-                    <td>Always typical median</td>
-                    <td class="is-num">4,379.4</td>
-                    <td class="is-num">6.57</td>
-                    <td class="is-num">102.0s</td>
-                    <td class="is-num">27.3s</td>
-                    <td class="is-num">0.0 ms</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="bench-footnote">
-              Measured negative result: larger RWKV fine-tunes did not beat <code>lite</code> overall (though <code>pro</code> leads on early turns: 6,454 vs 6,999.9 token MAE). Flash/Pro latency measured on CUDA; Lite on CPU.
-            </p>
-          </div>
+        <!-- View 1: Full Held-Out Split (5,104 examples · 111 sessions) -->
+        <div class="bench-view-panel" id="bench-view-full" role="tabpanel">
+          <div class="bench-table-wrap">
+            <table class="bench-table bench-table--hero tabular-nums" aria-label="Full 5,104-example held-out benchmark comparison and model selector">
+              <thead>
+                <tr>
+                  <th class="col-pick">Pick</th>
+                  <th>Model</th>
+                  <th class="col-bar">Median ETA Error</th>
+                  <th class="is-num">ETA MAE</th>
+                  <th class="is-num">Token MAE</th>
+                  <th class="is-num">Step MAE</th>
+                  <th class="is-num">Speed &amp; Download</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="bench-row--selectable is-picked" data-pick-model="lite" tabindex="0" role="checkbox" aria-checked="true">
+                  <td class="col-pick">
+                    <span class="bench-check" aria-hidden="true">
+                      <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      <svg class="icon-plus" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </span>
+                  </td>
+                  <td>
+                    <div class="bench-model-cell">
+                      <strong class="bench-model-name">lynxhorizon-1 lite</strong>
+                      <span class="bench-badge bench-badge--rec">Recommended</span>
+                    </div>
+                    <span class="bench-model-arch">BGE-small + dual-head XGBoost (20/80 quantile)</span>
+                  </td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <strong class="bench-metric-val bench-metric-val--best">23.8s</strong>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill bench-fill--best" style="width: 78%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num"><strong>93.1s</strong></td>
+                  <td class="is-num"><strong>4,027.7</strong></td>
+                  <td class="is-num"><strong>5.74</strong></td>
+                  <td class="is-num">
+                    <div class="bench-hw-cell">
+                      <strong>50.4 ms · CPU</strong>
+                      <span>~4 MB weights</span>
+                    </div>
+                  </td>
+                </tr>
 
-          <div class="bench-panel">
-            <div class="bench-panel__head">
-              <h4>100-Row Slice vs. Frontier CLIs</h4>
-              <span class="bento-tag">FLOPS PARETO</span>
-            </div>
-            <div class="bench-table-wrap">
-              <table class="bench-table tabular-nums" aria-label="100-row slice comparing local models against frontier CLIs">
-                <thead>
-                  <tr>
-                    <th>Pick</th>
-                    <th>Model</th>
-                    <th class="is-num">Token MAE</th>
-                    <th class="is-num">ETA MAE</th>
-                    <th class="is-num">Median</th>
-                    <th class="is-num">FLOPs / query</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr class="bench-row--selectable bench-row--best is-picked" data-pick-model="lite" tabindex="0" role="checkbox" aria-checked="true">
-                    <td class="bench-check-cell"><span class="bench-check" aria-hidden="true">✓</span></td>
-                    <td><strong>lynxhorizon-1 lite</strong> <small>CPU</small></td>
-                    <td class="is-num">3,699</td>
-                    <td class="is-num">97.4s</td>
-                    <td class="is-num">23.0s</td>
-                    <td class="is-num"><strong>1.0e10</strong></td>
-                  </tr>
-                  <tr class="bench-row--selectable" data-pick-model="pro-ep1" tabindex="0" role="checkbox" aria-checked="false">
-                    <td class="bench-check-cell"><span class="bench-check" aria-hidden="true">+</span></td>
-                    <td><strong>lynxhorizon-1 pro (ep1)</strong> <small>GPU · 3.1 GB</small></td>
-                    <td class="is-num">3,461</td>
-                    <td class="is-num">97.5s</td>
-                    <td class="is-num"><strong>19.8s</strong></td>
-                    <td class="is-num">1.0e12</td>
-                  </tr>
-                  <tr class="bench-row--ref">
-                    <td class="bench-check-cell"><span class="bench-ref-dot">api</span></td>
-                    <td>claude-sonnet-5.5 <small>Claude Code</small></td>
-                    <td class="is-num">3,407</td>
-                    <td class="is-num"><strong>94.5s</strong></td>
-                    <td class="is-num">22.7s</td>
-                    <td class="is-num">2.3–7.8e13</td>
-                  </tr>
-                  <tr class="bench-row--ref">
-                    <td class="bench-check-cell"><span class="bench-ref-dot">api</span></td>
-                    <td>deepseek-v4.1-flash <small>opencode</small></td>
-                    <td class="is-num"><strong>3,370</strong></td>
-                    <td class="is-num">97.4s</td>
-                    <td class="is-num">27.1s</td>
-                    <td class="is-num">1.4e13</td>
-                  </tr>
-                  <tr class="bench-row--ref">
-                    <td class="bench-check-cell"><span class="bench-ref-dot">api</span></td>
-                    <td>kimi-k3.1-pro <small>opencode</small></td>
-                    <td class="is-num">3,440</td>
-                    <td class="is-num">99.6s</td>
-                    <td class="is-num">27.3s</td>
-                    <td class="is-num">2.9e14</td>
-                  </tr>
-                  <tr class="bench-row--ref">
-                    <td class="bench-check-cell"><span class="bench-ref-dot">api</span></td>
-                    <td>gpt-6-luna <small>opencode</small></td>
-                    <td class="is-num">3,842</td>
-                    <td class="is-num">100.2s</td>
-                    <td class="is-num">25.8s</td>
-                    <td class="is-num">0.8–3.1e13</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="bench-footnote">
-              At n=100, frontier CLIs land at 94–100s mean ETA error vs 97.4s for CPU <code>lite</code> at 1,000×–30,000× less compute. Full caveats &amp; stage breakdowns in <a href="https://github.com/notnotnotnoone/agent-eta/blob/main/docs/whitepaper.md" target="_blank" rel="noopener"><code>docs/whitepaper.md</code></a>.
-            </p>
+                <tr class="bench-row--selectable" data-pick-model="flash" tabindex="0" role="checkbox" aria-checked="false">
+                  <td class="col-pick">
+                    <span class="bench-check" aria-hidden="true">
+                      <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      <svg class="icon-plus" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </span>
+                  </td>
+                  <td>
+                    <div class="bench-model-cell">
+                      <strong class="bench-model-name">lynxhorizon-1 flash</strong>
+                      <span class="bench-badge">0.4B LoRA</span>
+                    </div>
+                    <span class="bench-model-arch">RWKV-7 0.4B fine-tune · <code>rwkv-0.4b.pth</code></span>
+                  </td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <strong class="bench-metric-val">25.0s</strong>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill" style="width: 84%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num">107.9s</td>
+                  <td class="is-num">4,512.7</td>
+                  <td class="is-num">8.15</td>
+                  <td class="is-num">
+                    <div class="bench-hw-cell">
+                      <strong>1,231.6 ms · CUDA</strong>
+                      <span>~0.9 GB file</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr class="bench-row--selectable" data-pick-model="pro" tabindex="0" role="checkbox" aria-checked="false">
+                  <td class="col-pick">
+                    <span class="bench-check" aria-hidden="true">
+                      <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      <svg class="icon-plus" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </span>
+                  </td>
+                  <td>
+                    <div class="bench-model-cell">
+                      <strong class="bench-model-name">lynxhorizon-1 pro</strong>
+                      <span class="bench-badge">1.5B · ep2</span>
+                    </div>
+                    <span class="bench-model-arch">RWKV-7 1.5B fine-tune · best on early turns (6,454 tok MAE)</span>
+                  </td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <strong class="bench-metric-val">27.4s</strong>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill" style="width: 96%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num">96.7s</td>
+                  <td class="is-num">4,072.6</td>
+                  <td class="is-num">6.57</td>
+                  <td class="is-num">
+                    <div class="bench-hw-cell">
+                      <strong>1,263.0 ms · CUDA</strong>
+                      <span>~3.1 GB file</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr class="bench-row--divider">
+                  <td colspan="7">Reference Baselines (not downloadable)</td>
+                </tr>
+
+                <tr class="bench-row--ref">
+                  <td class="col-pick"><span class="bench-ref-tag">REF</span></td>
+                  <td>
+                    <strong class="bench-model-name">Stats only (XGBoost)</strong>
+                    <span class="bench-model-arch">15 telemetry &amp; model-prior features without embeddings</span>
+                  </td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <span class="bench-metric-val">24.8s</span>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill bench-fill--ref" style="width: 83%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num">93.7s</td>
+                  <td class="is-num">4,056.3</td>
+                  <td class="is-num">5.86</td>
+                  <td class="is-num">0.0 ms · CPU</td>
+                </tr>
+
+                <tr class="bench-row--ref">
+                  <td class="col-pick"><span class="bench-ref-tag">REF</span></td>
+                  <td>
+                    <strong class="bench-model-name">Direct-seconds ablation</strong>
+                    <span class="bench-model-arch">Predicts wall-clock seconds directly (no live-speed transfer)</span>
+                  </td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <span class="bench-metric-val">25.1s</span>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill bench-fill--ref" style="width: 85%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num">91.3s</td>
+                  <td class="is-num">—</td>
+                  <td class="is-num">—</td>
+                  <td class="is-num">0.0 ms · CPU</td>
+                </tr>
+
+                <tr class="bench-row--ref">
+                  <td class="col-pick"><span class="bench-ref-tag">REF</span></td>
+                  <td>
+                    <strong class="bench-model-name">Always typical median</strong>
+                    <span class="bench-model-arch">Constant median baseline across held-out sessions</span>
+                  </td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <span class="bench-metric-val">27.3s</span>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill bench-fill--ref" style="width: 95%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num">102.0s</td>
+                  <td class="is-num">4,379.4</td>
+                  <td class="is-num">6.57</td>
+                  <td class="is-num">0.0 ms · CPU</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
+          <p class="bench-footnote">
+            Measured negative result: on the full 5,104-example split (111 sessions), lightweight CPU <code>lynxhorizon-1 lite</code> beats both larger RWKV-7 fine-tunes overall. <code>pro</code> leads on early-stage turns (6,454 vs 6,999.9 token MAE). Read the full <a href="https://github.com/notnotnotnoone/agent-eta/blob/main/docs/whitepaper.md" target="_blank" rel="noopener">technical report</a>.
+          </p>
         </div>
 
-        <!-- Live Model Download Builder driven by benchmark selections -->
-        <div class="bench-download-dock" id="bench-download-dock">
-          <div class="bench-download-dock__top">
+        <!-- View 2: 100-Row Slice vs Frontier CLIs -->
+        <div class="bench-view-panel" id="bench-view-frontier" role="tabpanel" hidden>
+          <div class="bench-table-wrap">
+            <table class="bench-table bench-table--hero tabular-nums" aria-label="100-row slice comparing lynxhorizon-1 models against frontier CLIs">
+              <thead>
+                <tr>
+                  <th class="col-pick">Pick</th>
+                  <th>Model</th>
+                  <th class="col-bar">Median ETA Error</th>
+                  <th class="is-num">ETA MAE</th>
+                  <th class="is-num">Token MAE</th>
+                  <th class="is-num">Compute (FLOPs / query)</th>
+                  <th class="is-num">Harness</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="bench-row--selectable is-picked" data-pick-model="lite" tabindex="0" role="checkbox" aria-checked="true">
+                  <td class="col-pick">
+                    <span class="bench-check" aria-hidden="true">
+                      <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      <svg class="icon-plus" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </span>
+                  </td>
+                  <td>
+                    <div class="bench-model-cell">
+                      <strong class="bench-model-name">lynxhorizon-1 lite</strong>
+                      <span class="bench-badge bench-badge--rec">Recommended</span>
+                    </div>
+                    <span class="bench-model-arch">~4 MB CPU model · 1,000×–30,000× less compute than frontier</span>
+                  </td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <strong class="bench-metric-val bench-metric-val--best">23.0s</strong>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill bench-fill--best" style="width: 74%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num">97.4s</td>
+                  <td class="is-num">3,699</td>
+                  <td class="is-num"><strong>1.0e10</strong></td>
+                  <td class="is-num">local (CPU)</td>
+                </tr>
+
+                <tr class="bench-row--selectable" data-pick-model="pro-ep1" tabindex="0" role="checkbox" aria-checked="false">
+                  <td class="col-pick">
+                    <span class="bench-check" aria-hidden="true">
+                      <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      <svg class="icon-plus" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </span>
+                  </td>
+                  <td>
+                    <div class="bench-model-cell">
+                      <strong class="bench-model-name">lynxhorizon-1 pro (ep1)</strong>
+                      <span class="bench-badge">Lowest Median</span>
+                    </div>
+                    <span class="bench-model-arch">RWKV-7 1.5B epoch-1 checkpoint · <code>rwkv-1.5b-ep1.pth</code> (~3.1 GB)</span>
+                  </td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <strong class="bench-metric-val bench-metric-val--best">19.8s</strong>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill bench-fill--best" style="width: 62%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num">97.5s</td>
+                  <td class="is-num">3,461</td>
+                  <td class="is-num">1.0e12</td>
+                  <td class="is-num">local (GPU)</td>
+                </tr>
+
+                <tr class="bench-row--selectable" data-pick-model="flash" tabindex="0" role="checkbox" aria-checked="false">
+                  <td class="col-pick">
+                    <span class="bench-check" aria-hidden="true">
+                      <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      <svg class="icon-plus" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </span>
+                  </td>
+                  <td>
+                    <div class="bench-model-cell">
+                      <strong class="bench-model-name">lynxhorizon-1 flash</strong>
+                      <span class="bench-badge">0.4B LoRA</span>
+                    </div>
+                    <span class="bench-model-arch">RWKV-7 0.4B checkpoint · <code>rwkv-0.4b.pth</code> (~0.9 GB)</span>
+                  </td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <strong class="bench-metric-val">20.2s</strong>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill" style="width: 64%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num">105.0s</td>
+                  <td class="is-num">4,220</td>
+                  <td class="is-num">2.7e11</td>
+                  <td class="is-num">local (GPU)</td>
+                </tr>
+
+                <tr class="bench-row--divider">
+                  <td colspan="7">Hosted Frontier CLIs (API reference)</td>
+                </tr>
+
+                <tr class="bench-row--ref">
+                  <td class="col-pick"><span class="bench-ref-tag">API</span></td>
+                  <td><strong class="bench-model-name">claude-sonnet-5.5</strong></td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <span class="bench-metric-val">22.7s</span>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill bench-fill--ref" style="width: 73%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num"><strong>94.5s</strong></td>
+                  <td class="is-num">3,407</td>
+                  <td class="is-num">2.3e13–7.8e13</td>
+                  <td class="is-num">Claude Code</td>
+                </tr>
+
+                <tr class="bench-row--ref">
+                  <td class="col-pick"><span class="bench-ref-tag">API</span></td>
+                  <td><strong class="bench-model-name">deepseek-v4.1-flash</strong></td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <span class="bench-metric-val">27.1s</span>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill bench-fill--ref" style="width: 89%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num">97.4s</td>
+                  <td class="is-num"><strong>3,370</strong></td>
+                  <td class="is-num">1.4e13</td>
+                  <td class="is-num">opencode</td>
+                </tr>
+
+                <tr class="bench-row--ref">
+                  <td class="col-pick"><span class="bench-ref-tag">API</span></td>
+                  <td><strong class="bench-model-name">kimi-k3.1-pro</strong></td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <span class="bench-metric-val">27.3s</span>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill bench-fill--ref" style="width: 90%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num">99.6s</td>
+                  <td class="is-num">3,440</td>
+                  <td class="is-num">2.9e14</td>
+                  <td class="is-num">opencode</td>
+                </tr>
+
+                <tr class="bench-row--ref">
+                  <td class="col-pick"><span class="bench-ref-tag">API</span></td>
+                  <td><strong class="bench-model-name">gpt-6-luna</strong></td>
+                  <td class="col-bar">
+                    <div class="bench-metric-bar">
+                      <span class="bench-metric-val">25.8s</span>
+                      <span class="bench-track" aria-hidden="true"><i class="bench-fill bench-fill--ref" style="width: 85%"></i></span>
+                    </div>
+                  </td>
+                  <td class="is-num">100.2s</td>
+                  <td class="is-num">3,842</td>
+                  <td class="is-num">8.3e12–3.1e13</td>
+                  <td class="is-num">opencode</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="bench-footnote">
+            At n=100, frontier CLIs land between 94.5s and 100.2s mean ETA error vs 97.4s for CPU <code>lite</code> — within noise at 1,000×–30,000× less compute. Full caveats &amp; stage breakdowns in <a href="https://github.com/notnotnotnoone/agent-eta/blob/main/docs/whitepaper.md" target="_blank" rel="noopener"><code>docs/whitepaper.md</code></a>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Large Interactive Model Chooser & Live Download Command Dock -->
+      <div class="bench-chooser-dock" id="bench-download-dock" data-reveal>
+        <div class="bench-choice-grid tabular-nums" role="group" aria-label="Select lynxhorizon-1 models to download">
+          <button type="button" class="bench-choice is-picked" data-pick-model="lite" aria-pressed="true">
+            <div class="bench-choice__head">
+              <span class="bench-choice__name">lynxhorizon-1 lite</span>
+              <span class="bench-choice__check" aria-hidden="true">
+                <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <svg class="icon-plus" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </span>
+            </div>
+            <div class="bench-choice__stat">
+              <strong>23.8s</strong>
+              <span>median · CPU · 50ms</span>
+            </div>
+            <div class="bench-choice__foot">
+              <span class="bench-badge bench-badge--rec">Recommended</span>
+              <span class="bench-choice__size">~4 MB</span>
+            </div>
+          </button>
+
+          <button type="button" class="bench-choice" data-pick-model="flash" aria-pressed="false">
+            <div class="bench-choice__head">
+              <span class="bench-choice__name">lynxhorizon-1 flash</span>
+              <span class="bench-choice__check" aria-hidden="true">
+                <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <svg class="icon-plus" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </span>
+            </div>
+            <div class="bench-choice__stat">
+              <strong>25.0s</strong>
+              <span>median · 0.4B GPU</span>
+            </div>
+            <div class="bench-choice__foot">
+              <span class="bench-badge">RWKV-7</span>
+              <span class="bench-choice__size">~0.9 GB</span>
+            </div>
+          </button>
+
+          <button type="button" class="bench-choice" data-pick-model="pro" aria-pressed="false">
+            <div class="bench-choice__head">
+              <span class="bench-choice__name">lynxhorizon-1 pro</span>
+              <span class="bench-choice__check" aria-hidden="true">
+                <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <svg class="icon-plus" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </span>
+            </div>
+            <div class="bench-choice__stat">
+              <strong>27.4s</strong>
+              <span>median · 1.5B ep2 · GPU</span>
+            </div>
+            <div class="bench-choice__foot">
+              <span class="bench-badge">Epoch 2</span>
+              <span class="bench-choice__size">~3.1 GB</span>
+            </div>
+          </button>
+
+          <button type="button" class="bench-choice" data-pick-model="pro-ep1" aria-pressed="false">
+            <div class="bench-choice__head">
+              <span class="bench-choice__name">lynxhorizon-1 pro</span>
+              <span class="bench-choice__check" aria-hidden="true">
+                <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <svg class="icon-plus" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </span>
+            </div>
+            <div class="bench-choice__stat">
+              <strong>19.8s</strong>
+              <span>100-row slice · 1.5B ep1</span>
+            </div>
+            <div class="bench-choice__foot">
+              <span class="bench-badge">Epoch 1</span>
+              <span class="bench-choice__size">~3.1 GB</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="bench-cmd-panel">
+          <div class="bench-cmd-panel__meta">
             <div>
-              <span class="bench-download-dock__kicker">SELECTED TO DOWNLOAD</span>
-              <h4 class="bench-download-dock__title" id="bench-pick-summary">lynxhorizon-1 lite (Recommended · CPU)</h4>
+              <h3 class="bench-cmd-panel__title" id="bench-pick-summary">lynxhorizon-1 lite</h3>
+              <p class="bench-cmd-panel__note" id="bench-pick-note">Lowest overall error on 5,104 held-out traces (23.8s median, 50ms on CPU) — zero GPU required.</p>
             </div>
-            <div class="bench-download-dock__size tabular-nums">
-              <span class="bench-download-dock__size-label">Estimated download</span>
+            <div class="bench-cmd-panel__size tabular-nums">
+              <span>Download size</span>
               <strong id="bench-pick-size">~4 MB (+ ~130 MB embedder)</strong>
             </div>
           </div>
 
-          <div class="bench-pick-pills" role="group" aria-label="Choose models to install">
-            <button type="button" class="bench-pill is-picked" data-pick-model="lite" aria-pressed="true">
-              <span class="bench-pill__dot" aria-hidden="true"></span>
-              <span><strong>lite</strong> · 23.8s med · ~4 MB CPU</span>
-            </button>
-            <button type="button" class="bench-pill" data-pick-model="flash" aria-pressed="false">
-              <span class="bench-pill__dot" aria-hidden="true"></span>
-              <span><strong>flash</strong> · 25.0s med · ~0.9 GB GPU</span>
-            </button>
-            <button type="button" class="bench-pill" data-pick-model="pro" aria-pressed="false">
-              <span class="bench-pill__dot" aria-hidden="true"></span>
-              <span><strong>pro (ep2)</strong> · 27.4s med · ~3.1 GB GPU</span>
-            </button>
-            <button type="button" class="bench-pill" data-pick-model="pro-ep1" aria-pressed="false">
-              <span class="bench-pill__dot" aria-hidden="true"></span>
-              <span><strong>pro (ep1)</strong> · 19.8s slice · ~3.1 GB GPU</span>
-            </button>
-            <button type="button" class="bench-pill" data-pick-model="local" aria-pressed="false">
-              <span class="bench-pill__dot" aria-hidden="true"></span>
-              <span><strong>local-sqlite</strong> · 0 MB · No Python</span>
-            </button>
-          </div>
-
-          <div class="command-dock__bar bench-download-dock__bar">
+          <div class="command-dock__bar bench-cmd-bar">
             <span class="prompt-sigil">$</span>
             <code id="bench-install-cmd">npx github:Zefa77/lynxpace models install lite</code>
-            <button type="button" class="dock-copy-btn" id="bench-copy-btn">Copy</button>
-          </div>
-
-          <div class="bench-download-dock__foot">
-            <span id="bench-pick-note">Downloads only the selected model automatically — zero manual file hunting and never pulls all ~7 GB of checkpoints.</span>
-            <span class="os-badges">Or run <code>lynxpace setup</code> for the terminal picker</span>
+            <button type="button" class="dock-copy-btn bench-copy-btn" id="bench-copy-btn">Copy Command</button>
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="section-wrap section-wrap--pillars" aria-label="lynxhorizon-1 architecture">
 
       <!-- 2. Spacious Centered Editorial Pillars (Big popping titles, room to breathe) -->
       <div class="pillar-flow">
@@ -781,6 +1016,6 @@
     </footer>
   </main>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

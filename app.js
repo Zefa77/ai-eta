@@ -353,17 +353,6 @@ void main(void) {
       sourceLabel: 'notnotnotnoone/agent-eta',
       sourceHref: 'https://github.com/notnotnotnoone/agent-eta#results',
     },
-    {
-      id: 'local',
-      name: 'local-sqlite',
-      badge: '✓ BUILT-IN',
-      desc: '0 MB download · Zero-Python SQLite history calibration',
-      stats: 'Instant · Offline · Calibrated from ~/.lynxpace/history.db',
-      note: 'Built-in fallback that works immediately before installing any model.',
-      cmd: 'lynxpace models use local',
-      sourceLabel: 'github.com/Zefa77/lynxpace',
-      sourceHref: 'https://github.com/Zefa77/lynxpace',
-    },
   ];
 
   const tuiState = {
@@ -711,13 +700,31 @@ void main(void) {
     wireCopy(btn, () => btn.getAttribute('data-copy') || '');
   });
 
-  // 5. Interactive Benchmark-Driven Model Chooser
+  // 5. Interactive Benchmark Tabs & Model Download Chooser (lynxhorizon-1 only)
   (function initBenchmarkModelChooser() {
     const dock = document.getElementById('bench-download-dock');
     const cmdEl = document.getElementById('bench-install-cmd');
     const summaryEl = document.getElementById('bench-pick-summary');
     const sizeEl = document.getElementById('bench-pick-size');
     const noteEl = document.getElementById('bench-pick-note');
+
+    // Benchmark view tabs (Full Held-Out Split vs 100-Row Slice vs Frontier CLIs)
+    const viewTabs = document.querySelectorAll('[data-bench-view]');
+    const fullPanel = document.getElementById('bench-view-full');
+    const frontierPanel = document.getElementById('bench-view-frontier');
+    viewTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const view = tab.getAttribute('data-bench-view');
+        viewTabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        if (fullPanel) fullPanel.hidden = view !== 'full';
+        if (frontierPanel) frontierPanel.hidden = view !== 'frontier';
+      });
+    });
+
     if (!dock || !cmdEl) return;
 
     const catalog = {
@@ -727,7 +734,7 @@ void main(void) {
         cmd: 'npx github:Zefa77/lynxpace models install lite',
         gb: 0.004,
         sizeLabel: '~4 MB (+ ~130 MB embedder)',
-        note: 'Lowest overall error on 5,104 held-out traces (23.8s median, 50ms on CPU) — zero GPU required.',
+        note: 'Lowest overall error on 5,104 held-out traces (23.8s median, 50.4ms on CPU) — zero GPU required.',
       },
       flash: {
         name: 'lynxhorizon-1 flash',
@@ -753,17 +760,9 @@ void main(void) {
         sizeLabel: '~3.1 GB (rwkv-1.5b-ep1.pth only)',
         note: 'Downloads ONLY the epoch-1 Pro checkpoint (~3.1 GB), which scored 19.8s median on the 100-row slice.',
       },
-      local: {
-        name: 'local-sqlite',
-        label: 'local-sqlite (Built-in · Zero Python)',
-        cmd: 'npx github:Zefa77/lynxpace models use local',
-        gb: 0,
-        sizeLabel: '0 MB (built-in)',
-        note: 'Zero downloads and zero Python — calibrates ETAs purely from your local ~/.lynxpace/history.db.',
-      },
     };
 
-    const order = ['lite', 'flash', 'pro', 'pro-ep1', 'local'];
+    const order = ['lite', 'flash', 'pro', 'pro-ep1'];
     const selected = new Set(['lite']);
 
     function syncChooserUI() {
@@ -779,8 +778,6 @@ void main(void) {
         el.classList.toggle('is-picked', isOn);
         if (el.getAttribute('role') === 'checkbox') {
           el.setAttribute('aria-checked', String(isOn));
-          const check = el.querySelector('.bench-check');
-          if (check) check.textContent = isOn ? '✓' : '+';
         }
         if (el.hasAttribute('aria-pressed')) {
           el.setAttribute('aria-pressed', String(isOn));
@@ -796,16 +793,18 @@ void main(void) {
       } else {
         const items = activeIds.map((id) => catalog[id]);
         const totalGb = items.reduce((sum, item) => sum + item.gb, 0);
-        if (summaryEl) summaryEl.textContent = `${items.length} models selected: ${items.map((i) => i.name).join(' + ')}`;
+        if (summaryEl) {
+          summaryEl.textContent = `${items.length} models selected: ${items.map((i) => i.name).join(' + ')}`;
+        }
         if (sizeEl) {
           sizeEl.textContent =
             totalGb >= 0.1
-              ? `~${totalGb.toFixed(1)} GB (${items.length} selected)`
+              ? `~${totalGb.toFixed(1)} GB (${items.length} checkpoints)`
               : '~4 MB (+ ~130 MB embedder)';
         }
         if (noteEl) {
           noteEl.textContent =
-            'Installs only the models you checked above — never pulls unselected checkpoints.';
+            'Installs only the models you selected above — never pulls unselected checkpoints.';
         }
         cmdEl.textContent = items.map((i) => i.cmd).join(' && ');
       }
@@ -813,20 +812,12 @@ void main(void) {
 
     function toggleModel(id) {
       if (!catalog[id]) return;
-      if (id === 'local') {
-        selected.clear();
-        selected.add('local');
+      if (id === 'pro') selected.delete('pro-ep1');
+      if (id === 'pro-ep1') selected.delete('pro');
+      if (selected.has(id) && selected.size > 1) {
+        selected.delete(id);
       } else {
-        selected.delete('local');
-        if (id === 'pro') selected.delete('pro-ep1');
-        if (id === 'pro-ep1') selected.delete('pro');
-        if (selected.has(id) && selected.size > 1) {
-          selected.delete(id);
-        } else if (selected.has(id) && selected.size === 1) {
-          // Keep at least one model selected
-        } else {
-          selected.add(id);
-        }
+        selected.add(id);
       }
       syncChooserUI();
     }
