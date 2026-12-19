@@ -328,7 +328,7 @@ void main(void) {
       stats: 'Med 23.8s · ETA MAE 93.1s · Tok 4,028 · Step 5.74 · 50ms CPU',
       note: 'Best overall on 5,104 held-out traces; bundled in agent-eta (no .pth download).',
       cmd: 'lynxpace models install lite',
-      sourceLabel: 'github.com/notnotnotnoone/agent-eta',
+      sourceLabel: 'agent-eta',
       sourceHref: 'https://github.com/notnotnotnoone/agent-eta',
     },
     {
@@ -339,7 +339,7 @@ void main(void) {
       stats: 'Med 25.0s · ETA MAE 107.9s · Tok 4,513 · Step 8.15 · 1.23s GPU',
       note: 'Optional single-file GPU model — higher error than Lite.',
       cmd: 'lynxpace models install flash',
-      sourceLabel: 'notnotnotnoone/agent-eta',
+      sourceLabel: 'agent-eta',
       sourceHref: 'https://github.com/notnotnotnoone/agent-eta#results',
     },
     {
@@ -350,7 +350,7 @@ void main(void) {
       stats: 'Med 27.4s · ETA MAE 96.7s · Tok 4,073 · Step 6.57 · 1.26s GPU',
       note: 'Best on early turns (6,454 tok MAE), higher overall error than Lite for ~100x compute.',
       cmd: 'lynxpace models install pro',
-      sourceLabel: 'notnotnotnoone/agent-eta',
+      sourceLabel: 'agent-eta',
       sourceHref: 'https://github.com/notnotnotnoone/agent-eta#results',
     },
   ];
