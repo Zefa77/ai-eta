@@ -337,10 +337,10 @@ void main(void) {
       badge: '○ OPTIONAL GPU',
       desc: 'RWKV-7 0.4B LoRA · downloads ONLY rwkv-0.4b.pth (~0.9 GB)',
       stats: 'Med 25.0s · ETA MAE 107.9s · Tok 4,513 · Step 8.15 · 1.23s GPU',
-      note: 'Optional single-file download from Hugging Face — higher error than Lite.',
+      note: 'Optional single-file GPU model — higher error than Lite.',
       cmd: 'lynxpace models install flash',
-      sourceLabel: 'hf.co/notnotnotnoone/lynxhorizon-1',
-      sourceHref: 'https://huggingface.co/notnotnotnoone/lynxhorizon-1',
+      sourceLabel: 'notnotnotnoone/agent-eta',
+      sourceHref: 'https://github.com/notnotnotnoone/agent-eta#results',
     },
     {
       id: 'pro',
@@ -350,8 +350,8 @@ void main(void) {
       stats: 'Med 27.4s · ETA MAE 96.7s · Tok 4,073 · Step 6.57 · 1.26s GPU',
       note: 'Best on early turns (6,454 tok MAE), higher overall error than Lite for ~100x compute.',
       cmd: 'lynxpace models install pro',
-      sourceLabel: 'hf.co/notnotnotnoone/lynxhorizon-1',
-      sourceHref: 'https://huggingface.co/notnotnotnoone/lynxhorizon-1',
+      sourceLabel: 'notnotnotnoone/agent-eta',
+      sourceHref: 'https://github.com/notnotnotnoone/agent-eta#results',
     },
     {
       id: 'local',
@@ -710,6 +710,144 @@ void main(void) {
   document.querySelectorAll('[data-copy]').forEach((btn) => {
     wireCopy(btn, () => btn.getAttribute('data-copy') || '');
   });
+
+  // 5. Interactive Benchmark-Driven Model Chooser
+  (function initBenchmarkModelChooser() {
+    const dock = document.getElementById('bench-download-dock');
+    const cmdEl = document.getElementById('bench-install-cmd');
+    const summaryEl = document.getElementById('bench-pick-summary');
+    const sizeEl = document.getElementById('bench-pick-size');
+    const noteEl = document.getElementById('bench-pick-note');
+    if (!dock || !cmdEl) return;
+
+    const catalog = {
+      lite: {
+        name: 'lynxhorizon-1 lite',
+        label: 'lynxhorizon-1 lite (Recommended · CPU)',
+        cmd: 'npx github:Zefa77/lynxpace models install lite',
+        gb: 0.004,
+        sizeLabel: '~4 MB (+ ~130 MB embedder)',
+        note: 'Lowest overall error on 5,104 held-out traces (23.8s median, 50ms on CPU) — zero GPU required.',
+      },
+      flash: {
+        name: 'lynxhorizon-1 flash',
+        label: 'lynxhorizon-1 flash (0.4B · GPU)',
+        cmd: 'npx github:Zefa77/lynxpace models install flash',
+        gb: 0.9,
+        sizeLabel: '~0.9 GB (rwkv-0.4b.pth only)',
+        note: 'Downloads ONLY rwkv-0.4b.pth (~0.9 GB). Measured negative result vs Lite, optional for GPU experimentation.',
+      },
+      pro: {
+        name: 'lynxhorizon-1 pro (ep2)',
+        label: 'lynxhorizon-1 pro ep2 (1.5B · GPU)',
+        cmd: 'npx github:Zefa77/lynxpace models install pro',
+        gb: 3.1,
+        sizeLabel: '~3.1 GB (rwkv-1.5b.pth only)',
+        note: 'Downloads ONLY rwkv-1.5b.pth (~3.1 GB). Best on early turns (6,454 token MAE), higher overall error than Lite.',
+      },
+      'pro-ep1': {
+        name: 'lynxhorizon-1 pro (ep1)',
+        label: 'lynxhorizon-1 pro ep1 (1.5B · 19.8s slice)',
+        cmd: 'npx github:Zefa77/lynxpace models install pro --file rwkv-1.5b-ep1.pth',
+        gb: 3.1,
+        sizeLabel: '~3.1 GB (rwkv-1.5b-ep1.pth only)',
+        note: 'Downloads ONLY the epoch-1 Pro checkpoint (~3.1 GB), which scored 19.8s median on the 100-row slice.',
+      },
+      local: {
+        name: 'local-sqlite',
+        label: 'local-sqlite (Built-in · Zero Python)',
+        cmd: 'npx github:Zefa77/lynxpace models use local',
+        gb: 0,
+        sizeLabel: '0 MB (built-in)',
+        note: 'Zero downloads and zero Python — calibrates ETAs purely from your local ~/.lynxpace/history.db.',
+      },
+    };
+
+    const order = ['lite', 'flash', 'pro', 'pro-ep1', 'local'];
+    const selected = new Set(['lite']);
+
+    function syncChooserUI() {
+      const activeIds = order.filter((id) => selected.has(id));
+      if (activeIds.length === 0) {
+        selected.add('lite');
+        activeIds.push('lite');
+      }
+
+      document.querySelectorAll('[data-pick-model]').forEach((el) => {
+        const id = el.getAttribute('data-pick-model');
+        const isOn = Boolean(id && selected.has(id));
+        el.classList.toggle('is-picked', isOn);
+        if (el.getAttribute('role') === 'checkbox') {
+          el.setAttribute('aria-checked', String(isOn));
+          const check = el.querySelector('.bench-check');
+          if (check) check.textContent = isOn ? '✓' : '+';
+        }
+        if (el.hasAttribute('aria-pressed')) {
+          el.setAttribute('aria-pressed', String(isOn));
+        }
+      });
+
+      if (activeIds.length === 1) {
+        const item = catalog[activeIds[0]];
+        if (summaryEl) summaryEl.textContent = item.label;
+        if (sizeEl) sizeEl.textContent = item.sizeLabel;
+        if (noteEl) noteEl.textContent = item.note;
+        cmdEl.textContent = item.cmd;
+      } else {
+        const items = activeIds.map((id) => catalog[id]);
+        const totalGb = items.reduce((sum, item) => sum + item.gb, 0);
+        if (summaryEl) summaryEl.textContent = `${items.length} models selected: ${items.map((i) => i.name).join(' + ')}`;
+        if (sizeEl) {
+          sizeEl.textContent =
+            totalGb >= 0.1
+              ? `~${totalGb.toFixed(1)} GB (${items.length} selected)`
+              : '~4 MB (+ ~130 MB embedder)';
+        }
+        if (noteEl) {
+          noteEl.textContent =
+            'Installs only the models you checked above — never pulls unselected checkpoints.';
+        }
+        cmdEl.textContent = items.map((i) => i.cmd).join(' && ');
+      }
+    }
+
+    function toggleModel(id) {
+      if (!catalog[id]) return;
+      if (id === 'local') {
+        selected.clear();
+        selected.add('local');
+      } else {
+        selected.delete('local');
+        if (id === 'pro') selected.delete('pro-ep1');
+        if (id === 'pro-ep1') selected.delete('pro');
+        if (selected.has(id) && selected.size > 1) {
+          selected.delete(id);
+        } else if (selected.has(id) && selected.size === 1) {
+          // Keep at least one model selected
+        } else {
+          selected.add(id);
+        }
+      }
+      syncChooserUI();
+    }
+
+    document.querySelectorAll('[data-pick-model]').forEach((el) => {
+      const id = el.getAttribute('data-pick-model');
+      if (!id) return;
+      el.addEventListener('click', () => toggleModel(id));
+      if (el.tagName === 'TR') {
+        el.addEventListener('keydown', (evt) => {
+          if (evt.key === 'Enter' || evt.key === ' ') {
+            evt.preventDefault();
+            toggleModel(id);
+          }
+        });
+      }
+    });
+
+    wireCopy(document.getElementById('bench-copy-btn'), () => cmdEl.textContent.trim());
+    syncChooserUI();
+  })();
 
   // 6. Live GitHub Star Count (Hero Pill)
   (async function initGitHubStars() {
