@@ -2271,3 +2271,104 @@ code {
     transition: none;
   }
 }
+
+/* Interactive TUI preview tabs, session inspector & model picker */
+.hud-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hud-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+}
+.hud-tab-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(153, 162, 172, 0.28);
+  color: #99a2ac;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+.hud-tab-btn:hover {
+  color: #e6f6ff;
+  border-color: rgba(125, 211, 252, 0.55);
+}
+.hud-tab-btn.is-active {
+  color: #a5e6ff;
+  border-color: rgba(96, 205, 252, 0.75);
+  background: rgba(96, 205, 252, 0.14);
+  font-weight: 700;
+}
+.hud-session--interactive,
+.hud-list-row,
+.hud-model-row {
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.hud-session--interactive:hover,
+.hud-list-row:hover,
+.hud-model-row:hover {
+  background: rgba(165, 230, 255, 0.05);
+}
+.hud-session--interactive.is-selected,
+.hud-list-row.is-selected,
+.hud-model-row.is-selected {
+  background: rgba(96, 205, 252, 0.09);
+  border-color: rgba(96, 205, 252, 0.35);
+}
+.hud-inspector {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-left: 2px solid #60cdfc;
+  background: rgba(15, 23, 34, 0.55);
+  font-size: 11px;
+  line-height: 1.5;
+  border-radius: 0 5px 5px 0;
+}
+.hud-section-kicker {
+  color: #99a2ac;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.hud-list-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.hud-model-row {
+  margin-bottom: 8px;
+}
+.hud-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(15, 23, 34, 0.62);
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.hud-cmd-chip {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(153, 162, 172, 0.25);
+  color: #a5e6ff;
+  font-size: 11px;
+  word-break: break-all;
+}

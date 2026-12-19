@@ -248,14 +248,15 @@ void main(void) {
 
   initHeroKineticHeadline();
 
-  // 3. Live Multi-Agent Tracker Bento (matches src/tui/renderer.ts + agent-eta schema)
+  // 3. Interactive Multi-Agent TUI Preview (matches src/tui/renderer.ts + agent-eta schema)
   const mockSessions = [
     {
       tool: 'Antigravity',
       chat: 'Wire agent-eta lite provider',
       model: 'gemini-4-neon-medium',
-      etaStatus: 'editing',
-      etaReason: 'editing implementation, checks pending',
+      repo: 'lynxpace',
+      etaStatus: 'fixing errors',
+      etaReason: 'resolving test failure in etaProvider.ts',
       pct: 74,
       etaSec: 75,
       etaLow: 50,
@@ -263,11 +264,17 @@ void main(void) {
       deltaSec: 24,
       estCostUsd: 0.06,
       elapsedSec: 184,
+      remTokens: 2400,
+      remSteps: 5,
+      tokPerS: 52.0,
+      toolS: 2.4,
+      phases: 'Think 18% · Read 22% · Code 42% · Cmd 18%',
     },
     {
       tool: 'Codex CLI',
       chat: 'Optimize JSONL tail reader',
       model: 'gpt-6',
+      repo: 'lynxpace',
       etaStatus: 'verifying',
       etaReason: 'running final checks & summary',
       pct: 84,
@@ -277,11 +284,17 @@ void main(void) {
       deltaSec: -18,
       estCostUsd: 0.02,
       elapsedSec: 142,
+      remTokens: 820,
+      remSteps: 2,
+      tokPerS: 54.5,
+      toolS: 2.1,
+      phases: 'Think 14% · Read 18% · Code 44% · Cmd 24%',
     },
     {
       tool: 'Claude Code',
       chat: 'Refine Snow Country gradient',
       model: 'claude-sonnet-4-5',
+      repo: 'lynxpace',
       etaStatus: 'reading',
       etaReason: 'inspecting repo context & tests',
       pct: 38,
@@ -291,8 +304,67 @@ void main(void) {
       deltaSec: 0,
       estCostUsd: 0.07,
       elapsedSec: 88,
+      remTokens: 3600,
+      remSteps: 7,
+      tokPerS: 46.2,
+      toolS: 2.7,
+      phases: 'Think 26% · Read 46% · Code 20% · Cmd 8%',
     },
   ];
+
+  const mockHistory = [
+    { tool: 'Antigravity', chat: 'Build interactive TUI tabs', model: 'gemini-4-neon-medium', dur: '3m 12s', acc: '✓ 94%', tools: 14 },
+    { tool: 'Claude Code', chat: 'Add agent-eta model downloader', model: 'claude-sonnet-4-5', dur: '4m 48s', acc: '✓ 91%', tools: 19 },
+    { tool: 'Codex CLI', chat: 'Fix CRLF tail reader edge case', model: 'gpt-6', dur: '1m 55s', acc: '✓ 96%', tools: 8 },
+    { tool: 'Cursor', chat: 'Polish vector lynx logo SVG', model: 'claude-sonnet-4-5', dur: '2m 34s', acc: '88%', tools: 11 },
+  ];
+
+  const mockModels = [
+    {
+      id: 'lite',
+      name: 'lynxhorizon-1 lite',
+      badge: '★ RECOMMENDED',
+      desc: 'BGE-small + dual-head XGBoost · CPU only (~4 MB weights)',
+      stats: 'Median 23.8s · Token MAE 4,028 · Step MAE 5.74',
+      note: 'Best overall accuracy on 5,104 held-out traces; bundled in notnotnotnoone/agent-eta.',
+      cmd: 'npx github:Zefa77/lynxpace setup',
+    },
+    {
+      id: 'flash',
+      name: 'lynxhorizon-1 flash',
+      badge: '○ OPTIONAL',
+      desc: 'RWKV-7 0.4B LoRA · GPU recommended (~0.8 GB, torch + rwkv)',
+      stats: 'Median 25.0s · Token MAE 4,513 · Step MAE 8.15',
+      note: 'Optional smaller RWKV — heavier GPU/RAM cost with higher error than Lite.',
+      cmd: 'lynxpace models install flash --hf-repo <user/repo>',
+    },
+    {
+      id: 'pro',
+      name: 'lynxhorizon-1 pro',
+      badge: '○ OPTIONAL',
+      desc: 'RWKV-7 1.5B LoRA · GPU recommended (~3.0 GB, ~100x compute)',
+      stats: 'Median 27.4s · Token MAE 4,073 · Step MAE 6.57',
+      note: 'Slightly better on early turns, but worse overall than Lite for the VRAM.',
+      cmd: 'lynxpace models install pro --hf-repo <user/repo>',
+    },
+    {
+      id: 'local',
+      name: 'local-sqlite',
+      badge: '✓ BUILT-IN',
+      desc: 'Zero-Python local SQLite history calibration (always offline)',
+      stats: 'Instant · Zero downloads · Calibrated from ~/.lynxpace/history.db',
+      note: 'Built-in fallback that works immediately before installing agent-eta.',
+      cmd: 'lynxpace models use local',
+    },
+  ];
+
+  const tuiState = {
+    tab: 'live',
+    selectedSession: 0,
+    inspect: true,
+    selectedHistory: 0,
+    activeModel: 'lite',
+  };
 
   const LYNX_BRAILLE_ROWS = [
     '            ⠦                     ⣰ ',
@@ -374,58 +446,169 @@ void main(void) {
     const doneClock = fmtClockOffset(maxEtaMin);
     if (allDoneEl) allDoneEl.textContent = doneClock;
 
-    const hudRows = mockSessions
-      .map((s) => {
-        const barCols = 22;
-        const filled = Math.round((s.pct / 100) * barCols);
-        const barHtml = `<span class="hud-ice-bar">${'━'.repeat(filled)}</span><span class="hud-track">${'─'.repeat(barCols - filled)}</span>`;
-        const deltaHtml =
-          s.deltaSec > 0
-            ? ` <span class="hud-rose">+${s.deltaSec}s</span>`
-            : s.deltaSec < 0
-              ? ` <span class="hud-green">${s.deltaSec}s</span>`
+    const activeModelObj = mockModels.find((m) => m.id === tuiState.activeModel) || mockModels[0];
+
+    const tabBtn = (id, label) =>
+      `<button type="button" class="hud-tab-btn${tuiState.tab === id ? ' is-active' : ''}" data-tui-tab="${id}">${label}</button>`;
+
+    let leftHtml = '';
+    let rightHtml = '';
+
+    if (tuiState.tab === 'live') {
+      leftHtml = mockSessions
+        .map((s, idx) => {
+          const isSel = idx === tuiState.selectedSession;
+          const barCols = 22;
+          const filled = Math.round((s.pct / 100) * barCols);
+          const barHtml = `<span class="hud-ice-bar">${'━'.repeat(filled)}</span><span class="hud-track">${'─'.repeat(barCols - filled)}</span>`;
+          const deltaHtml =
+            s.deltaSec > 0
+              ? ` <span class="hud-rose">+${s.deltaSec}s</span>`
+              : s.deltaSec < 0
+                ? ` <span class="hud-green">${s.deltaSec}s</span>`
+                : '';
+          const statusCls = s.etaStatus === 'fixing errors' ? 'hud-rose' : 'hud-phase';
+          const inspectorHtml =
+            isSel && tuiState.inspect
+              ? `<div class="hud-inspector">` +
+                  `<div><span class="hud-ice">INSPECTING:</span> <span class="hud-white">${s.remTokens.toLocaleString()} tok</span> · <span class="hud-white">${s.remSteps} steps</span> · <span class="hud-phase">${s.tokPerS.toFixed(1)} tok/s</span> · <span class="hud-muted">${s.toolS.toFixed(1)}s/tool</span></div>` +
+                  `<div><span class="hud-muted">Phases:</span> <span class="hud-sec">${s.phases}</span></div>` +
+                `</div>`
               : '';
-        return `
-          <div class="hud-session">
-            <div class="hud-line">
-              <span class="hud-title"><strong>${s.tool}</strong> <span class="hud-muted">·</span> <span class="hud-sec">${s.chat}</span></span>
-              <span class="hud-ice tabular-nums">${s.pct}%</span>
-            </div>
-            <div class="hud-line">
-              <span class="hud-bar-text">${barHtml}</span>
-              <span class="hud-eta tabular-nums"><span class="hud-white">${s.etaSec}s</span>${deltaHtml} <span class="hud-muted">[${s.etaLow}–${s.etaHigh}s] · $${s.estCostUsd.toFixed(2)}</span></span>
-            </div>
-            <div class="hud-line hud-line--sub">
-              <span><span class="hud-phase">${s.etaStatus}</span> <span class="hud-muted">· ${s.etaReason}</span></span>
-              <span class="hud-muted">${s.model}</span>
-            </div>
-          </div>`;
-      })
-      .join('');
+          return `
+            <div class="hud-session hud-session--interactive${isSel ? ' is-selected' : ''}" data-tui-session="${idx}">
+              <div class="hud-line">
+                <span class="hud-title">${isSel ? '<span class="hud-ice">▸</span> ' : '  '}<strong>${s.tool}</strong> <span class="hud-muted">·</span> <span class="hud-sec">${s.chat}</span></span>
+                <span class="hud-ice tabular-nums">${s.pct}%</span>
+              </div>
+              <div class="hud-line">
+                <span class="hud-bar-text">${barHtml}</span>
+                <span class="hud-eta tabular-nums"><span class="hud-white">${s.etaSec}s</span>${deltaHtml} <span class="hud-muted">[${s.etaLow}–${s.etaHigh}s] · $${s.estCostUsd.toFixed(2)}</span></span>
+              </div>
+              <div class="hud-line hud-line--sub">
+                <span><span class="${statusCls}">${s.etaStatus}</span> <span class="hud-muted">· ${s.etaReason}</span></span>
+                <span class="hud-muted">${s.model}</span>
+              </div>
+              ${inspectorHtml}
+            </div>`;
+        })
+        .join('');
+
+      rightHtml =
+        `<pre class="hud-lynx-art" aria-label="Lynxpace ASCII Braille mascot">${LYNX_BRAILLE_HTML}</pre>` +
+        `<div class="hud-summary tabular-nums">` +
+          `<div><span class="hud-muted">ALL DONE BY</span> <strong class="hud-ice">${doneClock}</strong></div>` +
+          `<div><strong class="hud-white">3</strong> <span class="hud-sec">running</span></div>` +
+          `<div><strong class="hud-green">93%</strong> <span class="hud-muted">7d ETA accuracy</span></div>` +
+          `<div><span class="hud-muted">ENGINE</span> <strong class="hud-ice">${activeModelObj.name}</strong></div>` +
+        `</div>`;
+    } else if (tuiState.tab === 'history') {
+      leftHtml =
+        `<div class="hud-section-kicker">RECENT COMPLETED SESSIONS (${mockHistory.length})</div>` +
+        mockHistory
+          .map((h, idx) => {
+            const isSel = idx === tuiState.selectedHistory;
+            return (
+              `<div class="hud-list-row${isSel ? ' is-selected' : ''}" data-tui-history="${idx}">` +
+                `<span>${isSel ? '<span class="hud-ice">▸</span> ' : '  '}<strong class="hud-white">${h.tool}</strong> <span class="hud-muted">·</span> <span class="hud-sec">${h.chat}</span></span>` +
+                `<span class="tabular-nums"><span class="hud-white">${h.dur}</span> <span class="hud-muted">·</span> <span class="hud-green">${h.acc}</span></span>` +
+              `</div>`
+            );
+          })
+          .join('');
+      const selRun = mockHistory[tuiState.selectedHistory] || mockHistory[0];
+      rightHtml =
+        `<div class="hud-detail-card">` +
+          `<div class="hud-ice"><strong>RUN DETAILS</strong></div>` +
+          `<div class="hud-white">${selRun.chat}</div>` +
+          `<div class="hud-muted">${selRun.tool} · ${selRun.model}</div>` +
+          `<div class="hud-sec">Duration: <strong class="hud-white">${selRun.dur}</strong> · Tools: <strong class="hud-white">${selRun.tools}</strong></div>` +
+          `<div class="hud-green">ETA Accuracy: ${selRun.acc}</div>` +
+        `</div>`;
+    } else {
+      leftHtml =
+        `<div class="hud-section-kicker">AGENT-ETA MODELS (CLICK TO SELECT)</div>` +
+        mockModels
+          .map((m) => {
+            const isActive = m.id === tuiState.activeModel;
+            const badgeHtml = isActive
+              ? `<span class="hud-green"><strong>● ACTIVE</strong></span>`
+              : `<span class="hud-muted">${m.badge}</span>`;
+            return (
+              `<div class="hud-model-row${isActive ? ' is-selected' : ''}" data-tui-model="${m.id}">` +
+                `<div class="hud-line">` +
+                  `<span>${isActive ? '<span class="hud-ice">▸</span> ' : '  '}<strong class="hud-white">${m.name}</strong></span>` +
+                  `${badgeHtml}` +
+                `</div>` +
+                `<div class="hud-line hud-line--sub"><span class="hud-sec">${m.desc}</span></div>` +
+                `<div class="hud-line hud-line--sub"><span class="hud-muted">${m.stats}</span></div>` +
+              `</div>`
+            );
+          })
+          .join('');
+
+      rightHtml =
+        `<div class="hud-detail-card">` +
+          `<div class="hud-ice"><strong>${activeModelObj.name.toUpperCase()}</strong></div>` +
+          `<div class="hud-sec">${activeModelObj.stats}</div>` +
+          `<div class="hud-muted" style="margin-top:6px;">${activeModelObj.note}</div>` +
+          `<div class="hud-cmd-chip"><code>${activeModelObj.cmd}</code></div>` +
+          `<div class="hud-muted" style="margin-top:8px;">Source: <a href="https://github.com/notnotnotnoone/agent-eta" target="_blank" rel="noopener" class="hud-ice">notnotnotnoone/agent-eta</a></div>` +
+        `</div>`;
+    }
 
     hudPre.innerHTML =
       `<div class="hud-canvas">` +
         `<div class="hud-bar-head">` +
-          `<span><span class="hud-phase">◆</span> <strong class="hud-white">LYNX</strong><span class="hud-ice">PACE</span> <span class="hud-green hud-mode">● LIVE</span></span>` +
+          `<span class="hud-head-left"><span class="hud-phase">◆</span> <strong class="hud-white">LYNX</strong><span class="hud-ice">PACE</span> <span class="hud-green hud-mode">● LIVE</span> <span class="hud-tabs">${tabBtn('live', '[1] Live')}${tabBtn('history', '[2] History')}${tabBtn('models', '[3] Models')}</span></span>` +
           `<span class="tabular-nums"><span class="hud-ice">ALL DONE BY ${doneClock}</span> <span class="hud-muted">· 3 running</span></span>` +
         `</div>` +
         `<div class="hud-cockpit">` +
-          `<div class="hud-cockpit__left">${hudRows}</div>` +
-          `<div class="hud-cockpit__right">` +
-            `<pre class="hud-lynx-art" aria-label="Lynxpace ASCII Braille mascot">${LYNX_BRAILLE_HTML}</pre>` +
-            `<div class="hud-summary tabular-nums">` +
-              `<div><span class="hud-muted">ALL DONE BY</span> <strong class="hud-ice">${doneClock}</strong></div>` +
-              `<div><strong class="hud-white">3</strong> <span class="hud-sec">running</span></div>` +
-              `<div><strong class="hud-green">93%</strong> <span class="hud-muted">7d ETA accuracy</span></div>` +
-              `<div><span class="hud-phase">Lv.5</span> <span class="hud-sec">Loop Runner</span> <span class="hud-muted">· 1.2h</span></div>` +
-            `</div>` +
-          `</div>` +
+          `<div class="hud-cockpit__left">${leftHtml}</div>` +
+          `<div class="hud-cockpit__right">${rightHtml}</div>` +
         `</div>` +
         `<div class="hud-bar-foot">` +
-          `<span class="hud-muted">[M Mute]   [Q Quit]</span>` +
-          `<span class="hud-muted">100% local · read-only</span>` +
+          `<span class="hud-muted">[↑↓ Select] [Enter Inspect] [1/2/3 Tabs] [D Download Model] [M Mute] [Q Quit]</span>` +
+          `<span class="hud-muted">agent-eta · ${activeModelObj.name}</span>` +
         `</div>` +
       `</div>`;
+  }
+
+  const hudPreEl = document.getElementById('mock-hud-pre');
+  if (hudPreEl) {
+    hudPreEl.addEventListener('click', (evt) => {
+      const target = evt.target;
+      if (!(target instanceof Element)) return;
+      const tabEl = target.closest('[data-tui-tab]');
+      if (tabEl) {
+        tuiState.tab = tabEl.getAttribute('data-tui-tab') || 'live';
+        renderPreview();
+        return;
+      }
+      const sessEl = target.closest('[data-tui-session]');
+      if (sessEl) {
+        const idx = Number(sessEl.getAttribute('data-tui-session'));
+        if (tuiState.selectedSession === idx) {
+          tuiState.inspect = !tuiState.inspect;
+        } else {
+          tuiState.selectedSession = idx;
+          tuiState.inspect = true;
+        }
+        renderPreview();
+        return;
+      }
+      const histEl = target.closest('[data-tui-history]');
+      if (histEl) {
+        tuiState.selectedHistory = Number(histEl.getAttribute('data-tui-history')) || 0;
+        renderPreview();
+        return;
+      }
+      const modEl = target.closest('[data-tui-model]');
+      if (modEl) {
+        tuiState.activeModel = modEl.getAttribute('data-tui-model') || 'lite';
+        renderPreview();
+      }
+    });
   }
 
   renderPreview();
