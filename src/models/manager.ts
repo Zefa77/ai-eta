@@ -419,20 +419,54 @@ export function removeModelWeights(tier: ModelTierId): RemoveModelResult {
   }
 }
 
+export const SUPPORTED_PYTHON_MIN_MINOR = 10;
+export const SUPPORTED_PYTHON_MAX_MINOR = 13;
+export const SUPPORTED_PYTHON_RANGE_LABEL = 'Python 3.10–3.13 (3.13 recommended)';
+
+export interface ParsedPythonVersion {
+  major: number;
+  minor: number;
+  patch: number;
+  raw: string;
+}
+
+export function parsePythonVersion(output: string): ParsedPythonVersion | null {
+  const match = output.match(/Python\s+(\d+)\.(\d+)(?:\.(\d+))?/i);
+  if (!match) return null;
+  const major = Number(match[1]);
+  const minor = Number(match[2]);
+  const patch = match[3] ? Number(match[3]) : 0;
+  if (!Number.isFinite(major) || !Number.isFinite(minor) || !Number.isFinite(patch)) {
+    return null;
+  }
+  return { major, minor, patch, raw: `${major}.${minor}.${patch}` };
+}
+
+export function isSupportedPythonVersion(ver: Pick<ParsedPythonVersion, 'major' | 'minor'>): boolean {
+  return (
+    ver.major === 3 &&
+    ver.minor >= SUPPORTED_PYTHON_MIN_MINOR &&
+    ver.minor <= SUPPORTED_PYTHON_MAX_MINOR
+  );
+}
+
 function runSubprocess(
   command: string,
   args: string[],
   opts: { cwd?: string; onLine?: (line: string) => void } = {}
-): Promise<{ code: number; stderr: string }> {
+): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
     const child = spawn(command, args, {
       cwd: opts.cwd,
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
     });
+    let stdout = '';
     let stderr = '';
     child.stdout.on('data', (chunk: Buffer) => {
-      const lines = chunk.toString('utf8').split(/\r?\n/).filter(Boolean);
+      const text = chunk.toString('utf8');
+      stdout += text;
+      const lines = text.split(/\r?\n/).filter(Boolean);
       for (const line of lines) {
         opts.onLine?.(line.trim());
       }
@@ -446,24 +480,81 @@ function runSubprocess(
       }
     });
     child.on('error', (err) => {
-      resolve({ code: -1, stderr: err.message });
+      resolve({ code: -1, stdout, stderr: err.message });
     });
     child.on('close', (code) => {
-      resolve({ code: code ?? -1, stderr });
+      resolve({ code: code ?? -1, stdout, stderr });
     });
   });
 }
 
-async function findSystemPython(): Promise<string | null> {
-  const candidates =
-    process.platform === 'win32'
-      ? ['python', 'python3', 'py']
-      : ['python3', 'python'];
-  for (const bin of candidates) {
-    const res = await runSubprocess(bin, ['--version']);
-    if (res.code === 0) return bin;
+interface PythonCandidate {
+  command: string;
+  prefixArgs: string[];
+}
+
+type SystemPythonLookup =
+  | { ok: true; command: string; prefixArgs: string[]; version: string }
+  | { ok: false; unsupportedVersion: string | null };
+
+async function detectPythonVersion(
+  command: string,
+  prefixArgs: string[] = []
+): Promise<ParsedPythonVersion | null> {
+  const res = await runSubprocess(command, [...prefixArgs, '--version']);
+  if (res.code !== 0) return null;
+  return parsePythonVersion(`${res.stdout}\n${res.stderr}`);
+}
+
+async function findSystemPython(): Promise<SystemPythonLookup> {
+  const candidates: PythonCandidate[] = [];
+  const envPython = process.env.LYNXPACE_PYTHON?.trim();
+  if (envPython) {
+    candidates.push({ command: envPython, prefixArgs: [] });
   }
-  return null;
+
+  if (process.platform === 'win32') {
+    candidates.push(
+      { command: 'py', prefixArgs: ['-3.13'] },
+      { command: 'py', prefixArgs: ['-3.12'] },
+      { command: 'py', prefixArgs: ['-3.11'] },
+      { command: 'py', prefixArgs: ['-3.10'] },
+      { command: 'python3.13', prefixArgs: [] },
+      { command: 'python3.12', prefixArgs: [] },
+      { command: 'python3.11', prefixArgs: [] },
+      { command: 'python3.10', prefixArgs: [] },
+      { command: 'python', prefixArgs: [] },
+      { command: 'python3', prefixArgs: [] },
+      { command: 'py', prefixArgs: [] }
+    );
+  } else {
+    candidates.push(
+      { command: 'python3.13', prefixArgs: [] },
+      { command: 'python3.12', prefixArgs: [] },
+      { command: 'python3.11', prefixArgs: [] },
+      { command: 'python3.10', prefixArgs: [] },
+      { command: 'python3', prefixArgs: [] },
+      { command: 'python', prefixArgs: [] }
+    );
+  }
+
+  let firstUnsupported: string | null = null;
+  for (const candidate of candidates) {
+    const ver = await detectPythonVersion(candidate.command, candidate.prefixArgs);
+    if (!ver) continue;
+    if (isSupportedPythonVersion(ver)) {
+      return {
+        ok: true,
+        command: candidate.command,
+        prefixArgs: candidate.prefixArgs,
+        version: ver.raw,
+      };
+    }
+    if (!firstUnsupported) {
+      firstUnsupported = ver.raw;
+    }
+  }
+  return { ok: false, unsupportedVersion: firstUnsupported };
 }
 
 async function downloadFileWithProgress(
@@ -560,19 +651,42 @@ export async function installModel(
     await runSubprocess('git', ['pull', '--ff-only'], { cwd: engineDir });
   }
 
-  // 2. Create Python venv and install core requirements
+  // 2. Create Python venv (strictly Python 3.10-3.13) and install core requirements
   let venvPython = getManagedPythonBin();
+  if (venvPython) {
+    const existingVer = await detectPythonVersion(venvPython);
+    if (!existingVer || !isSupportedPythonVersion(existingVer)) {
+      report(
+        `Existing .venv uses unsupported Python ${existingVer?.raw ?? 'unknown'}; recreating with ${SUPPORTED_PYTHON_RANGE_LABEL}...`
+      );
+      fs.rmSync(getManagedVenvDir(), { recursive: true, force: true });
+      venvPython = null;
+    }
+  }
+
   if (!venvPython) {
     const sysPython = await findSystemPython();
-    if (!sysPython) {
+    if (!sysPython.ok) {
+      const installHint =
+        process.platform === 'win32'
+          ? 'Install Python 3.13 (e.g. `winget install Python.Python.3.13`), open a new terminal, and retry.'
+          : 'Install Python 3.13 (e.g. `brew install python@3.13` on macOS) and retry.';
+      const reason = sysPython.unsupportedVersion
+        ? `Found Python ${sysPython.unsupportedVersion}, which is not supported.`
+        : 'No compatible Python interpreter was found on PATH.';
       return {
         ok: false,
         tier,
-        message: 'Python 3.11+ was not found on PATH. Install Python 3.11+ and retry.',
+        message: `${reason} Lynxpace requires ${SUPPORTED_PYTHON_RANGE_LABEL} (Python 3.14+ is not supported). ${installHint}`,
       };
     }
-    report('Creating isolated Python virtual environment...');
-    const venvRes = await runSubprocess(sysPython, ['-m', 'venv', getManagedVenvDir()]);
+    report(`Creating isolated Python ${sysPython.version} virtual environment...`);
+    const venvRes = await runSubprocess(sysPython.command, [
+      ...sysPython.prefixArgs,
+      '-m',
+      'venv',
+      getManagedVenvDir(),
+    ]);
     if (venvRes.code !== 0) {
       return {
         ok: false,

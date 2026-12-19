@@ -21,7 +21,9 @@ import {
   getModelDownloadUrl,
   getModelStatuses,
   hasAnyInstalledModel,
+  isSupportedPythonVersion,
   loadModelConfig,
+  parsePythonVersion,
   removeModelWeights,
   setActiveModel,
 } from '../src/models/manager.js';
@@ -522,5 +524,24 @@ describe('LocalBaselineEtaProvider & createEtaProvider auto-detection', () => {
       store.close();
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it('enforces Python 3.10-3.13 (rejecting 3.9, 3.14, and 3.15+)', () => {
+    assert.deepEqual(parsePythonVersion('Python 3.13.2\r\n'), {
+      major: 3,
+      minor: 13,
+      patch: 2,
+      raw: '3.13.2',
+    });
+    assert.equal(parsePythonVersion('not python'), null);
+
+    assert.equal(isSupportedPythonVersion({ major: 3, minor: 10 }), true);
+    assert.equal(isSupportedPythonVersion({ major: 3, minor: 12 }), true);
+    assert.equal(isSupportedPythonVersion({ major: 3, minor: 13 }), true);
+
+    assert.equal(isSupportedPythonVersion({ major: 3, minor: 9 }), false);
+    assert.equal(isSupportedPythonVersion({ major: 3, minor: 14 }), false);
+    assert.equal(isSupportedPythonVersion({ major: 3, minor: 15 }), false);
+    assert.equal(isSupportedPythonVersion({ major: 2, minor: 7 }), false);
   });
 });
