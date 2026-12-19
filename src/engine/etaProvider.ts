@@ -13,8 +13,6 @@ import {
 
 export type EtaMode =
   | 'auto'
-  | 'local'
-  | 'local-sqlite'
   | 'mock'
   | 'lite'
   | 'flash'
@@ -754,6 +752,49 @@ export class SubprocessEtaProvider implements EtaProvider {
   }
 }
 
+export class ModelNotInstalledError extends Error {
+  constructor(message?: string) {
+    super(
+      message ??
+        'No lynxhorizon-1 model is installed yet. Run "lynxpace setup" (or "lynxpace models install lite|flash|pro|all") to download one, or use "lynxpace --demo" to preview.'
+    );
+    this.name = 'ModelNotInstalledError';
+  }
+}
+
+export function resolveAgentEtaRuntime(opts: {
+  pythonBin?: string;
+  predictScript?: string;
+  cwd?: string;
+} = {}): { script: string | null; pythonBin?: string; cwd?: string } {
+  const explicitScript =
+    opts.predictScript ??
+    process.env.LYNXPACE_PREDICT_SCRIPT ??
+    process.env.LYNXSPACE_PREDICT_SCRIPT;
+
+  const cwdScript = path.resolve(opts.cwd ?? process.cwd(), explicitScript ?? 'predict.py');
+  const managedScript = getManagedPredictScript();
+
+  if (explicitScript) {
+    return {
+      script: fs.existsSync(cwdScript) ? cwdScript : null,
+      pythonBin: opts.pythonBin,
+      cwd: opts.cwd,
+    };
+  }
+  if (fs.existsSync(cwdScript)) {
+    return { script: cwdScript, pythonBin: opts.pythonBin, cwd: opts.cwd };
+  }
+  if (fs.existsSync(managedScript)) {
+    return {
+      script: managedScript,
+      pythonBin: opts.pythonBin ?? getManagedPythonBin() ?? undefined,
+      cwd: getAgentEtaDir(),
+    };
+  }
+  return { script: null };
+}
+
 export function createEtaProvider(opts: {
   mode?: string;
   pythonBin?: string;
@@ -772,58 +813,20 @@ export function createEtaProvider(opts: {
     return new MockEtaProvider('mock');
   }
 
-  if (rawMode === 'local' || rawMode === 'local-sqlite') {
-    return opts.store ? new LocalBaselineEtaProvider(opts.store) : new MockEtaProvider('mock');
+  const found = resolveAgentEtaRuntime(opts);
+  if (!found.script || !fs.existsSync(found.script)) {
+    throw new ModelNotInstalledError();
   }
 
-  const explicitScript =
-    opts.predictScript ??
-    process.env.LYNXPACE_PREDICT_SCRIPT ??
-    process.env.LYNXSPACE_PREDICT_SCRIPT;
+  const targetMode =
+    rawMode === 'auto' || !rawMode
+      ? normalizeAgentEtaMode(loadModelConfig().activeModel)
+      : normalizeAgentEtaMode(rawMode);
 
-  const cwdScript = path.resolve(opts.cwd ?? process.cwd(), explicitScript ?? 'predict.py');
-  const managedScript = getManagedPredictScript();
-
-  const resolveScriptAndPython = (): { script: string | null; pythonBin?: string; cwd?: string } => {
-    if (explicitScript) {
-      return { script: cwdScript, pythonBin: opts.pythonBin, cwd: opts.cwd };
-    }
-    if (fs.existsSync(cwdScript)) {
-      return { script: cwdScript, pythonBin: opts.pythonBin, cwd: opts.cwd };
-    }
-    if (fs.existsSync(managedScript)) {
-      return {
-        script: managedScript,
-        pythonBin: opts.pythonBin ?? getManagedPythonBin() ?? undefined,
-        cwd: getAgentEtaDir(),
-      };
-    }
-    return { script: null };
-  };
-
-  if (rawMode === 'auto' || !rawMode) {
-    const config = loadModelConfig();
-    if (config.activeModel === 'local') {
-      return opts.store ? new LocalBaselineEtaProvider(opts.store) : new MockEtaProvider('mock');
-    }
-    const found = resolveScriptAndPython();
-    if (found.script && fs.existsSync(found.script)) {
-      return new SubprocessEtaProvider({
-        mode: normalizeAgentEtaMode(config.activeModel),
-        pythonBin: found.pythonBin,
-        predictScript: found.script,
-        cwd: found.cwd,
-        fallback: opts.store ? new LocalBaselineEtaProvider(opts.store) : undefined,
-      });
-    }
-    return opts.store ? new LocalBaselineEtaProvider(opts.store) : new MockEtaProvider('mock');
-  }
-
-  const found = resolveScriptAndPython();
   return new SubprocessEtaProvider({
-    mode: normalizeAgentEtaMode(rawMode),
+    mode: targetMode,
     pythonBin: found.pythonBin ?? opts.pythonBin,
-    predictScript: found.script ?? cwdScript,
+    predictScript: found.script,
     cwd: found.cwd ?? opts.cwd,
     fallback: opts.store ? new LocalBaselineEtaProvider(opts.store) : undefined,
   });

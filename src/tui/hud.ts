@@ -1,5 +1,6 @@
 import {
   getModelStatuses,
+  installAllModels,
   installModel,
   loadModelConfig,
   setActiveModel,
@@ -185,16 +186,31 @@ export class TerminalHud {
     if (this.uiState.modelBusy) return;
     const idx = this.uiState.selectedModelIdx;
 
-    // Last item = built-in local-sqlite
+    // Last item = install all 3 lynxhorizon-1 models (lite + flash + pro)
     if (idx >= this.uiState.models.length) {
-      setActiveModel('local');
-      this.refreshModels();
-      if (this.onSwitchModel) {
-        const nextMode = await this.onSwitchModel('local');
-        this.uiState.activeEtaMode = nextMode;
-      }
-      this.uiState.statusBanner = 'Switched to built-in local-sqlite baseline (zero Python).';
+      this.uiState.modelBusy = true;
+      this.uiState.statusBanner = 'Starting download of all 3 lynxhorizon-1 models (~4.0 GB total)...';
       this.rerender();
+
+      try {
+        const result = await installAllModels({
+          onProgress: (msg) => {
+            this.uiState.statusBanner = msg;
+            this.rerender();
+          },
+        });
+        this.refreshModels();
+        if (result.ok && this.onSwitchModel) {
+          const nextMode = await this.onSwitchModel('lite');
+          this.uiState.activeEtaMode = nextMode;
+        }
+        this.uiState.statusBanner = result.message;
+      } catch (err) {
+        this.uiState.statusBanner = `Install failed: ${err instanceof Error ? err.message : String(err)}`;
+      } finally {
+        this.uiState.modelBusy = false;
+        this.rerender();
+      }
       return;
     }
 

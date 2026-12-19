@@ -764,6 +764,11 @@ void main(void) {
 
     const order = ['lite', 'flash', 'pro', 'pro-ep1'];
     const selected = new Set(['lite']);
+    const selectAllBtn = document.getElementById('bench-select-all-btn');
+
+    function isAllThreeSelected() {
+      return selected.has('lite') && selected.has('flash') && selected.has('pro') && !selected.has('pro-ep1');
+    }
 
     function syncChooserUI() {
       const activeIds = order.filter((id) => selected.has(id));
@@ -784,7 +789,21 @@ void main(void) {
         }
       });
 
-      if (activeIds.length === 1) {
+      const allThree = isAllThreeSelected();
+      if (selectAllBtn) {
+        selectAllBtn.classList.toggle('is-active', allThree);
+        selectAllBtn.textContent = allThree ? 'All 3 Selected (Reset to Lite)' : 'Select All 3 (~4.0 GB)';
+      }
+
+      if (allThree) {
+        if (summaryEl) summaryEl.textContent = 'All 3 lynxhorizon-1 models (lite + flash + pro)';
+        if (sizeEl) sizeEl.textContent = '~4.0 GB total';
+        if (noteEl) {
+          noteEl.textContent =
+            'Downloads lite, flash, and pro together so you can hot-swap anytime. Sets lite as your active default.';
+        }
+        cmdEl.textContent = 'npx github:Zefa77/lynxpace models install all';
+      } else if (activeIds.length === 1) {
         const item = catalog[activeIds[0]];
         if (summaryEl) summaryEl.textContent = item.label;
         if (sizeEl) sizeEl.textContent = item.sizeLabel;
@@ -808,6 +827,21 @@ void main(void) {
         }
         cmdEl.textContent = items.map((i) => i.cmd).join(' && ');
       }
+    }
+
+    if (selectAllBtn) {
+      selectAllBtn.addEventListener('click', () => {
+        if (isAllThreeSelected()) {
+          selected.clear();
+          selected.add('lite');
+        } else {
+          selected.clear();
+          selected.add('lite');
+          selected.add('flash');
+          selected.add('pro');
+        }
+        syncChooserUI();
+      });
     }
 
     function toggleModel(id) {

@@ -7,7 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { runBackfill } from './adapters/backfill.js';
 import { LogWatcher } from './adapters/watcher.js';
 import { DemoReplayer } from './demo/demoReplayer.js';
-import { createEtaProvider, formatModelDisplayName } from './engine/etaProvider.js';
+import {
+  createEtaProvider,
+  formatModelDisplayName,
+  resolveAgentEtaRuntime,
+} from './engine/etaProvider.js';
 import { SessionTracker } from './engine/sessionTracker.js';
 import {
   AGENT_ETA_REPO_WEB,
@@ -16,8 +20,11 @@ import {
   DEFAULT_HF_REPO,
   DEFAULT_HF_REPO_WEB,
   FRONTIER_BENCHMARK_SLICE,
+  getInstalledModels,
   getModelEntry,
   getModelStatuses,
+  hasAnyInstalledModel,
+  installAllModels,
   installModel,
   loadModelConfig,
   removeModelWeights,
@@ -57,9 +64,8 @@ function openBrowser(url: string): void {
 
 function printModelsList(): void {
   const statuses = getModelStatuses();
-  const cfg = loadModelConfig();
 
-  console.log('\nLynxpace ETA Models — lynxhorizon-1 (only downloads the single model you pick)\n');
+  console.log('\nLynxpace ETA Models — lynxhorizon-1 (pick 1 of the 3, or install all 3)\n');
   console.log('  Models & Status:');
   for (const m of statuses) {
     const state =
@@ -77,10 +83,6 @@ function printModelsList(): void {
     );
     console.log(`            Note:     ${m.tradeoffNote}\n`);
   }
-
-  const localState = cfg.activeModel === 'local' ? 'ACTIVE' : 'BUILT-IN';
-  console.log(`    ${'local'.padEnd(7)} ${'local-sqlite'.padEnd(20)} [${localState}]`);
-  console.log('            Download: 0 MB (built-in) · Zero-Python SQLite history calibration.\n');
 
   console.log('  Full Held-Out Benchmark (5,104 examples across 111 sessions — agent-eta):');
   console.log(
@@ -108,12 +110,13 @@ function printModelsList(): void {
     );
   }
 
-  console.log('\n  Commands (each downloads ONLY the chosen model):');
-  console.log('    lynxpace setup                       Interactive model picker');
-  console.log('    lynxpace models install lite         CPU ~4 MB (recommended, bundled in agent-eta)');
-  console.log(`    lynxpace models install flash        GPU ~0.9 GB (rwkv-0.4b.pth from ${DEFAULT_HF_REPO})`);
-  console.log(`    lynxpace models install pro          GPU ~3.1 GB (rwkv-1.5b.pth from ${DEFAULT_HF_REPO})`);
-  console.log('    lynxpace models use <tier>           Switch active model (lite|flash|pro|local)');
+  console.log('\n  Commands:');
+  console.log('    lynxpace setup                       Interactive picker (1 of 3, or all 3)');
+  console.log('    lynxpace models install lite         CPU ~4 MB (recommended)');
+  console.log(`    lynxpace models install flash        GPU ~0.9 GB (rwkv-0.4b.pth)`);
+  console.log(`    lynxpace models install pro          GPU ~3.1 GB (rwkv-1.5b.pth)`);
+  console.log('    lynxpace models install all          Install all 3 models (~4.0 GB total)');
+  console.log('    lynxpace models use <tier>           Switch active model (lite|flash|pro)');
   console.log('    lynxpace models remove <tier>        Delete an optional .pth checkpoint (flash|pro)');
   console.log(`\n  Weights:     ${DEFAULT_HF_REPO_WEB}`);
   console.log(`  Benchmarks:  ${AGENT_ETA_REPO_WEB}`);
@@ -133,45 +136,63 @@ function promptInteractiveChoice(question: string): Promise<string> {
   });
 }
 
-async function pickTierInteractively(): Promise<ActiveModelSetting> {
+type SetupChoice = ModelTierId | 'all';
+
+async function pickTierInteractively(banner?: string): Promise<SetupChoice> {
   const statuses = getModelStatuses();
-  console.log('\nChoose which single ETA model to install (Lynxpace never downloads all models):\n');
+  console.log(
+    banner ??
+      '\nChoose a lynxhorizon-1 model to download (pick 1 of the 3, or install all 3):\n'
+  );
   statuses.forEach((m, idx) => {
-    const tag = m.recommended ? ' [RECOMMENDED]' : ' [OPTIONAL GPU]';
+    const tag = m.recommended ? ' [RECOMMENDED]' : ' [GPU]';
     const inst = m.installed ? ' (already installed)' : '';
     console.log(`  [${idx + 1}] ${m.displayName}${tag}${inst}`);
     console.log(
       `      Size: ${m.downloadSize} · Median ${m.medianErrorSec}s · ETA MAE ${m.etaMaeSec}s · ${m.latencyMs} ms (${m.latencyDevice})`
     );
   });
-  console.log('  [4] local-sqlite [BUILT-IN · 0 MB download]');
-  console.log('      Zero-Python local SQLite history calibration.\n');
+  console.log('  [4] Install all three models [CPU + GPU · ~4.0 GB total]');
+  console.log('      Downloads lite + flash + pro and sets lite as your active default.\n');
 
-  const raw = (await promptInteractiveChoice('Pick a model [1-4] (default 1 = lite): ')).toLowerCase();
-  if (!raw || raw === '1' || raw === 'lite') return 'lite';
-  if (raw === '2' || raw === 'flash' || raw === 'rwkv-0.4b') return 'flash';
-  if (raw === '3' || raw === 'pro' || raw === 'rwkv-1.5b') return 'pro';
-  if (raw === '4' || raw === 'local' || raw === 'local-sqlite') return 'local';
-  console.log(`Unrecognized selection "${raw}", defaulting to lite.`);
-  return 'lite';
+  while (true) {
+    const raw = (
+      await promptInteractiveChoice('Select a model [1=lite, 2=flash, 3=pro, 4=all] (default 1): ')
+    ).toLowerCase();
+    if (!raw || raw === '1' || raw === 'lite') return 'lite';
+    if (raw === '2' || raw === 'flash' || raw === 'rwkv-0.4b') return 'flash';
+    if (raw === '3' || raw === 'pro' || raw === 'rwkv-1.5b') return 'pro';
+    if (raw === '4' || raw === 'all' || raw === 'all-three') return 'all';
+    console.log('  Please enter 1, 2, 3, or 4 (or lite / flash / pro / all).');
+  }
 }
 
 async function runModelInstall(
   rawTier: string,
   opts: { hfRepo?: string; file?: string; weights?: string }
-): Promise<void> {
+): Promise<boolean> {
   const normalized = rawTier.trim().toLowerCase();
-  if (normalized === 'local' || normalized === 'local-sqlite') {
-    setActiveModel('local');
-    console.log('\n✓ Default ETA model set to local-sqlite (0 MB download, zero Python).\n');
-    return;
+
+  if (normalized === 'all' || normalized === 'all-three') {
+    console.log('\nInstalling all 3 lynxhorizon-1 models (lite + flash + pro, ~4.0 GB total)...');
+    const res = await installAllModels({
+      hfRepo: opts.hfRepo,
+      onProgress: (msg) => console.log(`  • ${msg}`),
+    });
+    if (res.ok) {
+      console.log(`\n✓ ${res.message}\n`);
+      return true;
+    }
+    console.error(`\n✗ ${res.message}\n`);
+    process.exitCode = 1;
+    return false;
   }
 
   const entry = getModelEntry(normalized);
   if (!entry) {
-    console.error(`Unknown model "${rawTier}". Choose one of: lite, flash, pro, local.`);
+    console.error(`Unknown model "${rawTier}". Choose one of: lite, flash, pro, or all.`);
     process.exitCode = 1;
-    return;
+    return false;
   }
 
   console.log(`\nInstalling ONLY ${entry.displayName} (${entry.downloadSize})...`);
@@ -188,14 +209,74 @@ async function runModelInstall(
 
   if (res.ok) {
     console.log(`\n✓ ${res.message}\n`);
-  } else {
-    console.error(`\n✗ ${res.message}\n`);
-    process.exitCode = 1;
+    return true;
   }
+  console.error(`\n✗ ${res.message}\n`);
+  process.exitCode = 1;
+  return false;
+}
+
+async function ensureModelReadyForLive(options: CliOptions): Promise<boolean> {
+  const requestedMode = (
+    options.etaMode ??
+    process.env.LYNXPACE_ETA_MODE ??
+    process.env.LYNXSPACE_ETA_MODE ??
+    'auto'
+  )
+    .trim()
+    .toLowerCase();
+
+  if (requestedMode === 'mock') {
+    return true;
+  }
+
+  // If user pointed directly at a custom or cwd predict.py, allow it immediately
+  const runtime = resolveAgentEtaRuntime({ predictScript: options.predictScript });
+  if (runtime.script && hasAnyInstalledModel()) {
+    // Ensure active model in config actually has weights installed; otherwise select an installed tier
+    const cfg = loadModelConfig();
+    const installed = getInstalledModels();
+    if (installed.length > 0 && !installed.some((m) => m.id === cfg.activeModel)) {
+      setActiveModel(installed[0].id);
+    }
+    return true;
+  }
+  if (runtime.script && (options.predictScript || process.env.LYNXPACE_PREDICT_SCRIPT)) {
+    return true;
+  }
+
+  // Live mode requires downloading at least one lynxhorizon-1 model
+  if (process.stdin.isTTY && process.stdout.isTTY) {
+    const chosen = await pickTierInteractively(
+      '\nWelcome to Lynxpace! A lynxhorizon-1 ETA model is required for live tracking.\n' +
+        'Pick one of the three models to download, or install all three (tip: use --demo to preview without downloading):\n'
+    );
+    return await runModelInstall(chosen, {});
+  }
+
+  console.error(
+    '\nLynxpace requires a lynxhorizon-1 ETA model before watching live sessions.\n' +
+      'Choose one of the three models (or install all three):\n' +
+      '  lynxpace models install lite    # CPU ~4 MB (recommended)\n' +
+      '  lynxpace models install flash   # GPU ~0.9 GB\n' +
+      '  lynxpace models install pro     # GPU ~3.1 GB\n' +
+      '  lynxpace models install all     # Install all 3 (~4.0 GB total)\n' +
+      '\nOr run "lynxpace --demo" to preview without downloading a model.\n'
+  );
+  process.exitCode = 1;
+  return false;
 }
 
 async function runApp(options: CliOptions): Promise<void> {
   const isDemo = Boolean(options.demo);
+
+  if (!isDemo) {
+    const ready = await ensureModelReadyForLive(options);
+    if (!ready) {
+      return;
+    }
+  }
+
   const port = Number.parseInt(options.port, 10) || 4310;
   const store = isDemo ? new SqliteEtaStore(':memory:') : createStore();
   const etaProvider = createEtaProvider({
@@ -310,14 +391,14 @@ program
     '100% local, zero-API-key interactive TUI & ETA flight tracker for AI coding agents'
   )
   .version('0.1.0')
-  .option('--demo', 'Replay live simulated sessions across all 5 AI tools')
+  .option('--demo', 'Replay live simulated sessions across all 5 AI tools (no model download)')
   .option('-p, --port <number>', 'Port for the local web dashboard', '4310')
   .option('--open', 'Automatically open the web dashboard in your browser')
   .option('--mute', 'Mute completion and waiting chimes')
   .option('--no-hud', 'Disable the interactive TUI and only run the web dashboard')
   .option(
     '--eta-mode <mode>',
-    'ETA model mode: auto, lite (recommended), flash (rwkv-0.4b), pro (rwkv-1.5b), local, or mock'
+    'ETA model mode: auto, lite (recommended), flash (rwkv-0.4b), pro (rwkv-1.5b), or mock'
   )
   .option('--predict-script <path>', 'Path to agent-eta predict.py daemon script')
   .action(async (options: CliOptions) => {
@@ -327,14 +408,14 @@ program
 program
   .command('watch')
   .description('Watch all 5 local AI coding tools in the interactive TUI (default command)')
-  .option('--demo', 'Replay live simulated sessions across all 5 AI tools')
+  .option('--demo', 'Replay live simulated sessions across all 5 AI tools (no model download)')
   .option('-p, --port <number>', 'Port for the local web dashboard', '4310')
   .option('--open', 'Automatically open the web dashboard in your browser')
   .option('--mute', 'Mute completion and waiting chimes')
   .option('--no-hud', 'Disable the interactive TUI and only run the web dashboard')
   .option(
     '--eta-mode <mode>',
-    'ETA model mode: auto, lite (recommended), flash (rwkv-0.4b), pro (rwkv-1.5b), local, or mock'
+    'ETA model mode: auto, lite (recommended), flash (rwkv-0.4b), pro (rwkv-1.5b), or mock'
   )
   .option('--predict-script <path>', 'Path to agent-eta predict.py daemon script')
   .action(async (options: CliOptions) => {
@@ -343,7 +424,7 @@ program
 
 program
   .command('setup [tier]')
-  .description('Pick and download a single agent-eta model (lite, flash, pro, or local)')
+  .description('Pick and download a lynxhorizon-1 model (lite, flash, pro, or all)')
   .option('--hf-repo <repo>', `Hugging Face repo ID (default: ${DEFAULT_HF_REPO})`)
   .option('--file <filename>', 'Override Hugging Face checkpoint filename (e.g. rwkv-1.5b-ep1.pth)')
   .option('--weights <path>', 'Path to a local .pth weights file for flash/pro')
@@ -360,7 +441,7 @@ program
 
 const modelsCmd = program
   .command('models')
-  .description('List benchmarks, download a single model, switch, or remove weights')
+  .description('List benchmarks, download 1 or all 3 models, switch active model, or remove weights')
   .action(() => {
     printModelsList();
   });
@@ -374,7 +455,7 @@ modelsCmd
 
 modelsCmd
   .command('install <tier>')
-  .description('Download ONLY the selected model (lite, flash, or pro)')
+  .description('Download a single model (lite, flash, pro) or all three (all)')
   .option('--hf-repo <repo>', `Hugging Face repo ID (default: ${DEFAULT_HF_REPO})`)
   .option('--file <filename>', 'Override Hugging Face checkpoint filename (e.g. rwkv-1.5b-ep1.pth)')
   .option('--weights <path>', 'Path to a local .pth weights file for flash/pro')
@@ -386,22 +467,16 @@ modelsCmd
 
 modelsCmd
   .command('use <tier>')
-  .description('Set the default ETA model (lite, flash, pro, or local)')
+  .description('Set the active ETA model (lite, flash, or pro)')
   .action((tier: string) => {
-    const normalized = tier.trim().toLowerCase();
-    if (normalized === 'local' || normalized === 'local-sqlite') {
-      setActiveModel('local');
-      console.log('✓ Default ETA model set to local-sqlite (zero-Python fallback).');
-      return;
-    }
-    const entry = getModelEntry(normalized);
+    const entry = getModelEntry(tier);
     if (!entry) {
-      console.error(`Unknown model "${tier}". Choose one of: lite, flash, pro, local.`);
+      console.error(`Unknown model "${tier}". Choose one of: lite, flash, pro.`);
       process.exitCode = 1;
       return;
     }
     setActiveModel(entry.id as ModelTierId);
-    console.log(`✓ Default ETA model set to ${entry.displayName}.`);
+    console.log(`✓ Active ETA model set to ${entry.displayName}.`);
   });
 
 modelsCmd

@@ -2872,6 +2872,40 @@ code {
   max-width: 64ch;
 }
 
+.bench-cmd-panel__right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.bench-all-btn {
+  appearance: none;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 211, 252, 0.34);
+  background: rgba(56, 189, 248, 0.1);
+  color: #bae6fd;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.bench-all-btn:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(125, 211, 252, 0.65);
+  color: #ffffff;
+}
+
+.bench-all-btn.is-active {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
 .bench-cmd-panel__size {
   display: flex;
   flex-direction: column;

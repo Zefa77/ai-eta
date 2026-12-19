@@ -8,6 +8,7 @@ import { classifyPhase } from '../src/engine/phaseClassifier.js';
 import {
   LocalBaselineEtaProvider,
   MockEtaProvider,
+  ModelNotInstalledError,
   SubprocessEtaProvider,
   createEtaProvider,
   formatModelDisplayName,
@@ -19,6 +20,7 @@ import {
   DEFAULT_HF_REPO,
   getModelDownloadUrl,
   getModelStatuses,
+  hasAnyInstalledModel,
   loadModelConfig,
   removeModelWeights,
   setActiveModel,
@@ -461,14 +463,18 @@ describe('LocalBaselineEtaProvider & createEtaProvider auto-detection', () => {
     }
   });
 
-  it('defaults to LocalBaselineEtaProvider in auto mode when predict.py is absent, and SubprocessEtaProvider (lite) when present', () => {
+  it('requires an installed lynxhorizon-1 model in live mode and resolves SubprocessEtaProvider when present', () => {
     const store = new SqliteEtaStore(':memory:');
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lynxpace-auto-'));
     const prevHome = process.env.LYNXPACE_HOME;
     process.env.LYNXPACE_HOME = path.join(tmpDir, 'home');
     try {
-      const localProvider = createEtaProvider({ cwd: tmpDir, store });
-      assert.equal(localProvider.mode, 'local-sqlite');
+      // Without any installed model or predict.py, live auto mode throws ModelNotInstalledError
+      assert.equal(hasAnyInstalledModel(), false);
+      assert.throws(() => createEtaProvider({ cwd: tmpDir, store }), ModelNotInstalledError);
+
+      // Mock (--demo) mode still works without any installed model
+      assert.equal(createEtaProvider({ mode: 'mock', cwd: tmpDir, store }).mode, 'mock');
 
       fs.writeFileSync(path.join(tmpDir, 'predict.py'), '# dummy\n', 'utf8');
       const neuralProvider = createEtaProvider({ cwd: tmpDir, store });
@@ -502,14 +508,14 @@ describe('LocalBaselineEtaProvider & createEtaProvider auto-detection', () => {
         'https://huggingface.co/notnotnotnoone/lynxhorizon-1/resolve/main/rwkv-1.5b-ep1.pth'
       );
 
-      // Removing a single optional checkpoint deletes only that file and resets active model cleanly
+      // Removing a single optional checkpoint deletes only that file and resets active model to lite
       const proWeightsPath = path.join(tmpDir, 'home', 'agent-eta', 'models', 'rwkv-1.5b.pth');
       fs.mkdirSync(path.dirname(proWeightsPath), { recursive: true });
       fs.writeFileSync(proWeightsPath, 'stub', 'utf8');
       const rem = removeModelWeights('pro');
       assert.equal(rem.ok, true);
       assert.equal(fs.existsSync(proWeightsPath), false);
-      assert.equal(loadModelConfig().activeModel, 'local');
+      assert.equal(loadModelConfig().activeModel, 'lite');
     } finally {
       if (prevHome === undefined) delete process.env.LYNXPACE_HOME;
       else process.env.LYNXPACE_HOME = prevHome;

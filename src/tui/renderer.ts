@@ -549,15 +549,17 @@ function renderModelsLeftRows(uiState: TuiViewState, colWidth: number): string[]
   const rows: string[] = [''];
   rows.push(
     splitRow(
-      `${FG_WHITE}${BOLD}lynxhorizon-1 Models (pick 1 — never downloads all)${RESET}`,
+      `${FG_WHITE}${BOLD}lynxhorizon-1 Models (pick 1 of 3, or all 3)${RESET}`,
       `${FG_MUTED}Enter / D to download or use${RESET}`,
       colWidth
     )
   );
   rows.push('');
 
+  const allInstalled = uiState.models.every((m) => m.installed);
+
   const items: Array<{
-    id: ActiveModelSetting;
+    id: ActiveModelSetting | 'all';
     title: string;
     badge: string;
     subtitle: string;
@@ -581,14 +583,13 @@ function renderModelsLeftRows(uiState: TuiViewState, colWidth: number): string[]
       };
     }),
     {
-      id: 'local',
-      title: 'local-sqlite (Built-in Fallback)',
-      badge:
-        uiState.activeModelSetting === 'local'
-          ? `${FG_EMERALD}${BOLD}● ACTIVE${RESET}`
-          : `${FG_ICE_BRIGHT}✓ BUILT-IN${RESET}`,
-      subtitle: '0 MB download · Zero-Python SQLite history calibration.',
-      metrics: 'Instant · Offline · Calibrated from your own past runs',
+      id: 'all',
+      title: 'Install all three (lite + flash + pro)',
+      badge: allInstalled
+        ? `${FG_EMERALD}✓ ALL INSTALLED${RESET}`
+        : `${FG_ICE_BRIGHT}↓ ~4.0 GB TOTAL${RESET}`,
+      subtitle: 'Downloads lite, flash, and pro together; sets lite as active default.',
+      metrics: 'Hot-swap between all 3 tiers anytime without re-downloading',
     },
   ];
 
@@ -625,16 +626,20 @@ function renderModelsRightLines(uiState: TuiViewState, rightWidth: number): stri
   const selected = uiState.models[idx];
 
   if (!selected) {
-    lines.push(`${FG_ICE_BRIGHT}${BOLD}LOCAL SQLITE MODE${RESET}`);
+    lines.push(`${FG_ICE_BRIGHT}${BOLD}INSTALL ALL THREE MODELS${RESET}`);
+    lines.push(`${FG_MUTED}lite + flash + pro (~4.0 GB total)${RESET}`);
     lines.push('');
     for (const l of wrapPlain(
-      'Uses your local ~/.lynxpace/history.db medians per tool, model, and repo. Zero Python or weights needed.',
+      'Downloads all three lynxhorizon-1 tiers (CPU lite + GPU flash 0.4B + GPU pro 1.5B) so you can hot-swap between them anytime.',
       rightWidth
     )) {
       lines.push(`${FG_SECONDARY}${l}${RESET}`);
     }
     lines.push('');
-    lines.push(`${FG_MUTED}Press Enter to switch.${RESET}`);
+    lines.push(`${FG_MUTED}Default active:${RESET} ${FG_EMERALD}lynxhorizon-1 lite${RESET}`);
+    lines.push(`${FG_MUTED}CLI:${RESET} ${FG_ICE_CORE}lynxpace models install all${RESET}`);
+    lines.push('');
+    lines.push(`${FG_MUTED}Press Enter or D to download all 3.${RESET}`);
     return lines;
   }
 

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
 </head>
 <body>
   <!-- Floating Glass Pill Navigation -->
@@ -644,9 +644,12 @@
               <h3 class="bench-cmd-panel__title" id="bench-pick-summary">lynxhorizon-1 lite</h3>
               <p class="bench-cmd-panel__note" id="bench-pick-note">Lowest overall error on 5,104 held-out traces (23.8s median, 50ms on CPU) — zero GPU required.</p>
             </div>
-            <div class="bench-cmd-panel__size tabular-nums">
-              <span>Download size</span>
-              <strong id="bench-pick-size">~4 MB (+ ~130 MB embedder)</strong>
+            <div class="bench-cmd-panel__right">
+              <button type="button" class="bench-all-btn" id="bench-select-all-btn">Select All 3 (~4.0 GB)</button>
+              <div class="bench-cmd-panel__size tabular-nums">
+                <span>Download size</span>
+                <strong id="bench-pick-size">~4 MB (+ ~130 MB embedder)</strong>
+              </div>
             </div>
           </div>
 
@@ -1016,6 +1019,6 @@
     </footer>
   </main>
 
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>

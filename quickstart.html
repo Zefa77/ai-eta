@@ -78,19 +78,20 @@
 
         <section class="qs-card" data-reveal data-reveal-delay="180">
           <div class="qs-card-head">
-            <span class="qs-step-label">3 · PICK ONE ETA MODEL (OPTIONAL)</span>
+            <span class="qs-step-label">3 · CHOOSE YOUR LYNXHORIZON-1 MODEL (REQUIRED FOR LIVE MODE)</span>
           </div>
           <div class="qs-card-body">
-            <p>Compare benchmarks on the <a href="index.html#benchmarks">Lynxpace homepage</a> or run the interactive picker below — Lynxpace downloads <strong>only the single model you pick</strong>. <code>lite</code> (~4 MB, CPU) has the lowest error (23.8s median); <code>flash</code> (~0.9 GB) and <code>pro</code> (~3.1 GB) are optional GPU downloads.</p>
+            <p>On first live launch, Lynxpace asks you to pick one of the three <code>lynxhorizon-1</code> models — or install all three. Compare benchmarks on the <a href="index.html#benchmarks">Lynxpace homepage</a> or install directly below:</p>
             <div class="term-block">
               <div class="term-block-head">
                 <span class="term-block-lang">TERMINAL</span>
                 <button type="button" class="pill-copy-btn" data-copy="npx github:Zefa77/lynxpace setup">COPY</button>
               </div>
-              <pre class="term-block-code"><code>npx github:Zefa77/lynxpace setup               # interactive picker (lite / flash / pro)
+              <pre class="term-block-code"><code>npx github:Zefa77/lynxpace setup               # interactive picker (lite / flash / pro / all)
 npx github:Zefa77/lynxpace models install lite  # CPU ~4 MB (recommended)
 npx github:Zefa77/lynxpace models install flash # GPU ~0.9 GB (rwkv-0.4b.pth only)
-npx github:Zefa77/lynxpace models install pro   # GPU ~3.1 GB (rwkv-1.5b.pth only)</code></pre>
+npx github:Zefa77/lynxpace models install pro   # GPU ~3.1 GB (rwkv-1.5b.pth only)
+npx github:Zefa77/lynxpace models install all   # Install all 3 (~4.0 GB total)</code></pre>
             </div>
           </div>
         </section>
@@ -101,14 +102,14 @@ npx github:Zefa77/lynxpace models install pro   # GPU ~3.1 GB (rwkv-1.5b.pth onl
           </div>
           <div class="qs-card-body">
             <ul class="qs-flags">
-              <li><code>--demo</code> — Replay simulated live sessions across all 5 AI tools</li>
+              <li><code>--demo</code> — Replay simulated live sessions across all 5 AI tools (zero downloads)</li>
               <li><code>--open</code> — Open the local web dashboard automatically in your browser</li>
               <li><code>-p, --port &lt;n&gt;</code> — Set local web dashboard port (default <code>4310</code>, auto-falls back if busy)</li>
               <li><code>--mute</code> — Mute completion and waiting-for-user chimes (or press <code>m</code> anytime)</li>
               <li><code>--no-hud</code> — Run only the web dashboard without the terminal HUD</li>
-              <li><code>--eta-mode &lt;mode&gt;</code> — ETA model mode: <code>auto</code>, <code>lite</code> (recommended, CPU), <code>flash</code> (rwkv-0.4b), <code>pro</code> (rwkv-1.5b), <code>local</code>, or <code>mock</code></li>
-              <li><code>lynxpace setup [lite|flash|pro|local]</code> — Interactive single-model downloader (never downloads all models)</li>
-              <li><code>lynxpace models</code> — Show full benchmarks, install a single model, switch active model, or remove an optional <code>.pth</code> checkpoint</li>
+              <li><code>--eta-mode &lt;mode&gt;</code> — ETA model mode: <code>auto</code>, <code>lite</code> (recommended, CPU), <code>flash</code> (rwkv-0.4b), <code>pro</code> (rwkv-1.5b), or <code>mock</code></li>
+              <li><code>lynxpace setup [lite|flash|pro|all]</code> — Choose 1 of the 3 models or install all 3</li>
+              <li><code>lynxpace models</code> — Show full benchmarks, install 1 or all 3 models, switch active model, or remove an optional <code>.pth</code> checkpoint</li>
             </ul>
           </div>
         </section>

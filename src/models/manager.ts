@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 export type ModelTierId = 'lite' | 'flash' | 'pro';
-export type ActiveModelSetting = ModelTierId | 'local';
+export type ActiveModelSetting = ModelTierId;
 
 export const AGENT_ETA_REPO_WEB = 'https://github.com/notnotnotnoone/agent-eta';
 export const AGENT_ETA_REPO_GIT = 'https://github.com/notnotnotnoone/agent-eta.git';
@@ -177,7 +177,7 @@ export const MODEL_CATALOG: readonly ModelCatalogEntry[] = [
     latencyMs: 1231.6,
     latencyDevice: 'GPU (CUDA)',
     flopsPerQuery: '~2.7e11',
-    summary: 'Optional RWKV-7 0.4B checkpoint from Hugging Face (~0.9 GB single file).',
+    summary: 'Optional RWKV-7 0.4B checkpoint (~0.9 GB single file).',
     tradeoffNote:
       'Measured negative result: higher error and GPU cost than Lite, provided as an optional standalone download.',
     weightsRelPath: path.join('models', 'rwkv-0.4b.pth'),
@@ -200,7 +200,7 @@ export const MODEL_CATALOG: readonly ModelCatalogEntry[] = [
     latencyMs: 1263.0,
     latencyDevice: 'GPU (CUDA)',
     flopsPerQuery: '~1.0e12',
-    summary: 'Optional RWKV-7 1.5B checkpoint from Hugging Face (~3.1 GB single file).',
+    summary: 'Optional RWKV-7 1.5B checkpoint (~3.1 GB single file).',
     tradeoffNote:
       'Best on early-stage turns (6,454 vs 6,999.9 token MAE), but higher overall ETA error than Lite for ~100x compute.',
     weightsRelPath: path.join('models', 'rwkv-1.5b.pth'),
@@ -233,7 +233,7 @@ export interface InstallModelOptions {
 
 export interface InstallModelResult {
   ok: boolean;
-  tier: ModelTierId;
+  tier: ModelTierId | 'all';
   message: string;
   needsWeightsUrl?: boolean;
 }
@@ -290,11 +290,14 @@ export function loadModelConfig(): ModelConfig {
     if (!fs.existsSync(cfgPath)) {
       return { activeModel: 'lite' };
     }
-    const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) as Partial<ModelConfig>;
-    const valid = new Set<ActiveModelSetting>(['lite', 'flash', 'pro', 'local']);
+    const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) as Partial<{
+      activeModel: string;
+      hfRepo: string;
+    }>;
+    const valid = new Set<ActiveModelSetting>(['lite', 'flash', 'pro']);
     const activeModel: ActiveModelSetting =
-      parsed.activeModel && valid.has(parsed.activeModel)
-        ? parsed.activeModel
+      parsed.activeModel && valid.has(parsed.activeModel as ActiveModelSetting)
+        ? (parsed.activeModel as ActiveModelSetting)
         : 'lite';
     return {
       activeModel,
@@ -367,6 +370,14 @@ export function getModelStatuses(): ModelStatusView[] {
   });
 }
 
+export function getInstalledModels(): ModelStatusView[] {
+  return getModelStatuses().filter((m) => m.installed);
+}
+
+export function hasAnyInstalledModel(): boolean {
+  return getInstalledModels().length > 0;
+}
+
 export function removeModelWeights(tier: ModelTierId): RemoveModelResult {
   const entry = getModelEntry(tier);
   if (!entry) {
@@ -376,7 +387,7 @@ export function removeModelWeights(tier: ModelTierId): RemoveModelResult {
     return {
       ok: false,
       tier,
-      message: `${entry.displayName} (~4 MB) is bundled inside agent-eta and cannot be removed separately. Use "lynxpace models use local" to disable Python inference.`,
+      message: `${entry.displayName} (~4 MB) is bundled inside agent-eta and cannot be removed separately.`,
     };
   }
   const weightsPath = path.join(getAgentEtaDir(), entry.weightsRelPath);
@@ -391,8 +402,8 @@ export function removeModelWeights(tier: ModelTierId): RemoveModelResult {
     fs.unlinkSync(weightsPath);
     const cfg = loadModelConfig();
     if (cfg.activeModel === tier) {
-      const liteAvailable = fs.existsSync(path.join(getAgentEtaDir(), MODEL_CATALOG[0].weightsRelPath));
-      setActiveModel(liteAvailable ? 'lite' : 'local');
+      const remaining = getInstalledModels();
+      setActiveModel(remaining[0]?.id ?? 'lite');
     }
     return {
       ok: true,
@@ -611,14 +622,15 @@ export async function installModel(
     };
   }
 
-  // Flash / Pro RWKV-7 tiers: download ONLY the requested single .pth file from Hugging Face
+  // Flash / Pro RWKV-7 tiers: download ONLY the requested single .pth file
   const config = loadModelConfig();
   const hfRepo =
     opts.hfRepo?.trim() ||
     process.env.LYNXPACE_HF_REPO?.trim() ||
     config.hfRepo ||
     DEFAULT_HF_REPO;
-  const hfFilename = opts.hfFilename?.trim() || entry.hfFilename;
+  const customFilename = opts.hfFilename?.trim();
+  const hfFilename = customFilename || entry.hfFilename;
 
   if (opts.weightsPath) {
     const src = path.resolve(opts.weightsPath);
@@ -628,9 +640,9 @@ export async function installModel(
     fs.mkdirSync(path.dirname(weightsDest), { recursive: true });
     report(`Copying ${path.basename(src)} into agent-eta models/...`);
     fs.copyFileSync(src, weightsDest);
-  } else if (!fs.existsSync(weightsDest)) {
+  } else if (!fs.existsSync(weightsDest) || Boolean(customFilename)) {
     const url = `https://huggingface.co/${hfRepo}/resolve/main/${hfFilename}`;
-    report(`Downloading ${hfFilename} (${entry.downloadSize}) from huggingface.co/${hfRepo}...`);
+    report(`Downloading ${hfFilename} (${entry.downloadSize})...`);
     const dl = await downloadFileWithProgress(url, weightsDest, report);
     if (!dl.ok) {
       return {
@@ -665,5 +677,61 @@ export async function installModel(
     ok: true,
     tier,
     message: `Installed ${entry.displayName} (${hfFilename} only) and set as active model.`,
+  };
+}
+
+/**
+ * Installs all three lynxhorizon-1 tiers (lite, flash, pro) sequentially,
+ * then sets lite (recommended, best overall accuracy) as the active default.
+ */
+export async function installAllModels(
+  opts: Omit<InstallModelOptions, 'hfFilename' | 'weightsPath'> = {}
+): Promise<InstallModelResult> {
+  const report = (msg: string) => opts.onProgress?.(msg);
+  const tiers: readonly ModelTierId[] = ['lite', 'flash', 'pro'];
+
+  for (let i = 0; i < tiers.length; i++) {
+    const tier = tiers[i];
+    report(`[${i + 1}/${tiers.length}] Installing lynxhorizon-1 ${tier}...`);
+    const res = await installModel(tier, {
+      hfRepo: opts.hfRepo,
+      skipPip: i > 0 ? true : opts.skipPip,
+      onProgress: report,
+    });
+    if (!res.ok) {
+      return {
+        ok: false,
+        tier: 'all',
+        message: `Stopped while installing ${tier}: ${res.message}`,
+      };
+    }
+  }
+
+  // Ensure RWKV runtime (torch + rwkv) is installed once for flash & pro
+  if (!opts.skipPip) {
+    const venvPython = getManagedPythonBin();
+    if (venvPython) {
+      report('Installing RWKV runtime (torch + rwkv) for flash & pro...');
+      const rwkvPip = await runSubprocess(
+        venvPython,
+        ['-m', 'pip', 'install', '-q', 'rwkv', 'torch'],
+        { cwd: getAgentEtaDir() }
+      );
+      if (rwkvPip.code !== 0) {
+        return {
+          ok: false,
+          tier: 'all',
+          message: `Downloaded all weights, but installing torch/rwkv failed: ${rwkvPip.stderr.trim().slice(0, 240)}`,
+        };
+      }
+    }
+  }
+
+  setActiveModel('lite', opts.hfRepo && opts.hfRepo !== DEFAULT_HF_REPO ? opts.hfRepo : undefined);
+  report('All 3 lynxhorizon-1 models installed! Active default set to lite.');
+  return {
+    ok: true,
+    tier: 'all',
+    message: 'Installed all 3 lynxhorizon-1 models (lite, flash, pro). Active default set to lite.',
   };
 }

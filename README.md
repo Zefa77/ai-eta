@@ -16,25 +16,25 @@
 
 `Lynxpace` watches your local coding agent logs **read-only** and gives you a live interactive terminal UI (plus an optional local web dashboard) with real-time ETA countdowns, `[low–high]` uncertainty bands, remaining tokens/steps, estimated cost, scope-spike alerts, and run history.
 
-Powered by local SQLite history out of the box, with 1-command single-model downloads for [**agent-eta**](https://github.com/notnotnotnoone/agent-eta) and [**`notnotnotnoone/lynxhorizon-1`**](https://huggingface.co/notnotnotnoone/lynxhorizon-1) on Hugging Face.
+Powered by [**agent-eta**](https://github.com/notnotnotnoone/agent-eta) and [**`notnotnotnoone/lynxhorizon-1`**](https://huggingface.co/notnotnotnoone/lynxhorizon-1) — pick whichever model you want (`lite`, `flash`, or `pro`), or install all three.
 
 ---
 
 ## Quick Start
 
-**1. Try the interactive TUI immediately in demo mode** (simulates all 5 AI coding tools):
+**1. Try the interactive TUI immediately in demo mode** (zero downloads — simulates all 5 AI coding tools):
 
 ```bash
 npx github:Zefa77/lynxpace --demo
 ```
 
-**2. Watch your real local AI coding sessions:**
+**2. Watch your real local AI coding sessions** (prompts you on first run to pick 1 of the 3 `lynxhorizon-1` models, or install all 3):
 
 ```bash
 npx github:Zefa77/lynxpace
 ```
 
-**3. Pick and download ONLY the single ETA model you want** (interactive picker, never downloads all weights):
+**3. Or pick and download your model(s) upfront:**
 
 ```bash
 npx github:Zefa77/lynxpace setup
@@ -50,7 +50,7 @@ Lynxpace runs in your terminal's alternate screen buffer (leaving your scrollbac
 
 - **`[1] Live`** — Active coding sessions, smooth progress bars, ETA + `[low–high]` bands, scope-spike deltas (`+24s` / `-18s`), and an expandable **Session Inspector** (`Enter`) with remaining tokens/steps, live `tok/s`, phase breakdown, and `agent-eta` status diagnostics (`fixing errors`, `tests failing`, `verifying`, `wrapping_up`).
 - **`[2] History`** — Completed runs from your local SQLite store (`~/.lynxpace/history.db`), durations, ETA accuracy badges, and per-run phase breakdowns.
-- **`[3] Models`** — Compare benchmarks and download or hot-swap **just the single model you want** (`lite`, `flash`, `pro`, or zero-Python `local-sqlite`).
+- **`[3] Models`** — Compare benchmarks and download or hot-swap **1 of the 3 `lynxhorizon-1` models** (`lite`, `flash`, `pro`) — or install all three together.
 
 | Key | Action |
 |---|---|
@@ -75,32 +75,32 @@ Instead of predicting wall-clock seconds directly, `lynxhorizon-1` predicts rema
 ETA = (remaining_tokens / live_tok_per_s) + (remaining_steps × live_tool_s)
 ```
 
-### Download only the model you want
+### Download 1 of the 3 models — or install all 3
 
-The Hugging Face repo hosts ~7 GB of total `.pth` checkpoints (`rwkv-0.4b.pth`, `rwkv-1.5b.pth`, and `rwkv-1.5b-ep1.pth`), **but Lynxpace never downloads all of them**. Each command fetches only the single file for the model you pick:
+On first live launch, Lynxpace asks you to choose one of the three `lynxhorizon-1` models (or install all three together). Picking a single model fetches **only** that model's file:
 
-| Tier | Model | Architecture | Download (single file) | Hardware | Recommendation |
+| Tier | Model | Architecture | Download | Hardware | Recommendation |
 |---|---|---|---|---|---|
 | **`lite`** | `lynxhorizon-1 lite` | `BAAI/bge-small-en-v1.5` + dual-head XGBoost (20/80 quantile) | **~4 MB** (`models/lite.json` + ~130 MB embedder on 1st run) | CPU only (~50 ms) | **Recommended** — lowest overall error, zero GPU needed |
 | `flash` | `lynxhorizon-1 flash` | RWKV-7 0.4B LoRA (`rwkv7-g1d-0.4b`) | **~0.9 GB** (`rwkv-0.4b.pth` only) | GPU (`torch` + `rwkv`) | Optional — heavier GPU cost with higher error than Lite |
 | `pro` | `lynxhorizon-1 pro` | RWKV-7 1.5B LoRA (`rwkv7-g1n-1.5b`) | **~3.1 GB** (`rwkv-1.5b.pth` only) | GPU (`torch` + `rwkv`, ~100× compute) | Optional — best on `early` turns, higher overall error than Lite |
-| `local` | `local-sqlite` | Built-in local SQLite history calibration | **0 MB** | Zero Python | Built-in offline fallback calibrated from your past runs |
 
 ```bash
-# Interactive picker — choose lite, flash, pro, or local
+# Interactive picker — choose lite, flash, pro, or install all 3
 lynxpace setup
 
-# Or install ONE specific model directly (never downloads the others):
+# Or install directly:
 lynxpace models install lite     # CPU only (~4 MB weights, recommended)
-lynxpace models install flash    # Downloads ONLY rwkv-0.4b.pth (~0.9 GB) from notnotnotnoone/lynxhorizon-1
-lynxpace models install pro      # Downloads ONLY rwkv-1.5b.pth (~3.1 GB) from notnotnotnoone/lynxhorizon-1
+lynxpace models install flash    # Downloads ONLY rwkv-0.4b.pth (~0.9 GB)
+lynxpace models install pro      # Downloads ONLY rwkv-1.5b.pth (~3.1 GB)
+lynxpace models install all      # Downloads all 3 models (~4.0 GB total, sets lite active)
 
 # Optional: download the epoch-1 Pro checkpoint instead of epoch-2
 lynxpace models install pro --file rwkv-1.5b-ep1.pth
 
 # View full benchmarks, switch active model, or delete an optional .pth file
 lynxpace models
-lynxpace models use lite         # lite | flash | pro | local
+lynxpace models use lite         # lite | flash | pro
 lynxpace models remove pro       # deletes models/rwkv-1.5b.pth to reclaim ~3.1 GB
 ```
 
@@ -158,16 +158,16 @@ On first launch, Lynxpace backfills up to 50 recent sessions per detected tool i
 
 ```text
 lynxpace [watch] [options]
-lynxpace setup [lite|flash|pro|local] [--hf-repo <repo>] [--file <filename>] [--weights <path>]
-lynxpace models [list | install <tier> | use <tier> | remove <tier>]
+lynxpace setup [lite|flash|pro|all] [--hf-repo <repo>] [--file <filename>] [--weights <path>]
+lynxpace models [list | install <tier|all> | use <tier> | remove <tier>]
 
 Options:
-  --demo                     Replay live simulated sessions across all 5 AI tools
+  --demo                     Replay live simulated sessions across all 5 AI tools (no download)
   -p, --port <n>             Port for the local web dashboard (default: 4310)
   --open                     Automatically open the web dashboard in your browser
   --mute                     Mute completion and waiting chimes
   --no-hud                   Disable the interactive TUI and only serve the web dashboard
-  --eta-mode <mode>          auto, lite (recommended), flash (rwkv-0.4b), pro (rwkv-1.5b), local, or mock
+  --eta-mode <mode>          auto, lite (recommended), flash (rwkv-0.4b), pro (rwkv-1.5b), or mock
   --predict-script <path>    Custom path to agent-eta predict.py
 ```
 

@@ -172,7 +172,8 @@ describe('Terminal HUD renderer', () => {
     assert.ok(modelsTab.includes('lynxhorizon-1 lite'));
     assert.ok(modelsTab.includes('lynxhorizon-1 flash'));
     assert.ok(modelsTab.includes('lynxhorizon-1 pro'));
-    assert.ok(modelsTab.includes('local-sqlite'));
+    assert.ok(modelsTab.includes('Install all three'));
+    assert.ok(!modelsTab.includes('local-sqlite'));
     assert.ok(modelsTab.includes('23.8s'));
     assert.ok(modelsTab.includes('93.1s'));
     for (const line of modelsTab.split('\n')) {
