@@ -50,7 +50,7 @@ export function App() {
       <div className="backdrop-stage" aria-hidden="true">
         <div className="backdrop-stage__glow" />
         <img
-          src="/logo-transparent.png"
+          src="/logo.svg"
           alt=""
           className="backdrop-stage__watermark"
         />
@@ -62,8 +62,8 @@ export function App() {
           <div className="topbar__brand">
             <span className="brand-emblem">
               <img
-                src="/logo-transparent.png"
-                alt="Lynxpace mascot"
+                src="/logo.svg"
+                alt="Lynxpace logo"
                 className="brand-logo"
                 width={26}
                 height={26}

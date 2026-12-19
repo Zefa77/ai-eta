@@ -10,9 +10,16 @@ import {
   MockEtaProvider,
   SubprocessEtaProvider,
   createEtaProvider,
+  formatModelDisplayName,
+  normalizeAgentEtaMode,
   parseEtaPredictionLine,
   scoreRunAccuracy,
 } from '../src/engine/etaProvider.js';
+import {
+  getModelStatuses,
+  loadModelConfig,
+  setActiveModel,
+} from '../src/models/manager.js';
 import { SessionTracker } from '../src/engine/sessionTracker.js';
 import type { EtaPrediction } from '../src/types.js';
 
@@ -100,6 +107,38 @@ describe('MockEtaProvider & parseEtaPredictionLine', () => {
     const bad = parseEtaPredictionLine('not-json', 'rwkv-1.5b');
     assert.equal(bad.prediction, null);
     assert.ok(bad.error !== null);
+
+    // Parses all agent-eta status labels (including multi-word statuses) and speed_note
+    for (const status of ['fixing errors', 'tests failing', 'wrapping_up', 'delegating', 'working']) {
+      const res = parseEtaPredictionLine(
+        JSON.stringify({
+          eta_seconds: 42,
+          eta_range: [20, 80],
+          remaining_tokens: 1200,
+          remaining_steps: 3,
+          est_cost_usd: 0.03,
+          status,
+          reason: `status check: ${status}`,
+          delta_seconds: 0,
+          live_tok_per_s: 50.2,
+          live_tool_s: 4.5,
+          mode: 'lite',
+          speed_note: '1.8x faster on Haiku',
+        }),
+        'lite'
+      );
+      assert.equal(res.error, null);
+      assert.equal(res.prediction?.status, status);
+      assert.equal(res.prediction?.speed_note, '1.8x faster on Haiku');
+    }
+
+    // Friendly tier aliases map to exact agent-eta predict.py --mode values
+    assert.equal(normalizeAgentEtaMode('lite'), 'lite');
+    assert.equal(normalizeAgentEtaMode('flash'), 'rwkv-0.4b');
+    assert.equal(normalizeAgentEtaMode('pro'), 'rwkv-1.5b');
+    assert.equal(formatModelDisplayName('lite'), 'lynxhorizon-1 lite');
+    assert.equal(formatModelDisplayName('rwkv-0.4b'), 'lynxhorizon-1 flash');
+    assert.equal(formatModelDisplayName('rwkv-1.5b'), 'lynxhorizon-1 pro');
   });
 });
 
@@ -419,17 +458,33 @@ describe('LocalBaselineEtaProvider & createEtaProvider auto-detection', () => {
     }
   });
 
-  it('defaults to LocalBaselineEtaProvider in auto mode when predict.py is absent, and SubprocessEtaProvider when present', () => {
+  it('defaults to LocalBaselineEtaProvider in auto mode when predict.py is absent, and SubprocessEtaProvider (lite) when present', () => {
     const store = new SqliteEtaStore(':memory:');
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lynxpace-auto-'));
+    const prevHome = process.env.LYNXPACE_HOME;
+    process.env.LYNXPACE_HOME = path.join(tmpDir, 'home');
     try {
       const localProvider = createEtaProvider({ cwd: tmpDir, store });
       assert.equal(localProvider.mode, 'local-sqlite');
 
       fs.writeFileSync(path.join(tmpDir, 'predict.py'), '# dummy\n', 'utf8');
       const neuralProvider = createEtaProvider({ cwd: tmpDir, store });
-      assert.equal(neuralProvider.mode, 'rwkv-1.5b');
+      assert.equal(neuralProvider.mode, 'lite');
+
+      // Model config persists active selection cleanly
+      setActiveModel('pro');
+      assert.equal(loadModelConfig().activeModel, 'pro');
+      const proProvider = createEtaProvider({ cwd: tmpDir, store });
+      assert.equal(proProvider.mode, 'rwkv-1.5b');
+
+      const statuses = getModelStatuses();
+      assert.equal(statuses.length, 3);
+      assert.equal(statuses[0].id, 'lite');
+      assert.equal(statuses[0].recommended, true);
+      assert.equal(statuses[2].active, true);
     } finally {
+      if (prevHome === undefined) delete process.env.LYNXPACE_HOME;
+      else process.env.LYNXPACE_HOME = prevHome;
       store.close();
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lynxpace — AI Coding Agent Flight Tracker &amp; ETA Speedometer</title>
-  <meta name="description" content="100% local flight tracker powered by LinkHorizon-1 — our custom fine-tuned RWKV-7 (1.5B & 0.4B) linear-RNN model trained on 46.5 MB of multi-agent coding traces to forecast remaining tokens, steps, cost, and ETA." />
+  <meta name="description" content="100% local interactive TUI &amp; flight tracker powered by agent-eta (lynxhorizon-1 lite, flash &amp; pro) — forecasting remaining tokens, steps, cost, and ETA for AI coding agents." />
 
   <link rel="icon" href="assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
@@ -22,7 +22,7 @@
     <div class="header-pill">
       <a href="#top" class="brand-lockup" aria-label="Lynxpace Home">
         <span class="brand-emblem">
-          <img src="assets/logo-transparent.png" alt="Lynxpace mascot" class="brand-logo" width="26" height="26" />
+          <img src="assets/logo.svg" alt="Lynxpace logo" class="brand-logo" width="26" height="26" />
         </span>
         <span class="brand-wordmark">
           <span class="brand-wordmark__main">LYNX</span><span class="brand-wordmark__accent">PACE</span>
@@ -119,8 +119,8 @@
       <!-- 1. Centered, Enlarged Model Showcase Stage (No nested-card clutter) -->
       <div class="model-stage" data-reveal>
         <div class="model-stage__head">
-          <h3 class="model-stage__name">LinkHorizon-1</h3>
-          <span class="model-stage__meta">Custom Fine-Tuned RWKV-7 (x070) · 1.5B &amp; 0.4B · 100% Local</span>
+          <h3 class="model-stage__name">lynxhorizon-1</h3>
+          <span class="model-stage__meta">Powered by agent-eta · Lite (CPU Recommended) · Optional Flash &amp; Pro</span>
         </div>
 
         <div class="model-stage__diagram" aria-hidden="true">
@@ -155,12 +155,12 @@
             <path d="M432 78 H464" stroke="url(#lh-flow-grad)" stroke-width="2" stroke-linecap="round"/>
             <path d="M458 72 L465 78 L458 84" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
-            <!-- Step 3: LinkHorizon-1 RWKV-7 -->
+            <!-- Step 3: lynxhorizon-1 -->
             <rect x="470" y="18" width="198" height="120" rx="16" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.6"/>
-            <text x="569" y="46" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">CUSTOM FOUNDATION</text>
-            <text x="569" y="73" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="17" font-weight="700">LinkHorizon-1</text>
-            <text x="569" y="95" text-anchor="middle" fill="#e0f2fe" font-family="JetBrains Mono, monospace" font-size="9.5">RWKV-7 (x070) · 1.5B / 0.4B</text>
-            <text x="569" y="113" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono, monospace" font-size="9.5">O(1) state cache + live tok/s</text>
+            <text x="569" y="46" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">AGENT-ETA ENGINE</text>
+            <text x="569" y="73" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="17" font-weight="700">lynxhorizon-1</text>
+            <text x="569" y="95" text-anchor="middle" fill="#e0f2fe" font-family="JetBrains Mono, monospace" font-size="9.5">Lite (CPU) · Flash · Pro</text>
+            <text x="569" y="113" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono, monospace" font-size="9.5">23.8s median · live tok/s</text>
 
             <!-- Arrow 3 -->
             <path d="M674 78 H706" stroke="url(#lh-flow-grad)" stroke-width="2" stroke-linecap="round"/>
@@ -179,22 +179,22 @@
           <code>ETA = (remaining_tokens / live_tok_per_s) + (remaining_steps × live_tool_s)</code>
         </div>
 
-        <div class="model-specs tabular-nums" aria-label="LinkHorizon-1 model training specifications">
+        <div class="model-specs tabular-nums" aria-label="lynxhorizon-1 model specifications">
           <div class="model-spec">
-            <span class="model-spec__label">Base Backbone</span>
-            <strong class="model-spec__val">RWKV-7 <small>(x070 · 24L)</small></strong>
+            <span class="model-spec__label">Recommended Default</span>
+            <strong class="model-spec__val">Lite <small>(BGE + XGBoost · CPU)</small></strong>
           </div>
           <div class="model-spec">
-            <span class="model-spec__label">Trained Weights</span>
-            <strong class="model-spec__val">1.5B <small>(2048d)</small> · 0.4B <small>(1024d)</small></strong>
+            <span class="model-spec__label">Median ETA Error</span>
+            <strong class="model-spec__val">23.8s <small>(5,104 held-out)</small></strong>
           </div>
           <div class="model-spec">
-            <span class="model-spec__label">Trace Corpus</span>
-            <strong class="model-spec__val">46.5 MB <small>multi-agent SFT</small></strong>
+            <span class="model-spec__label">Optional Neural Tiers</span>
+            <strong class="model-spec__val">Flash <small>(0.4B)</small> · Pro <small>(1.5B)</small></strong>
           </div>
           <div class="model-spec">
-            <span class="model-spec__label">Fine-Tuning</span>
-            <strong class="model-spec__val">Rank-16 LoRA <small>(α=64, bf16)</small></strong>
+            <span class="model-spec__label">Zero-Python Fallback</span>
+            <strong class="model-spec__val">local-sqlite <small>(built-in)</small></strong>
           </div>
         </div>
       </div>
@@ -220,7 +220,7 @@
               <text x="488" y="61" text-anchor="middle" fill="#a7f3d0" font-family="JetBrains Mono, monospace" font-size="10">1.5B &amp; 0.4B</text>
             </svg>
           </div>
-          <p class="pillar-chapter__copy">Fine-tuned from <code>rwkv7-g1n-1.5b</code> (8192 ctx) and <code>rwkv7-g1d-0.4b</code> (4096 ctx) with RWKV-PEFT Rank-16 LoRA (<code>bf16</code>, DeepSpeed Stage 1 on L4/A100) over 46.5 MB of multi-agent execution traces using logarithmic token bucketing, then merged into standalone local <code>.pth</code> weights.</p>
+          <p class="pillar-chapter__copy">Powered by <a href="https://github.com/notnotnotnoone/agent-eta" target="_blank" rel="noopener"><code>notnotnotnoone/agent-eta</code></a>: <strong>lynxhorizon-1 lite</strong> (<code>bge-small</code> + dual-head XGBoost) runs instantly on laptop CPU and achieves the lowest overall error (23.8s median). Optional RWKV-7 <code>flash</code> (0.4B) and <code>pro</code> (1.5B) LoRA weights are also supported for GPU experimentation.</p>
         </article>
 
         <article class="pillar-chapter" data-reveal>
@@ -239,7 +239,7 @@
               <text x="436" y="63" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono, monospace" font-size="10">IMMUNE TO 2–4× API DRIFT</text>
             </svg>
           </div>
-          <p class="pillar-chapter__copy">Wall-clock latency swings 2–4× with API load, so LinkHorizon-1 never guesses raw seconds. It predicts intrinsic remaining tokens and tool steps, subtracts bounded test/build waits (<code>dt ≤ 300s</code>), and divides by live session throughput blended with per-repo Bayesian priors.</p>
+          <p class="pillar-chapter__copy">Wall-clock latency swings 2–4× with API load, so lynxhorizon-1 never guesses raw seconds. It predicts intrinsic remaining tokens and tool steps, subtracts bounded test/build waits (<code>dt ≤ 300s</code>), and divides by live session throughput blended with per-repo Bayesian priors.</p>
         </article>
 
         <article class="pillar-chapter" data-reveal>
@@ -308,13 +308,13 @@
           </div>
         </article>
 
-        <!-- Bento 2: LinkHorizon-1 Live Neural Telemetry -->
+        <!-- Bento 2: lynxhorizon-1 Live Neural Telemetry -->
         <article class="bento-card" data-reveal data-reveal-delay="70">
           <div class="bento-head">
-            <h3 class="bento-title">LinkHorizon-1 Live Forecast</h3>
-            <span class="bento-tag">RWKV-7 · JSON STREAM</span>
+            <h3 class="bento-title">lynxhorizon-1 Live Forecast</h3>
+            <span class="bento-tag">AGENT-ETA · JSON STREAM</span>
           </div>
-          <p class="bento-copy">Every 1–2s, LinkHorizon-1 reads only newly appended trace lines to emit remaining work, live throughput, cost, and a plain-English reason.</p>
+          <p class="bento-copy">Every 1–2s, lynxhorizon-1 reads only newly appended trace lines to emit remaining work, live throughput, cost, and a plain-English reason.</p>
 
           <div class="xp-metrics tabular-nums">
             <div class="xp-metric">
@@ -394,9 +394,9 @@
         <article class="bento-card bento-card--wide" data-reveal data-reveal-delay="180">
           <div class="bento-head">
             <h3 class="bento-title">Tool × Model Throughput &amp; Calibration</h3>
-            <span class="bento-tag">LINKHORIZON-1 · LOCAL SQLITE</span>
+            <span class="bento-tag">LYNXHORIZON-1 · LOCAL SQLITE</span>
           </div>
-          <p class="bento-copy">Completed turns are logged locally in SQLite to calibrate per-repo tool latency priors and score LinkHorizon-1’s initial <code>[low, high]</code> forecast window.</p>
+          <p class="bento-copy">Completed turns are logged locally in SQLite to calibrate per-repo tool latency priors and score lynxhorizon-1’s initial <code>[low, high]</code> forecast window.</p>
 
           <div class="leader-table" role="table" aria-label="Tool and model throughput table">
             <div class="leader-row leader-row--head" role="row">
@@ -536,7 +536,7 @@
     <footer class="site-footer">
       <div class="footer-inner">
         <a href="#top" class="brand-lockup brand-lockup--sm">
-          <img src="assets/logo-transparent.png" alt="Lynxpace" width="22" height="22" />
+          <img src="assets/logo.svg" alt="Lynxpace" width="22" height="22" />
           <span class="brand-wordmark">
             <span class="brand-wordmark__main">LYNX</span><span class="brand-wordmark__accent">PACE</span>
           </span>

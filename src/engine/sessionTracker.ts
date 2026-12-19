@@ -60,8 +60,8 @@ export interface TrackerNotification {
 export class SessionTracker {
   private readonly store: EtaStore;
   private readonly mode: 'live' | 'demo';
-  private readonly etaProvider: EtaProvider;
-  private readonly unsubscribeProvider: () => void;
+  private etaProvider: EtaProvider;
+  private unsubscribeProvider: () => void;
   private readonly sessions = new Map<string, LiveTurnState>();
   private readonly listeners = new Set<(event: TrackerNotification) => void>();
   private readonly detectedTools = new Set<ToolId>();
@@ -98,6 +98,23 @@ export class SessionTracker {
 
   getEtaProvider(): EtaProvider {
     return this.etaProvider;
+  }
+
+  async setEtaProvider(nextProvider: EtaProvider): Promise<void> {
+    const prev = this.etaProvider;
+    this.unsubscribeProvider();
+    this.etaProvider = nextProvider;
+    this.unsubscribeProvider = this.etaProvider.onPrediction((sessionKey, prediction) => {
+      this.applyPrediction(sessionKey, prediction, this.activeClockHintMs ?? Date.now());
+    });
+    this.etaProvider.start();
+    await prev.stop();
+    const now = Date.now();
+    for (const [key, state] of this.sessions.entries()) {
+      if (!state.isDone) {
+        this.pollProvider(key, state, now);
+      }
+    }
   }
 
   dispose(): void {

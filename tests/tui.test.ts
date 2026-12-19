@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderHudFrame } from '../src/tui/renderer.js';
+import { renderHudFrame, type TuiViewState } from '../src/tui/renderer.js';
+import { getModelStatuses } from '../src/models/manager.js';
 import type { DashboardSnapshot } from '../src/types.js';
 
 function stripAnsi(s: string): string {
@@ -136,5 +137,55 @@ describe('Terminal HUD renderer', () => {
       renderHudFrame(makeSnapshot({ sessions: [], activeCount: 0, allDoneByIso: null }), 60, 'http://localhost:4310', 26)
     );
     assert.ok(empty.includes('Watching local AI coding sessions'));
+  });
+
+  it('renders interactive Live inspector, History, and Models tabs cleanly aligned', () => {
+    const baseState: TuiViewState = {
+      activeTab: 'live',
+      selectedSessionIdx: 0,
+      inspectSession: true,
+      selectedHistoryIdx: 0,
+      selectedModelIdx: 0,
+      models: getModelStatuses(),
+      activeModelSetting: 'lite',
+      activeEtaMode: 'lite',
+      modelBusy: false,
+      statusBanner: null,
+    };
+
+    const liveInspect = stripAnsi(
+      renderHudFrame(makeSnapshot(), 110, 'http://localhost:4310', 30, baseState)
+    );
+    assert.ok(liveInspect.includes('[1] Live'));
+    assert.ok(liveInspect.includes('INSPECTING:'));
+    assert.ok(liveInspect.includes('lynxhorizon-1 lite'));
+    for (const line of liveInspect.split('\n')) {
+      assert.equal(line.length, 110);
+    }
+
+    const modelsTab = stripAnsi(
+      renderHudFrame(makeSnapshot(), 110, 'http://localhost:4310', 30, {
+        ...baseState,
+        activeTab: 'models',
+      })
+    );
+    assert.ok(modelsTab.includes('lynxhorizon-1 lite'));
+    assert.ok(modelsTab.includes('lynxhorizon-1 flash'));
+    assert.ok(modelsTab.includes('lynxhorizon-1 pro'));
+    assert.ok(modelsTab.includes('local-sqlite'));
+    for (const line of modelsTab.split('\n')) {
+      assert.equal(line.length, 110);
+    }
+
+    const historyTab = stripAnsi(
+      renderHudFrame(makeSnapshot(), 110, 'http://localhost:4310', 30, {
+        ...baseState,
+        activeTab: 'history',
+      })
+    );
+    assert.ok(historyTab.includes('[2] History'));
+    for (const line of historyTab.split('\n')) {
+      assert.equal(line.length, 110);
+    }
   });
 });

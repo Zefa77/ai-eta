@@ -248,11 +248,11 @@ void main(void) {
 
   initHeroKineticHeadline();
 
-  // 3. Live Multi-Agent Tracker Bento (matches src/tui/renderer.ts + LinkHorizon-1 schema)
+  // 3. Live Multi-Agent Tracker Bento (matches src/tui/renderer.ts + agent-eta schema)
   const mockSessions = [
     {
       tool: 'Antigravity',
-      chat: 'Wire LinkHorizon-1 EtaProvider',
+      chat: 'Wire agent-eta lite provider',
       model: 'gemini-4-neon-medium',
       etaStatus: 'editing',
       etaReason: 'editing implementation, checks pending',

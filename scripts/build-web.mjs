@@ -34,6 +34,7 @@ await fs.writeFile(path.join(outDir, 'index.html'), builtHtml, 'utf8');
 
 const assetsDir = path.join(rootDir, 'assets');
 for (const assetName of [
+  'logo.svg',
   'logo-transparent.png',
   'logo-dark.png',
   'favicon.png',

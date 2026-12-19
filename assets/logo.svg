@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Lynxpace logo">
+  <defs>
+    <linearGradient id="bgBadge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B323D"/>
+      <stop offset="55%" stop-color="#1A2029"/>
+      <stop offset="100%" stop-color="#11151B"/>
+    </linearGradient>
+    <linearGradient id="rimGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A5E6FF" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#60CDFC" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#3898D4" stop-opacity="0.6"/>
+    </linearGradient>
+    <linearGradient id="furGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#E2E7EE"/>
+      <stop offset="55%" stop-color="#B8C2CE"/>
+      <stop offset="100%" stop-color="#8B96A4"/>
+    </linearGradient>
+    <linearGradient id="furShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#76818F"/>
+      <stop offset="100%" stop-color="#535D69"/>
+    </linearGradient>
+    <linearGradient id="visorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1B222C"/>
+      <stop offset="100%" stop-color="#0B0E14"/>
+    </linearGradient>
+    <linearGradient id="iceGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#60CDFC"/>
+      <stop offset="100%" stop-color="#C8F2FF"/>
+    </linearGradient>
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Crisp rounded obsidian emblem -->
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#bgBadge)" stroke="url(#rimGlow)" stroke-width="3"/>
+
+  <!-- Subtle inner snow-country highlight arc -->
+  <path d="M52 24 H204 C222 24 232 34 232 52 V76 C182 54 114 48 24 72 V52 C24 34 34 24 52 24 Z" fill="#FFFFFF" opacity="0.04"/>
+
+  <!-- Lynx ears + signature ear tufts -->
+  <!-- Left ear -->
+  <path d="M74 106 L62 56 L104 82 Z" fill="url(#furGrad)"/>
+  <path d="M76 96 L69 66 L96 84 Z" fill="#46505C"/>
+  <!-- Left ear tuft -->
+  <path d="M62 56 L53 38 L66 47 L63 35 L72 52 Z" fill="#E8EEF5"/>
+
+  <!-- Right ear -->
+  <path d="M182 106 L194 56 L152 82 Z" fill="url(#furGrad)"/>
+  <path d="M180 96 L187 66 L160 84 Z" fill="#46505C"/>
+  <!-- Right ear tuft -->
+  <path d="M194 56 L203 38 L190 47 L193 35 L184 52 Z" fill="#E8EEF5"/>
+
+  <!-- Lynx head & cheek ruffs (clean geometric silhouette) -->
+  <path d="M128 74
+           C154 74 176 86 186 108
+           L202 138
+           L184 146
+           L192 164
+           L164 174
+           C152 192 141 200 128 200
+           C115 200 104 192 92 174
+           L64 164
+           L72 146
+           L54 138
+           L70 108
+           C80 86 102 74 128 74 Z"
+        fill="url(#furGrad)"/>
+
+  <!-- Subtle brow stripes -->
+  <path d="M128 79 L123 96 L133 96 Z" fill="url(#furShade)" opacity="0.7"/>
+  <path d="M107 83 L105 97 L114 95 Z" fill="url(#furShade)" opacity="0.55"/>
+  <path d="M149 83 L151 97 L142 95 Z" fill="url(#furShade)" opacity="0.55"/>
+
+  <!-- Lower muzzle & chin highlight -->
+  <path d="M100 156 C108 148 148 148 156 156 C154 178 142 194 128 194 C114 194 102 178 100 156 Z" fill="#EEF3F8"/>
+  <!-- Crisp lynx nose & subtle confident smile -->
+  <path d="M119 158 L137 158 L128 168 Z" fill="#181D25"/>
+  <path d="M128 168 V174 M114 174 Q121 180 128 174 Q135 180 142 174" fill="none" stroke="#181D25" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Sleek obsidian HUD flight visor -->
+  <path d="M58 112
+           C58 106 63 102 70 102
+           H186
+           C193 102 198 106 198 112
+           L192 144
+           C190 151 184 155 176 155
+           H80
+           C72 155 66 151 64 144 Z"
+        fill="url(#visorGrad)" stroke="#60CDFC" stroke-width="2.6" stroke-opacity="0.85"/>
+
+  <!-- Visor top specular reflection -->
+  <path d="M72 108 H184 L181 114 H75 Z" fill="#A5E6FF" opacity="0.16"/>
+
+  <!-- Signature >> pace chevrons on left side of visor -->
+  <g filter="url(#softGlow)" fill="none" stroke="url(#iceGlow)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M74 119 L84 128.5 L74 138"/>
+    <path d="M87 119 L97 128.5 L87 138"/>
+  </g>
+
+  <!-- Glowing lynx eyes inside visor -->
+  <g filter="url(#softGlow)">
+    <!-- Left eye -->
+    <path d="M108 128 C113 119 124 119 130 127 C124 137 113 137 108 128 Z" fill="#FFF3C4"/>
+    <ellipse cx="120" cy="128" rx="3.2" ry="7.2" fill="#12161D"/>
+    <circle cx="117.5" cy="124.5" r="1.8" fill="#FFFFFF"/>
+
+    <!-- Right eye -->
+    <path d="M146 127 C152 119 163 119 168 128 C163 137 152 137 146 127 Z" fill="#FFF3C4"/>
+    <ellipse cx="156" cy="128" rx="3.2" ry="7.2" fill="#12161D"/>
+    <circle cx="153.5" cy="124.5" r="1.8" fill="#FFFFFF"/>
+  </g>
+</svg>

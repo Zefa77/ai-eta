@@ -1,67 +1,119 @@
 <div align="center">
 
-<img src="assets/logo-transparent.png" alt="Lynxpace mascot" width="88" height="88" />
+<img src="assets/logo.svg" alt="Lynxpace logo" width="96" height="96" />
 
 # Lynxpace
 
-**100% local neural flight tracker & execution-horizon engine for AI coding agents.**
+**100% local interactive TUI & live ETA tracker for AI coding agents.**
 
 [![CI](https://github.com/Zefa77/lynxpace/actions/workflows/ci.yml/badge.svg)](https://github.com/Zefa77/lynxpace/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[Website](https://zefa77.github.io/lynxpace/) · [Quickstart](https://zefa77.github.io/lynxpace/quickstart.html) · [Neural ETA Engine](#neural-execution-horizon-engine) · [Supported Tools](#supported-ai-coding-tools-read-only-local-logs) · [CLI Options](#cli-options)
+[Quick Start](#quick-start) · [Interactive TUI](#interactive-tui) · [ETA Models (agent-eta)](#eta-models-agent-eta) · [Supported Tools](#supported-ai-coding-tools) · [CLI Reference](#cli-reference) · [Website](https://zefa77.github.io/lynxpace/)
 
 </div>
 
 <p align="center">
   <a href="https://zefa77.github.io/lynxpace/">
-    <img src="assets/preview-terminal.svg" alt="Lynxpace Snow Country Terminal HUD powered by LinkHorizon-1" width="100%" />
+    <img src="assets/preview-terminal.svg" alt="Lynxpace Interactive TUI powered by agent-eta (lynxhorizon-1 lite)" width="100%" />
   </a>
 </p>
 
-`Lynxpace` watches your local coding agent transcripts read-only and pairs live telemetry with a custom local neural horizon engine—giving you an ANSI terminal HUD and an Arctic Ice & obsidian web dashboard with real-time remaining tokens, tool steps, cost estimates, uncertainty bands (`[low, high]`), scope-spike detection, phase breakdowns, and tool-by-model speed leaderboards.
+`Lynxpace` watches your local coding agent logs **read-only** and gives you a live interactive terminal UI (plus an optional local web dashboard) with real-time ETA countdowns, `[low–high]` uncertainty bands, remaining tokens/steps, estimated cost, scope-spike alerts, and run history.
+
+Powered by local SQLite history out of the box, with 1-command support for [**agent-eta**](https://github.com/notnotnotnoone/agent-eta) (`lynxhorizon-1`) local ETA models.
 
 ---
 
 ## Quick Start
 
-Preview all 5 AI tools immediately in live replay mode:
+**1. Try the interactive TUI immediately in demo mode** (simulates all 5 AI coding tools):
 
 ```bash
-npx github:Zefa77/lynxpace --demo --open
+npx github:Zefa77/lynxpace --demo
 ```
 
-Watch your real local AI coding sessions:
+**2. Watch your real local AI coding sessions:**
 
 ```bash
-npx github:Zefa77/lynxpace --open
+npx github:Zefa77/lynxpace
 ```
 
-Run with the local neural horizon daemon (`rwkv-1.5b`, `rwkv-0.4b`, or CPU `lite`):
+**3. Install the recommended `lynxhorizon-1 lite` ETA model (CPU-only, ~4 MB weights):**
 
 ```bash
-npx github:Zefa77/lynxpace --open --eta-mode rwkv-1.5b --predict-script path/to/predict.py
+npx github:Zefa77/lynxpace setup
+```
+
+Or press **`3`** inside the TUI to open the **Models** tab and install or switch models interactively.
+
+---
+
+## Interactive TUI
+
+Lynxpace runs in your terminal's alternate screen buffer (leaving your scrollback clean when you exit) with three live views:
+
+- **`[1] Live`** — Active coding sessions, smooth progress bars, ETA + `[low–high]` bands, scope-spike deltas (`+24s` / `-18s`), and an expandable **Session Inspector** (`Enter`) with remaining tokens/steps, live `tok/s`, phase breakdown, and `agent-eta` status diagnostics (`fixing errors`, `tests failing`, `verifying`, `wrapping_up`).
+- **`[2] History`** — Completed runs from your local SQLite store (`~/.lynxpace/history.db`), durations, ETA accuracy badges, and per-run phase breakdowns.
+- **`[3] Models`** — Download, install, and hot-swap `lynxhorizon-1 lite`, `flash`, `pro`, or the zero-Python `local-sqlite` baseline without leaving the terminal.
+
+| Key | Action |
+|---|---|
+| `1` / `2` / `3` or `Tab` / `←` `→` | Switch between **Live**, **History**, and **Models** |
+| `↑` / `↓` or `j` / `k` | Select a session, history run, or model |
+| `Enter` / `Space` | Inspect selected session (Live) or install/activate model (Models) |
+| `D` | Download / install selected model (Models tab) |
+| `O` | Open the local web dashboard in your browser |
+| `M` | Mute / unmute completion & waiting chimes |
+| `Esc` | Close session inspector / return to Live tab |
+| `Q` / `Ctrl+C` | Quit cleanly |
+
+---
+
+## ETA Models (`agent-eta`)
+
+Lynxpace integrates directly with [**notnotnotnoone/agent-eta**](https://github.com/notnotnotnoone/agent-eta) (**`lynxhorizon-1`**), which predicts remaining output tokens and tool steps and converts them to seconds using your session's live speed:
+
+```text
+ETA = (remaining_tokens / live_tok_per_s) + (remaining_steps × live_tool_s)
+```
+
+### Which model should I pick?
+
+Based on [`agent-eta`'s published 5,104-example benchmark](https://github.com/notnotnotnoone/agent-eta#results), **`lite` is recommended for almost everyone**. The larger RWKV models (`flash` and `pro`) require GPU/VRAM and still have higher overall error than `lite`, so they are provided strictly as optional downloads:
+
+| Tier | Model | Hardware | Median ETA Err | Token MAE | Step MAE | Recommendation |
+|---|---|---|---:|---:|---:|---|
+| **`lite`** | `lynxhorizon-1 lite` (BGE-small + XGBoost) | CPU only (~4 MB) | **23.8 s** | **4,028** | **5.74** | **Recommended** — fastest, best overall accuracy, included in `agent-eta` |
+| `flash` | `lynxhorizon-1 flash` (RWKV-7 0.4B LoRA) | GPU (~0.8 GB) | 25.0 s | 4,513 | 8.15 | Optional — heavier compute with worse accuracy than Lite |
+| `pro` | `lynxhorizon-1 pro` (RWKV-7 1.5B LoRA) | GPU (~3.0 GB, ~100× compute) | 27.4 s | 4,073 | 6.57 | Optional — slightly better on early turns, worse overall vs Lite for the VRAM |
+| `local` | `local-sqlite` (built-in) | Zero Python | — | — | — | Built-in offline fallback calibrated from your local history |
+
+### Installing & Switching Models
+
+```bash
+# Install the recommended CPU model (clones notnotnotnoone/agent-eta into ~/.lynxpace/agent-eta)
+lynxpace setup
+
+# List installed models, benchmarks, and active selection
+lynxpace models
+
+# Optional: install Flash or Pro once weights are on Hugging Face (or from a local .pth file)
+lynxpace models install flash --hf-repo <user/repo>
+lynxpace models install pro --weights path/to/rwkv-1.5b.pth
+
+# Switch your default model anytime
+lynxpace models use lite     # recommended
+lynxpace models use flash
+lynxpace models use pro
+lynxpace models use local    # zero-Python SQLite baseline
 ```
 
 ---
 
-## Neural Execution-Horizon Engine
+## Supported AI Coding Tools
 
-Naive progress bars and elapsed-time heuristics fail the moment an agent hits a broken test, expands scope, or runs into API congestion. `Lynxpace` integrates a custom local **RWKV-7 linear-RNN** neural forecasting architecture (`1.5B` and `0.4B` weights, plus an XGBoost + BGE `lite` CPU mode and a deterministic `mock` dev provider) built specifically for live agent traces:
-
-- **Decoupled Work Forecasting (`tokens + steps`, never raw wall-clock guesses):** Wall-clock latency shifts 2–4× across providers and peak API load. The model predicts intrinsic remaining output tokens and remaining tool steps, then converts to seconds using your session's live throughput:
-  ```text
-  ETA = (remaining_tokens / live_tok_per_s) + (remaining_steps × live_tool_s)
-  ```
-- **O(1) Incremental State Prefix Caching:** Polling an agent every second with a standard Transformer incurs quadratic $O(N^2)$ prefill overhead as the trace grows. RWKV-7 folds trace history into a fixed-size recurrent state tensor, so each live poll runs forward compute only on newly appended lines.
-- **Tool-Wait Disentanglement & Bayesian Per-Repo Priors:** Subtracts bounded test/build tool waits from elapsed turn time before computing live `tok/s`, and maintains per-`(model, workspace)` latency priors so cold starts immediately inherit realistic repository timings.
-- **Continuous "Model DNA" Conditioning:** Projects coding models onto continuous capability priors instead of hardcoded IDs, enabling zero-shot generalization when brand-new frontier or open-weight models drop without retraining.
-- **Semantic Trace Compression:** Strips noisy system boilerplate and 800-line file dumps, preserving the opening plan, recent reasoning/narration, and 1-line tool receipts (retaining error tails on failures) so trajectory signals stay sharp.
-- **Hysteresis Smoothing & Scope-Spike Detection:** Keeps steady countdowns calm with a local 1 Hz UI tick synced directly to upstream predictions (zero double-smoothing), while snapping immediately with transient `+24s` / `-18s` delta pills whenever real scope shifts occur.
-
----
-
-## Supported AI Coding Tools (Read-Only Local Logs)
+Lynxpace reads your local session logs strictly **read-only** (never locks or modifies files):
 
 | Tool | Local Log Path |
 |---|---|
@@ -71,53 +123,42 @@ Naive progress bars and elapsed-time heuristics fail the moment an agent hits a 
 | **Gemini CLI** | `~/.gemini/tmp/**/chats/*.jsonl` |
 | **Cursor** | `~/.cursor/projects/**/agent-transcripts/**/*.jsonl` |
 
-On first launch, `Lynxpace` automatically backfills up to the last **50 sessions per detected tool** into a local SQLite database (`~/.lynxpace/history.db`, using Node's built-in `node:sqlite` with a JSON fallback) so history, accuracy tracking, leaderboards, and XP work immediately.
+On first launch, Lynxpace backfills up to 50 recent sessions per detected tool into `~/.lynxpace/history.db` (using Node's built-in `node:sqlite` with a JSON fallback).
 
 ---
 
-## Key Features
-
-- **Live Neural ETA, Uncertainty Bands & Cost:** Real-time `eta_seconds`, `[low, high]` uncertainty range, remaining tokens, remaining steps, live `tok/s`, estimated USD cost (`est_cost_usd`), plain-English trajectory reasoning (`status` + `reason`), and `+Xs` / `-Xs` scope-spike delta pills.
-- **Combined "All Done By" Header:** When 2+ AI agents run concurrently, displays a single combined finish time at the top.
-- **Pause-Aware Timer & Gentle Chime:** Pauses active elapsed time during `waiting_for_user` prompts and plays an optional subtle chime (press `m` or click **Chime** to mute) only on completion or user-input waits.
-- **Pre-Run "How Long Will This Take?" Calculator:** Pick a tool, model, repository, and task size (`Quick <2m`, `Medium 2–10m`, `Long 10m+`) before starting a prompt to see your calibrated local time range.
-- **Where the Minutes Went:** Per-run horizontal phase breakdown across `Thinking • Reading • Coding • Commands`.
-- **Tool × Model Speed Leaderboard:** Compare your tools and models side by side by median duration, pace (`sec / tool call`), and 7-day ETA accuracy, filterable by task size.
-- **AI XP Level & Shareable PNG Stats Card:** Earn XP from active AI coding time and export a clean 1200×630 Arctic Ice & obsidian PNG stats card directly from the dashboard.
-
----
-
-## CLI Options
+## CLI Reference
 
 ```text
 lynxpace [watch] [options]
+lynxpace setup [lite|flash|pro] [--hf-repo <repo>] [--weights <path>]
+lynxpace models [list | install <tier> | use <tier>]
 
 Options:
   --demo                     Replay live simulated sessions across all 5 AI tools
   -p, --port <n>             Port for the local web dashboard (default: 4310)
   --open                     Automatically open the web dashboard in your browser
   --mute                     Mute completion and waiting chimes
-  --no-hud                   Disable the terminal HUD and only serve the web dashboard
-  --eta-mode <mode>          ETA provider mode: auto (LinkHorizon-1 if predict.py found, else local-sqlite), rwkv-1.5b, rwkv-0.4b, lite, local, or mock
-  --predict-script <path>    Path to the local neural inference daemon script (default: predict.py)
+  --no-hud                   Disable the interactive TUI and only serve the web dashboard
+  --eta-mode <mode>          auto, lite (recommended), flash (rwkv-0.4b), pro (rwkv-1.5b), local, or mock
+  --predict-script <path>    Custom path to agent-eta predict.py
 ```
 
-Environment variables `LYNXPACE_ETA_MODE`, `LYNXPACE_PREDICT_SCRIPT`, and `LYNXPACE_PYTHON` are also supported.
+Environment variables: `LYNXPACE_ETA_MODE`, `LYNXPACE_PREDICT_SCRIPT`, `LYNXPACE_PYTHON`, `LYNXPACE_HF_REPO`, `LYNXPACE_HOME`.
 
 ---
 
-## Privacy & Architecture
+## Privacy & Development
 
-- **100% local:** Zero external API calls, zero telemetry, zero accounts, zero extra cloud token costs.
-- **Strictly read-only:** Never locks or modifies any AI tool's `.jsonl` transcript files.
-- **Built for Node 22+:** Uses Node's built-in `node:sqlite`, `node:test`, and `esbuild-wasm` with zero unsigned native `.node` binaries.
-
-## Development
+- **100% local:** Zero external API calls, zero telemetry, zero accounts.
+- **Node 22+:** Uses built-in `node:sqlite`, `node:test`, and `esbuild-wasm`.
 
 ```bash
 npm install
 npm run typecheck
 npm test
 npm run build
-node dist/cli.js --demo --open
+node dist/cli.js --demo
 ```
+
+Built to pair with [**notnotnotnoone/agent-eta**](https://github.com/notnotnotnoone/agent-eta) (`lynxhorizon-1`). Licensed under [MIT](LICENSE).

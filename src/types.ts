@@ -101,6 +101,11 @@ export type EtaProviderStatus =
   | 'reading'
   | 'editing'
   | 'verifying'
+  | 'fixing errors'
+  | 'tests failing'
+  | 'wrapping_up'
+  | 'delegating'
+  | 'working'
   | 'done';
 
 export interface EtaPrediction {

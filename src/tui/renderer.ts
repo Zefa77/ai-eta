@@ -1,13 +1,38 @@
-import type { ActiveSessionView, DashboardSnapshot } from '../types.js';
+import { formatModelDisplayName } from '../engine/etaProvider.js';
+import {
+  AGENT_ETA_REPO_WEB,
+  type ActiveModelSetting,
+  type ModelStatusView,
+} from '../models/manager.js';
+import type {
+  ActiveSessionView,
+  CompletedRunRecord,
+  DashboardSnapshot,
+} from '../types.js';
 import { LYNX_BACKDROP_CHARS, LYNX_BACKDROP_TONES } from './lynxBackdrop.js';
+
+export type TuiTab = 'live' | 'history' | 'models';
+
+export interface TuiViewState {
+  activeTab: TuiTab;
+  selectedSessionIdx: number;
+  inspectSession: boolean;
+  selectedHistoryIdx: number;
+  selectedModelIdx: number;
+  models: ModelStatusView[];
+  activeModelSetting: ActiveModelSetting;
+  activeEtaMode: string;
+  modelBusy: boolean;
+  statusBanner: string | null;
+}
 
 const RESET = '\x1b[0m';
 const BOLD = '\x1b[1m';
 
-// Snow Country palette (inspired by #D6DADF -> #C7CDD4 -> #99A2AC -> #596068 -> #252A32)
+// Snow Country palette (#D6DADF -> #C7CDD4 -> #99A2AC -> #596068 -> #252A32)
 const FG_WHITE = '\x1b[38;2;246;248;251m';
-const FG_SECONDARY = '\x1b[38;2;214;218;223m'; // #D6DADF
-const FG_MUTED = '\x1b[38;2;153;162;172m';     // #99A2AC
+const FG_SECONDARY = '\x1b[38;2;214;218;223m';
+const FG_MUTED = '\x1b[38;2;153;162;172m';
 const FG_HAIRLINE = '\x1b[38;2;118;126;136m';
 const FG_ICE_BRIGHT = '\x1b[38;2;165;230;255m';
 const FG_ICE_CORE = '\x1b[38;2;96;205;252m';
@@ -15,26 +40,24 @@ const FG_ROSE = '\x1b[38;2;251;113;133m';
 const FG_ROSE_SOFT = '\x1b[38;2;253;164;175m';
 const FG_AMBER = '\x1b[38;2;251;191;36m';
 const FG_EMERALD = '\x1b[38;2;74;222;128m';
-const FG_TRACK = '\x1b[38;2;89;96;104m';       // #596068
+const FG_TRACK = '\x1b[38;2;89;96;104m';
 
-// Smooth vertical background gradient stops: Snow Country misty slate (#596068) -> deep obsidian (#252A32 -> #181C22)
 const BG_GRADIENT_STOPS: ReadonlyArray<[number, number, number]> = [
-  [89, 96, 104],   // 0%   #596068
-  [68, 74, 82],    // 25%  mid mist-slate
-  [50, 56, 65],    // 50%  cool slate
-  [37, 42, 50],    // 75%  #252A32
-  [24, 28, 34],    // 100% deep winter obsidian
+  [89, 96, 104],
+  [68, 74, 82],
+  [50, 56, 65],
+  [37, 42, 50],
+  [24, 28, 34],
 ];
 
-// Frosted Snow Country Lynx watermark gradient stops (#D6DADF -> #C7CDD4 -> #99A2AC -> #596068)
 const LYNX_GRADIENT_STOPS: ReadonlyArray<[number, number, number]> = [
-  [184, 191, 200], // top ears (softened #C7CDD4)
-  [153, 162, 172], // head/visor (#99A2AC)
-  [120, 128, 138], // torso
-  [92, 100, 110],  // paws (#596068)
+  [184, 191, 200],
+  [153, 162, 172],
+  [120, 128, 138],
+  [92, 100, 110],
 ];
 
-const FG_WATERMARK_GLOW = '\x1b[38;2;214;218;223m'; // #D6DADF frosted glint on eyes & >> chevrons
+const FG_WATERMARK_GLOW = '\x1b[38;2;214;218;223m';
 
 const ICE_STOPS = [
   '\x1b[38;2;56;152;212m',
@@ -97,6 +120,25 @@ function truncatePlain(text: string, maxLen: number): string {
   if (maxLen <= 1) return '';
   if (text.length <= maxLen) return text;
   return `${text.slice(0, Math.max(1, maxLen - 1))}…`;
+}
+
+function wrapPlain(text: string, maxLen: number): string[] {
+  if (maxLen <= 4) return [truncatePlain(text, Math.max(2, maxLen))];
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let cur = '';
+  for (const word of words) {
+    if (!cur) {
+      cur = word.length > maxLen ? truncatePlain(word, maxLen) : word;
+    } else if (cur.length + 1 + word.length <= maxLen) {
+      cur = `${cur} ${word}`;
+    } else {
+      lines.push(cur);
+      cur = word.length > maxLen ? truncatePlain(word, maxLen) : word;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines.length > 0 ? lines : [''];
 }
 
 function padRightVisible(text: string, width: number): string {
@@ -168,7 +210,6 @@ function compositeZoneCells(
   const wmWidth = wmChars.length;
   const startCol = Math.floor((zoneWidth - wmWidth) / 2);
 
-  // Snapshot original foreground occupancy BEFORE painting watermark
   const origBusy = cells.map((c) => c.ch !== ' ');
   const isProtected = (col: number): boolean => {
     if (origBusy[col]) return true;
@@ -263,7 +304,22 @@ function renderSmoothBar(
   return out;
 }
 
-function renderCompactSession(s: ActiveSessionView, colWidth: number): string[] {
+function statusBadgeColor(status: ActiveSessionView['etaStatus']): string {
+  if (status === 'fixing errors' || status === 'tests failing') return FG_ROSE_SOFT;
+  if (status === 'done' || status === 'wrapping_up') return FG_EMERALD;
+  if (status === 'verifying') return FG_AMBER;
+  return FG_ICE_CORE;
+}
+
+function renderCompactSession(
+  s: ActiveSessionView,
+  colWidth: number,
+  selected: boolean,
+  interactive: boolean
+): string[] {
+  const prefix = interactive ? (selected ? `${FG_ICE_BRIGHT}${BOLD}▸ ${RESET}` : '  ') : '';
+  const innerWidth = interactive ? Math.max(24, colWidth - 2) : colWidth;
+
   const pct = `${Math.round(s.progressPct)}%`;
   const pctColor =
     s.status === 'done'
@@ -275,14 +331,15 @@ function renderCompactSession(s: ActiveSessionView, colWidth: number): string[] 
           : FG_ICE_BRIGHT;
 
   const pctRight = `${BOLD}${pctColor}${pct}${RESET}`;
-  const maxTitleLeft = Math.max(16, colWidth - visibleLen(pctRight) - 3);
+  const maxTitleLeft = Math.max(14, innerWidth - visibleLen(pctRight) - 3);
   const titlePlain = `${s.toolDisplayName} · ${s.chatName}`;
+  const nameColor = selected ? FG_ICE_BRIGHT : FG_WHITE;
   const leftTitle =
     titlePlain.length <= maxTitleLeft
-      ? `${BOLD}${FG_WHITE}${s.toolDisplayName}${RESET} ${FG_MUTED}·${RESET} ${FG_SECONDARY}${s.chatName}${RESET}`
-      : `${BOLD}${FG_WHITE}${s.toolDisplayName}${RESET} ${FG_MUTED}·${RESET} ${FG_SECONDARY}${truncatePlain(s.chatName, Math.max(8, maxTitleLeft - s.toolDisplayName.length - 3))}${RESET}`;
+      ? `${BOLD}${nameColor}${s.toolDisplayName}${RESET} ${FG_MUTED}·${RESET} ${FG_SECONDARY}${s.chatName}${RESET}`
+      : `${BOLD}${nameColor}${s.toolDisplayName}${RESET} ${FG_MUTED}·${RESET} ${FG_SECONDARY}${truncatePlain(s.chatName, Math.max(8, maxTitleLeft - s.toolDisplayName.length - 3))}${RESET}`;
 
-  const row1 = splitRow(leftTitle, pctRight, colWidth);
+  const row1 = `${prefix}${splitRow(leftTitle, pctRight, innerWidth)}`;
 
   let etaRight: string;
   if (s.status === 'done') {
@@ -305,22 +362,59 @@ function renderCompactSession(s: ActiveSessionView, colWidth: number): string[] 
     etaRight = `${FG_WHITE}${s.etaSeconds}s${RESET}${deltaTag} ${FG_MUTED}[${lo}–${hi}s] · $${s.estCostUsd.toFixed(2)}${RESET}`;
   }
 
-  const barWidth = Math.max(12, Math.min(28, colWidth - visibleLen(etaRight) - 3));
-  const row2 = splitRow(renderSmoothBar(s.progressPct, barWidth, s.status), etaRight, colWidth);
+  const barWidth = Math.max(10, Math.min(28, innerWidth - visibleLen(etaRight) - 3));
+  const indent = interactive ? '  ' : '';
+  const row2 = `${indent}${splitRow(renderSmoothBar(s.progressPct, barWidth, s.status), etaRight, innerWidth)}`;
 
   const stageLabel = s.status === 'done' ? 'done' : s.etaStatus;
-  const phaseTag = `${FG_ICE_CORE}${stageLabel}${RESET}`;
-  const modelPlain = truncatePlain(s.model, Math.min(22, Math.floor(colWidth * 0.42)));
-  const maxTask = Math.max(10, colWidth - modelPlain.length - stageLabel.length - 6);
+  const phaseTag = `${statusBadgeColor(s.etaStatus)}${stageLabel}${RESET}`;
+  const modelPlain = truncatePlain(s.model, Math.min(22, Math.floor(innerWidth * 0.42)));
+  const maxTask = Math.max(10, innerWidth - modelPlain.length - stageLabel.length - 6);
   const reasonText = s.etaReason || s.currentTask;
   const row3Left = `${phaseTag} ${FG_MUTED}· ${truncatePlain(reasonText, maxTask)}${RESET}`;
   const row3Right = `${FG_MUTED}${modelPlain}${RESET}`;
-  const row3 = splitRow(row3Left, row3Right, colWidth);
+  const row3 = `${indent}${splitRow(row3Left, row3Right, innerWidth)}`;
 
   return [row1, row2, row3];
 }
 
-function buildRightSummaryLines(snapshot: DashboardSnapshot, rightWidth: number): string[] {
+function renderSessionInspector(s: ActiveSessionView, colWidth: number): string[] {
+  const lines: string[] = [];
+  const totalPhaseMs = Math.max(
+    1,
+    s.phaseDurations.thinking +
+      s.phaseDurations.reading +
+      s.phaseDurations.coding +
+      s.phaseDurations.commands
+  );
+  const pctOf = (ms: number) => Math.round((ms / totalPhaseMs) * 100);
+
+  lines.push(
+    `  ${FG_ICE_BRIGHT}${BOLD}INSPECTING:${RESET} ${FG_WHITE}${truncatePlain(`${s.toolDisplayName} · ${s.chatName}`, colWidth - 16)}${RESET}`
+  );
+  lines.push(
+    `  ${FG_MUTED}Repo:${RESET} ${FG_SECONDARY}${truncatePlain(s.repoName, 22)}${RESET}  ${FG_MUTED}Model:${RESET} ${FG_SECONDARY}${truncatePlain(s.model, 24)}${RESET}`
+  );
+  lines.push(
+    `  ${FG_MUTED}Remaining:${RESET} ${FG_WHITE}${s.remainingTokens.toLocaleString()} tok${RESET} ${FG_MUTED}·${RESET} ${FG_WHITE}${s.remainingSteps} steps${RESET}  ${FG_MUTED}Speed:${RESET} ${FG_ICE_CORE}${s.liveTokPerS.toFixed(1)} tok/s${RESET} ${FG_MUTED}· ${s.liveToolS.toFixed(1)}s/tool${RESET}`
+  );
+  lines.push(
+    `  ${FG_MUTED}Phases:${RESET} ${FG_SECONDARY}Think ${pctOf(s.phaseDurations.thinking)}% · Read ${pctOf(s.phaseDurations.reading)}% · Code ${pctOf(s.phaseDurations.coding)}% · Cmd ${pctOf(s.phaseDurations.commands)}%${RESET}`
+  );
+  lines.push(
+    `  ${FG_MUTED}Engine:${RESET} ${FG_ICE_BRIGHT}${formatModelDisplayName(s.etaMode)}${RESET}  ${FG_MUTED}Elapsed:${RESET} ${FG_SECONDARY}${formatDurationShort(s.elapsedMs)}${RESET}  ${FG_MUTED}Tools:${RESET} ${FG_SECONDARY}${s.toolCalls}${RESET}`
+  );
+  if (s.speedNote) {
+    lines.push(`  ${FG_AMBER}Note:${RESET} ${FG_SECONDARY}${truncatePlain(s.speedNote, colWidth - 10)}${RESET}`);
+  }
+  return lines;
+}
+
+function buildRightSummaryLines(
+  snapshot: DashboardSnapshot,
+  rightWidth: number,
+  uiState?: TuiViewState
+): string[] {
   const lines: string[] = [];
 
   if (snapshot.activeCount >= 2 && snapshot.allDoneByIso) {
@@ -352,22 +446,236 @@ function buildRightSummaryLines(snapshot: DashboardSnapshot, rightWidth: number)
   const xpLine = `${FG_ICE_CORE}Lv.${snapshot.xp.level}${RESET} ${FG_SECONDARY}${truncatePlain(snapshot.xp.levelTitle, Math.max(10, rightWidth - 18))}${RESET} ${FG_MUTED}· ${snapshot.xp.totalHours}h${RESET}`;
   lines.push(xpLine);
 
+  if (uiState) {
+    const engineLabel = formatModelDisplayName(uiState.activeEtaMode);
+    lines.push(
+      `${FG_MUTED}ENGINE${RESET}        ${FG_ICE_BRIGHT}${truncatePlain(engineLabel, Math.max(12, rightWidth - 14))}${RESET}`
+    );
+  }
+
   return lines;
+}
+
+function renderHistoryLeftRows(
+  runs: CompletedRunRecord[],
+  selectedIdx: number,
+  colWidth: number
+): string[] {
+  const rows: string[] = [''];
+  if (runs.length === 0) {
+    rows.push(`${FG_WHITE}${BOLD}No completed runs recorded yet.${RESET}`);
+    rows.push('');
+    rows.push(
+      `${FG_SECONDARY}${truncatePlain('Run a coding session or try --demo to populate local history.', colWidth)}${RESET}`
+    );
+    return rows;
+  }
+
+  const maxVisible = 9;
+  const clampedIdx = Math.max(0, Math.min(selectedIdx, runs.length - 1));
+  const start = Math.max(0, Math.min(clampedIdx - Math.floor(maxVisible / 2), runs.length - maxVisible));
+  const slice = runs.slice(start, start + maxVisible);
+
+  rows.push(
+    splitRow(
+      `${FG_MUTED}  RECENT COMPLETED SESSIONS (${runs.length})${RESET}`,
+      `${FG_MUTED}DURATION · ACCURACY${RESET}`,
+      colWidth
+    )
+  );
+  rows.push('');
+
+  slice.forEach((run, i) => {
+    const actualIdx = start + i;
+    const selected = actualIdx === clampedIdx;
+    const prefix = selected ? `${FG_ICE_BRIGHT}${BOLD}▸ ${RESET}` : '  ';
+    const acc =
+      run.accuracyScore !== null
+        ? run.withinRange
+          ? `${FG_EMERALD}✓ ${run.accuracyScore}%${RESET}`
+          : `${FG_AMBER}${run.accuracyScore}%${RESET}`
+        : `${FG_MUTED}—${RESET}`;
+    const right = `${FG_WHITE}${formatDurationShort(run.activeDurationMs)}${RESET} ${FG_MUTED}·${RESET} ${acc}`;
+    const maxLeft = Math.max(14, colWidth - visibleLen(right) - 4);
+    const title = truncatePlain(`${run.tool} · ${run.chatName}`, maxLeft);
+    const left = `${prefix}${selected ? `${BOLD}${FG_ICE_BRIGHT}` : FG_SECONDARY}${title}${RESET}`;
+    rows.push(splitRow(left, right, colWidth));
+  });
+
+  return rows;
+}
+
+function renderHistoryRightLines(
+  runs: CompletedRunRecord[],
+  selectedIdx: number,
+  snapshot: DashboardSnapshot,
+  rightWidth: number
+): string[] {
+  const run = runs[Math.max(0, Math.min(selectedIdx, runs.length - 1))];
+  const lines: string[] = [];
+  if (!run) {
+    return buildRightSummaryLines(snapshot, rightWidth);
+  }
+
+  const totalPhaseMs = Math.max(
+    1,
+    run.phaseDurations.thinking +
+      run.phaseDurations.reading +
+      run.phaseDurations.coding +
+      run.phaseDurations.commands
+  );
+  const pct = (ms: number) => Math.round((ms / totalPhaseMs) * 100);
+
+  lines.push(`${FG_ICE_BRIGHT}${BOLD}RUN DETAILS${RESET}`);
+  lines.push(`${FG_WHITE}${truncatePlain(run.chatName, rightWidth)}${RESET}`);
+  lines.push(`${FG_MUTED}${truncatePlain(`${run.tool} · ${run.model}`, rightWidth)}${RESET}`);
+  lines.push(
+    `${FG_MUTED}Repo:${RESET} ${FG_SECONDARY}${truncatePlain(run.repoName, rightWidth - 6)}${RESET}`
+  );
+  lines.push(
+    `${FG_MUTED}Size:${RESET} ${FG_SECONDARY}${run.taskSize}${RESET}  ${FG_MUTED}Tools:${RESET} ${FG_WHITE}${run.toolCalls}${RESET}`
+  );
+  lines.push(
+    `${FG_MUTED}Think ${pct(run.phaseDurations.thinking)}% · Read ${pct(run.phaseDurations.reading)}%${RESET}`
+  );
+  lines.push(
+    `${FG_MUTED}Code ${pct(run.phaseDurations.coding)}% · Cmd ${pct(run.phaseDurations.commands)}%${RESET}`
+  );
+  return lines;
+}
+
+function renderModelsLeftRows(uiState: TuiViewState, colWidth: number): string[] {
+  const rows: string[] = [''];
+  rows.push(
+    splitRow(
+      `${FG_WHITE}${BOLD}agent-eta (lynxhorizon-1) Models${RESET}`,
+      `${FG_MUTED}Enter / D to install or use${RESET}`,
+      colWidth
+    )
+  );
+  rows.push('');
+
+  const items: Array<{
+    id: ActiveModelSetting;
+    title: string;
+    badge: string;
+    subtitle: string;
+    metrics: string;
+  }> = [
+    ...uiState.models.map((m) => {
+      const badge = m.active
+        ? `${FG_EMERALD}${BOLD}● ACTIVE${RESET}`
+        : m.installed
+          ? `${FG_ICE_BRIGHT}✓ INSTALLED${RESET}`
+          : m.recommended
+            ? `${FG_AMBER}★ RECOMMENDED${RESET}`
+            : `${FG_MUTED}○ OPTIONAL${RESET}`;
+      return {
+        id: m.id as ActiveModelSetting,
+        title: m.recommended ? `${m.displayName} (Recommended)` : m.displayName,
+        badge,
+        subtitle: m.summary,
+        metrics: `Median ${m.medianErrorSec}s · Token MAE ${Math.round(m.tokenMae)} · ${m.hardware}`,
+      };
+    }),
+    {
+      id: 'local',
+      title: 'local-sqlite (Built-in Fallback)',
+      badge:
+        uiState.activeModelSetting === 'local'
+          ? `${FG_EMERALD}${BOLD}● ACTIVE${RESET}`
+          : `${FG_ICE_BRIGHT}✓ BUILT-IN${RESET}`,
+      subtitle: 'Zero-Python SQLite history calibration from your own past runs.',
+      metrics: 'Instant · Zero downloads · Always available offline',
+    },
+  ];
+
+  const clampedIdx = Math.max(0, Math.min(uiState.selectedModelIdx, items.length - 1));
+  items.forEach((item, idx) => {
+    const selected = idx === clampedIdx;
+    const prefix = selected ? `${FG_ICE_BRIGHT}${BOLD}▸ ${RESET}` : '  ';
+    const titleColor = selected ? `${BOLD}${FG_ICE_BRIGHT}` : `${BOLD}${FG_WHITE}`;
+    rows.push(
+      splitRow(
+        `${prefix}${titleColor}${truncatePlain(item.title, Math.max(16, colWidth - 18))}${RESET}`,
+        item.badge,
+        colWidth
+      )
+    );
+    rows.push(`  ${FG_SECONDARY}${truncatePlain(item.subtitle, colWidth - 2)}${RESET}`);
+    rows.push(`  ${FG_MUTED}${truncatePlain(item.metrics, colWidth - 2)}${RESET}`);
+    rows.push('');
+  });
+
+  if (uiState.statusBanner) {
+    const color = uiState.modelBusy ? FG_AMBER : FG_ICE_BRIGHT;
+    for (const line of wrapPlain(uiState.statusBanner, colWidth - 2)) {
+      rows.push(`  ${color}${line}${RESET}`);
+    }
+  }
+
+  return rows;
+}
+
+function renderModelsRightLines(uiState: TuiViewState, rightWidth: number): string[] {
+  const lines: string[] = [];
+  const idx = uiState.selectedModelIdx;
+  const selected = uiState.models[idx];
+
+  if (!selected) {
+    lines.push(`${FG_ICE_BRIGHT}${BOLD}LOCAL SQLITE MODE${RESET}`);
+    lines.push('');
+    for (const l of wrapPlain(
+      'Uses your local ~/.lynxpace/history.db medians per tool, model, and repo. Zero Python needed.',
+      rightWidth
+    )) {
+      lines.push(`${FG_SECONDARY}${l}${RESET}`);
+    }
+    lines.push('');
+    lines.push(`${FG_MUTED}Press Enter to switch.${RESET}`);
+    return lines;
+  }
+
+  lines.push(`${FG_ICE_BRIGHT}${BOLD}${selected.displayName.toUpperCase()}${RESET}`);
+  lines.push(`${FG_MUTED}${truncatePlain(selected.architecture, rightWidth)}${RESET}`);
+  lines.push('');
+  lines.push(
+    `${FG_MUTED}Median ETA err:${RESET} ${FG_WHITE}${BOLD}${selected.medianErrorSec}s${RESET}`
+  );
+  lines.push(
+    `${FG_MUTED}Token / Step MAE:${RESET} ${FG_SECONDARY}${Math.round(selected.tokenMae)} / ${selected.stepMae}${RESET}`
+  );
+  lines.push('');
+  for (const l of wrapPlain(selected.tradeoffNote, rightWidth)) {
+    lines.push(`${selected.recommended ? FG_EMERALD : FG_AMBER}${l}${RESET}`);
+  }
+  lines.push('');
+  lines.push(`${FG_MUTED}Source:${RESET} ${FG_ICE_CORE}${truncatePlain(AGENT_ETA_REPO_WEB.replace('https://', ''), rightWidth - 8)}${RESET}`);
+  return lines;
+}
+
+function renderTabStrip(activeTab: TuiTab): string {
+  const tab = (id: TuiTab, label: string) =>
+    activeTab === id
+      ? `${BOLD}${FG_ICE_BRIGHT}${label}${RESET}`
+      : `${FG_MUTED}${label}${RESET}`;
+  return `${tab('live', '[1] Live')}  ${tab('history', '[2] History')}  ${tab('models', '[3] Models')}`;
 }
 
 export function renderHudFrame(
   snapshot: DashboardSnapshot,
   cols: number = 110,
   dashboardUrl: string = 'http://localhost:4310',
-  rows: number = 28
+  rows: number = 28,
+  uiState?: TuiViewState
 ): string {
   const width = Math.max(58, cols);
   const padX = width >= 88 ? 4 : 2;
   const contentWidth = width - padX * 2;
   const targetRows = Math.max(24, rows - 1);
   const padCells: StyledCell[] = Array.from({ length: padX }, () => ({ ch: ' ', ansi: '' }));
+  const activeTab: TuiTab = uiState?.activeTab ?? 'live';
 
-  // Build every frame row as StyledCell[] first, then paint the smooth vertical Snow Country background gradient across all rows
   const frameCellRows: StyledCell[][] = [];
 
   const pushPlainRow = (inner: string): void => {
@@ -390,25 +698,22 @@ export function renderHudFrame(
     heroRight = `${FG_MUTED}${truncatePlain(dashboardUrl, 32)}${RESET}`;
   }
 
-  const heroLeft = `${FG_ICE_CORE}${BOLD}◆${RESET} ${BOLD}${FG_WHITE}LYNX${FG_ICE_BRIGHT}PACE${RESET}   ${modeTag}`;
+  const tabPart = uiState && contentWidth >= 74 ? `   ${renderTabStrip(activeTab)}` : '';
+  const heroLeft = `${FG_ICE_CORE}${BOLD}◆${RESET} ${BOLD}${FG_WHITE}LYNX${FG_ICE_BRIGHT}PACE${RESET}  ${modeTag}${tabPart}`;
   const hairline = `${FG_HAIRLINE}${'─'.repeat(contentWidth)}${RESET}`;
 
   pushPlainRow('');
   pushPlainRow(splitRow(heroLeft, heroRight, contentWidth));
+  if (uiState && contentWidth < 74) {
+    pushPlainRow(renderTabStrip(activeTab));
+  }
   pushPlainRow(hairline);
 
-  const chromeRows = 5;
+  const chromeRows = uiState && contentWidth < 74 ? 6 : 5;
   const minBodyRows = Math.max(LYNX_BACKDROP_CHARS.length + 4, targetRows - chromeRows);
-
-  // 2. Asymmetric Cockpit split on standard/wide terminals (>= 84 cols)
   const useSplit = width >= 84;
 
-  if (useSplit) {
-    const gutter = 5;
-    const rightWidth = Math.max(36, Math.min(40, Math.floor(contentWidth * 0.38)));
-    const leftWidth = contentWidth - rightWidth - gutter;
-    const gutterCells: StyledCell[] = Array.from({ length: gutter }, () => ({ ch: ' ', ansi: '' }));
-
+  const buildLiveLeftRows = (colWidth: number): string[] => {
     const leftRows: string[] = [];
     if (snapshot.sessions.length === 0) {
       leftRows.push('');
@@ -416,44 +721,96 @@ export function renderHudFrame(
       leftRows.push(`${FG_WHITE}${BOLD}Watching local AI coding sessions…${RESET}`);
       leftRows.push('');
       leftRows.push(
-        `${FG_SECONDARY}${truncatePlain('Start a prompt in Antigravity, Codex, Claude Code, Gemini CLI, or Cursor.', leftWidth)}${RESET}`
+        `${FG_SECONDARY}${truncatePlain('Start a prompt in Antigravity, Codex, Claude Code, Gemini CLI, or Cursor.', colWidth)}${RESET}`
       );
       leftRows.push('');
-      leftRows.push(
-        `${FG_MUTED}Preview: ${FG_ICE_BRIGHT}npx github:Zefa77/lynxpace --demo${RESET}`
-      );
-    } else {
-      const visible = snapshot.sessions.slice(0, 4);
-      const gapRows = visible.length <= 3 ? 2 : 1;
-      leftRows.push('');
-      visible.forEach((session, idx) => {
-        for (const row of renderCompactSession(session, leftWidth)) {
-          leftRows.push(row);
-        }
-        if (idx < visible.length - 1) {
-          for (let g = 0; g < gapRows; g++) leftRows.push('');
-        }
-      });
-      if (snapshot.sessions.length > visible.length) {
-        leftRows.push('');
-        leftRows.push(
-          `${FG_MUTED}+${snapshot.sessions.length - visible.length} more active — open ${dashboardUrl}${RESET}`
-        );
-      }
+      leftRows.push(`${FG_MUTED}Preview: ${FG_ICE_BRIGHT}npx github:Zefa77/lynxpace --demo${RESET}`);
+      leftRows.push(`${FG_MUTED}Models:  ${FG_ICE_BRIGHT}Press 3 to install lynxhorizon-1 lite (recommended)${RESET}`);
+      return leftRows;
     }
 
-    const summaryLines = buildRightSummaryLines(snapshot, rightWidth);
+    const interactive = Boolean(uiState);
+    const maxVisible = uiState?.inspectSession ? 3 : 4;
+    const clampedSel = Math.max(
+      0,
+      Math.min(uiState?.selectedSessionIdx ?? 0, snapshot.sessions.length - 1)
+    );
+    const start = Math.max(
+      0,
+      Math.min(clampedSel - Math.floor(maxVisible / 2), snapshot.sessions.length - maxVisible)
+    );
+    const visible = snapshot.sessions.slice(start, start + maxVisible);
+    const gapRows = visible.length <= 3 && !uiState?.inspectSession ? 2 : 1;
+
+    leftRows.push('');
+    visible.forEach((session, idx) => {
+      const globalIdx = start + idx;
+      const isSelected = interactive && globalIdx === clampedSel;
+      for (const row of renderCompactSession(session, colWidth, isSelected, interactive)) {
+        leftRows.push(row);
+      }
+      if (isSelected && uiState?.inspectSession) {
+        leftRows.push('');
+        for (const detailRow of renderSessionInspector(session, colWidth)) {
+          leftRows.push(detailRow);
+        }
+      }
+      if (idx < visible.length - 1) {
+        for (let g = 0; g < gapRows; g++) leftRows.push('');
+      }
+    });
+    if (snapshot.sessions.length > visible.length) {
+      leftRows.push('');
+      leftRows.push(
+        `${FG_MUTED}Showing ${start + 1}–${start + visible.length} of ${snapshot.sessions.length} · ↑/↓ to scroll${RESET}`
+      );
+    }
+    return leftRows;
+  };
+
+  if (useSplit) {
+    const gutter = 5;
+    const rightWidth = Math.max(36, Math.min(40, Math.floor(contentWidth * 0.38)));
+    const leftWidth = contentWidth - rightWidth - gutter;
+    const gutterCells: StyledCell[] = Array.from({ length: gutter }, () => ({ ch: ' ', ansi: '' }));
+
+    let leftRows: string[];
+    let rightLines: string[];
+    let showLynxBackdrop = true;
+
+    if (activeTab === 'history') {
+      leftRows = renderHistoryLeftRows(
+        snapshot.recentRuns,
+        uiState?.selectedHistoryIdx ?? 0,
+        leftWidth
+      );
+      rightLines = renderHistoryRightLines(
+        snapshot.recentRuns,
+        uiState?.selectedHistoryIdx ?? 0,
+        snapshot,
+        rightWidth
+      );
+    } else if (activeTab === 'models' && uiState) {
+      leftRows = renderModelsLeftRows(uiState, leftWidth);
+      rightLines = renderModelsRightLines(uiState, rightWidth);
+      showLynxBackdrop = false;
+    } else {
+      leftRows = buildLiveLeftRows(leftWidth);
+      rightLines = buildRightSummaryLines(snapshot, rightWidth, uiState);
+    }
+
     const bodyHeight = Math.max(
       minBodyRows,
       leftRows.length + 1,
-      LYNX_BACKDROP_CHARS.length + summaryLines.length + 2
+      showLynxBackdrop
+        ? LYNX_BACKDROP_CHARS.length + rightLines.length + 2
+        : rightLines.length + 3
     );
 
     const lynxTop = 1;
-    const summaryTop = Math.max(
-      lynxTop + LYNX_BACKDROP_CHARS.length + 1,
-      bodyHeight - summaryLines.length - 1
-    );
+    const summaryTop = showLynxBackdrop
+      ? Math.max(lynxTop + LYNX_BACKDROP_CHARS.length + 1, bodyHeight - rightLines.length - 1)
+      : 1;
 
     for (let r = 0; r < bodyHeight; r++) {
       const leftText = leftRows[r] ?? '';
@@ -461,45 +818,49 @@ export function renderHudFrame(
 
       const wmIdx = r - lynxTop;
       const wmChars =
-        wmIdx >= 0 && wmIdx < LYNX_BACKDROP_CHARS.length ? LYNX_BACKDROP_CHARS[wmIdx] : null;
+        showLynxBackdrop && wmIdx >= 0 && wmIdx < LYNX_BACKDROP_CHARS.length
+          ? LYNX_BACKDROP_CHARS[wmIdx]
+          : null;
       const wmTones =
-        wmIdx >= 0 && wmIdx < LYNX_BACKDROP_TONES.length ? LYNX_BACKDROP_TONES[wmIdx] : null;
+        showLynxBackdrop && wmIdx >= 0 && wmIdx < LYNX_BACKDROP_TONES.length
+          ? LYNX_BACKDROP_TONES[wmIdx]
+          : null;
       const wmBodyAnsi = lynxBodyAnsi(Math.max(0, wmIdx), LYNX_BACKDROP_CHARS.length);
 
       const sumIdx = r - summaryTop;
-      const rightText = sumIdx >= 0 && sumIdx < summaryLines.length ? summaryLines[sumIdx] : '';
+      const rightText = sumIdx >= 0 && sumIdx < rightLines.length ? rightLines[sumIdx] : '';
       const rightCells = compositeZoneCells(rightText, rightWidth, wmChars, wmTones, wmBodyAnsi);
 
       frameCellRows.push([...padCells, ...leftCells, ...gutterCells, ...rightCells, ...padCells]);
     }
   } else {
-    const bodyRows: string[] = [];
-    if (snapshot.sessions.length === 0) {
-      bodyRows.push('');
-      bodyRows.push(`${FG_WHITE}${BOLD}Watching local AI coding sessions…${RESET}`);
-      bodyRows.push(
-        `${FG_SECONDARY}${truncatePlain('Start a prompt in any supported coding agent.', contentWidth)}${RESET}`
+    let bodyRows: string[];
+    if (activeTab === 'history') {
+      bodyRows = renderHistoryLeftRows(
+        snapshot.recentRuns,
+        uiState?.selectedHistoryIdx ?? 0,
+        contentWidth
       );
-      bodyRows.push(`${FG_MUTED}Preview: ${FG_ICE_BRIGHT}npx github:Zefa77/lynxpace --demo${RESET}`);
+    } else if (activeTab === 'models' && uiState) {
+      bodyRows = renderModelsLeftRows(uiState, contentWidth);
     } else {
-      bodyRows.push('');
-      snapshot.sessions.slice(0, 4).forEach((session, idx, arr) => {
-        for (const row of renderCompactSession(session, contentWidth)) {
-          bodyRows.push(row);
-        }
-        if (idx < arr.length - 1) bodyRows.push('');
-      });
+      bodyRows = buildLiveLeftRows(contentWidth);
     }
 
     while (bodyRows.length < minBodyRows) bodyRows.push('');
     const wmStart = Math.floor((bodyRows.length - LYNX_BACKDROP_CHARS.length) / 2);
 
     bodyRows.forEach((rowContent, idx) => {
+      const showWm = activeTab === 'live';
       const wmIdx = idx - wmStart;
       const wmChars =
-        wmIdx >= 0 && wmIdx < LYNX_BACKDROP_CHARS.length ? LYNX_BACKDROP_CHARS[wmIdx] : null;
+        showWm && wmIdx >= 0 && wmIdx < LYNX_BACKDROP_CHARS.length
+          ? LYNX_BACKDROP_CHARS[wmIdx]
+          : null;
       const wmTones =
-        wmIdx >= 0 && wmIdx < LYNX_BACKDROP_TONES.length ? LYNX_BACKDROP_TONES[wmIdx] : null;
+        showWm && wmIdx >= 0 && wmIdx < LYNX_BACKDROP_TONES.length
+          ? LYNX_BACKDROP_TONES[wmIdx]
+          : null;
       const wmBodyAnsi = lynxBodyAnsi(Math.max(0, wmIdx), LYNX_BACKDROP_CHARS.length);
       const innerCells = compositeZoneCells(rowContent, contentWidth, wmChars, wmTones, wmBodyAnsi);
       frameCellRows.push([...padCells, ...innerCells, ...padCells]);
@@ -509,11 +870,19 @@ export function renderHudFrame(
   // 3. Borderless pinned bottom status bar
   pushPlainRow(hairline);
   const muteText = snapshot.muted ? 'M Unmute' : 'M Mute';
-  const footLeft = `${FG_MUTED}[${muteText}]   [Q Quit]${RESET}`;
-  const footRight = `${FG_MUTED}${truncatePlain(dashboardUrl, Math.max(18, contentWidth - visibleLen(footLeft) - 2))}${RESET}`;
+  let footLeft: string;
+  if (!uiState) {
+    footLeft = `${FG_MUTED}[${muteText}]   [Q Quit]${RESET}`;
+  } else if (activeTab === 'models') {
+    footLeft = `${FG_MUTED}[↑↓ Pick] [Enter/D Install/Use] [Tab View] [O Web] [Q Quit]${RESET}`;
+  } else if (activeTab === 'history') {
+    footLeft = `${FG_MUTED}[↑↓ Pick] [Tab View] [O Web] [${muteText}] [Q Quit]${RESET}`;
+  } else {
+    footLeft = `${FG_MUTED}[↑↓ Select] [Enter Inspect] [Tab View] [O Web] [${muteText}] [Q Quit]${RESET}`;
+  }
+  const footRight = `${FG_MUTED}${truncatePlain(dashboardUrl, Math.max(14, contentWidth - visibleLen(footLeft) - 2))}${RESET}`;
   pushPlainRow(splitRow(footLeft, footRight, contentWidth));
 
-  // Paint smooth vertical Snow Country truecolor background gradient across every row
   const totalRows = frameCellRows.length;
   return frameCellRows
     .map((cells, idx) => renderCellsWithBg(cells, rowBgAnsi(idx, totalRows)))

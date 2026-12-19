@@ -4,16 +4,42 @@ import path from 'node:path';
 import readline from 'node:readline';
 import type { EtaStore } from '../store/types.js';
 import type { EtaPrediction, EtaProviderStatus, Phase, ToolId } from '../types.js';
+import {
+  getAgentEtaDir,
+  getManagedPredictScript,
+  getManagedPythonBin,
+  loadModelConfig,
+} from '../models/manager.js';
 
 export type EtaMode =
   | 'auto'
   | 'local'
   | 'local-sqlite'
   | 'mock'
-  | 'rwkv-1.5b'
-  | 'rwkv-0.4b'
   | 'lite'
+  | 'flash'
+  | 'pro'
+  | 'rwkv-0.4b'
+  | 'rwkv-1.5b'
   | (string & {});
+
+export function normalizeAgentEtaMode(mode: string): string {
+  const m = mode.trim().toLowerCase();
+  if (m === 'flash') return 'rwkv-0.4b';
+  if (m === 'pro') return 'rwkv-1.5b';
+  if (!m || m === 'auto') return 'lite';
+  return m;
+}
+
+export function formatModelDisplayName(mode: string): string {
+  const m = mode.trim().toLowerCase();
+  if (m === 'lite') return 'lynxhorizon-1 lite';
+  if (m === 'flash' || m === 'rwkv-0.4b') return 'lynxhorizon-1 flash';
+  if (m === 'pro' || m === 'rwkv-1.5b') return 'lynxhorizon-1 pro';
+  if (m === 'local' || m === 'local-sqlite') return 'local-sqlite';
+  if (m === 'mock') return 'demo-mock';
+  return mode;
+}
 
 export interface EtaSessionInput {
   sessionKey: string;
@@ -452,6 +478,11 @@ const VALID_STATUSES = new Set<string>([
   'reading',
   'editing',
   'verifying',
+  'fixing errors',
+  'tests failing',
+  'wrapping_up',
+  'delegating',
+  'working',
   'done',
 ]);
 
@@ -529,10 +560,10 @@ export function parseEtaPredictionLine(
 }
 
 /**
- * LinkHorizon-1 persistent stdin/stdout daemon adapter.
- * Spawns `python predict.py --serve --mode <mode>` (default `rwkv-1.5b`).
+ * agent-eta (lynxhorizon-1) persistent stdin/stdout daemon adapter.
+ * Spawns `python predict.py --serve --mode <mode>` (default `lite`).
  * Writes `<session_jsonl_path>\n` to stdin and reads one JSON object per line from stdout.
- * Gracefully falls back to MockEtaProvider or retains last valid state on errors/exits.
+ * Gracefully falls back to LocalBaselineEtaProvider or MockEtaProvider on errors/exits.
  */
 export class SubprocessEtaProvider implements EtaProvider {
   readonly mode: string;
@@ -552,7 +583,7 @@ export class SubprocessEtaProvider implements EtaProvider {
   private readonly listeners = new Set<PredictionListener>();
 
   constructor(opts: SubprocessEtaProviderOptions = {}) {
-    this.mode = opts.mode ?? 'rwkv-1.5b';
+    this.mode = normalizeAgentEtaMode(opts.mode ?? 'lite');
     this.pythonBin =
       opts.pythonBin ?? process.env.LYNXPACE_PYTHON ?? process.env.LYNXSPACE_PYTHON ?? 'python';
     this.predictScript =
@@ -745,31 +776,55 @@ export function createEtaProvider(opts: {
     return opts.store ? new LocalBaselineEtaProvider(opts.store) : new MockEtaProvider('mock');
   }
 
-  const predictScript =
+  const explicitScript =
     opts.predictScript ??
     process.env.LYNXPACE_PREDICT_SCRIPT ??
-    process.env.LYNXSPACE_PREDICT_SCRIPT ??
-    'predict.py';
+    process.env.LYNXSPACE_PREDICT_SCRIPT;
+
+  const cwdScript = path.resolve(opts.cwd ?? process.cwd(), explicitScript ?? 'predict.py');
+  const managedScript = getManagedPredictScript();
+
+  const resolveScriptAndPython = (): { script: string | null; pythonBin?: string; cwd?: string } => {
+    if (explicitScript) {
+      return { script: cwdScript, pythonBin: opts.pythonBin, cwd: opts.cwd };
+    }
+    if (fs.existsSync(cwdScript)) {
+      return { script: cwdScript, pythonBin: opts.pythonBin, cwd: opts.cwd };
+    }
+    if (fs.existsSync(managedScript)) {
+      return {
+        script: managedScript,
+        pythonBin: opts.pythonBin ?? getManagedPythonBin() ?? undefined,
+        cwd: getAgentEtaDir(),
+      };
+    }
+    return { script: null };
+  };
 
   if (rawMode === 'auto' || !rawMode) {
-    const resolvedScript = path.resolve(opts.cwd ?? process.cwd(), predictScript);
-    if (fs.existsSync(resolvedScript)) {
+    const config = loadModelConfig();
+    if (config.activeModel === 'local') {
+      return opts.store ? new LocalBaselineEtaProvider(opts.store) : new MockEtaProvider('mock');
+    }
+    const found = resolveScriptAndPython();
+    if (found.script && fs.existsSync(found.script)) {
       return new SubprocessEtaProvider({
-        mode: 'rwkv-1.5b',
-        pythonBin: opts.pythonBin,
-        predictScript: resolvedScript,
-        cwd: opts.cwd,
+        mode: normalizeAgentEtaMode(config.activeModel),
+        pythonBin: found.pythonBin,
+        predictScript: found.script,
+        cwd: found.cwd,
         fallback: opts.store ? new LocalBaselineEtaProvider(opts.store) : undefined,
       });
     }
     return opts.store ? new LocalBaselineEtaProvider(opts.store) : new MockEtaProvider('mock');
   }
 
+  const found = resolveScriptAndPython();
   return new SubprocessEtaProvider({
-    mode: rawMode,
-    pythonBin: opts.pythonBin,
-    predictScript,
-    cwd: opts.cwd,
+    mode: normalizeAgentEtaMode(rawMode),
+    pythonBin: found.pythonBin ?? opts.pythonBin,
+    predictScript: found.script ?? cwdScript,
+    cwd: found.cwd ?? opts.cwd,
     fallback: opts.store ? new LocalBaselineEtaProvider(opts.store) : undefined,
   });
 }

@@ -22,7 +22,7 @@
     <div class="header-pill">
       <a href="index.html" class="brand-lockup" aria-label="Lynxpace Home">
         <span class="brand-emblem">
-          <img src="assets/logo-transparent.png" alt="Lynxpace mascot" class="brand-logo" width="26" height="26" />
+          <img src="assets/logo.svg" alt="Lynxpace logo" class="brand-logo" width="26" height="26" />
         </span>
         <span class="brand-wordmark">
           <span class="brand-wordmark__main">LYNX</span><span class="brand-wordmark__accent">PACE</span>
@@ -87,8 +87,9 @@
               <li><code>-p, --port &lt;n&gt;</code> — Set local web dashboard port (default <code>4310</code>, auto-falls back if busy)</li>
               <li><code>--mute</code> — Mute completion and waiting-for-user chimes (or press <code>m</code> anytime)</li>
               <li><code>--no-hud</code> — Run only the web dashboard without the terminal HUD</li>
-              <li><code>--eta-mode &lt;mode&gt;</code> — Neural ETA provider: <code>mock</code> (default), <code>rwkv-1.5b</code>, <code>rwkv-0.4b</code>, or <code>lite</code></li>
-              <li><code>--predict-script &lt;path&gt;</code> — Path to the local neural inference daemon script (default <code>predict.py</code>)</li>
+              <li><code>--eta-mode &lt;mode&gt;</code> — ETA model mode: <code>auto</code>, <code>lite</code> (recommended, CPU), <code>flash</code> (rwkv-0.4b), <code>pro</code> (rwkv-1.5b), <code>local</code>, or <code>mock</code></li>
+              <li><code>lynxpace setup</code> — Download and configure <code>lynxhorizon-1 lite</code> from <code>notnotnotnoone/agent-eta</code></li>
+              <li><code>lynxpace models</code> — List, install (<code>lite</code> / <code>flash</code> / <code>pro</code>), or switch active ETA models</li>
             </ul>
           </div>
         </section>
