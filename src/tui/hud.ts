@@ -89,11 +89,23 @@ export class TerminalHud {
     const rows = process.stdout.rows || 28;
     const frame = renderHudFrame(snapshot, cols, this.dashboardUrl, rows, this.uiState);
 
-    const frameLines = frame.split('\n');
-    const padded = frameLines.map((line) => `${line}\x1b[K`).join('\n');
-    const clearTail = frameLines.length < this.lastLineCount ? '\x1b[J' : '';
+    // Clamp to viewport height and position every row explicitly with CSI row;1H.
+    // Disable auto-wrap (\x1b[?7l) during paint + avoid '\n' between/after rows so writing
+    // full-width lines (including the bottom-right cell) can NEVER trigger scrolling/shaking
+    // in Windows Terminal, PowerShell ConPTY, or Unix terminals.
+    const frameLines = frame.split('\n').slice(0, rows);
+    let output = '\x1b[?2026h\x1b[?25l\x1b[?7l';
+    for (let i = 0; i < frameLines.length; i++) {
+      output += `\x1b[${i + 1};1H${frameLines[i]}`;
+    }
+    if (frameLines.length < this.lastLineCount) {
+      for (let i = frameLines.length; i < Math.min(this.lastLineCount, rows); i++) {
+        output += `\x1b[${i + 1};1H\x1b[2K`;
+      }
+    }
+    output += '\x1b[?7h\x1b[?2026l';
     this.lastLineCount = frameLines.length;
-    process.stdout.write(`\x1b[H${padded}\n${clearTail}`);
+    process.stdout.write(output);
   }
 
   stop(): void {
@@ -111,8 +123,8 @@ export class TerminalHud {
       process.stdin.pause();
     }
     if (process.stdout.isTTY) {
-      // Restore cursor and leave alternate screen buffer cleanly
-      process.stdout.write('\x1b[?25h\x1b[?1049l');
+      // Restore auto-wrap, cursor, and leave alternate screen buffer cleanly
+      process.stdout.write('\x1b[?7h\x1b[?25h\x1b[?1049l');
     }
   }
 

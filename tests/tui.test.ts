@@ -204,4 +204,15 @@ describe('Terminal HUD renderer', () => {
       assert.equal(line.length, 110);
     }
   });
+
+  it('strictly fits within terminal rows to prevent vertical scrolling/shaking', () => {
+    for (const rows of [22, 28, 36]) {
+      const frame = stripAnsi(renderHudFrame(makeSnapshot(), 104, 'http://localhost:4310', rows));
+      const lines = frame.split('\n');
+      assert.equal(lines.length, rows, `Expected exactly ${rows} rows, got ${lines.length}`);
+      for (const line of lines) {
+        assert.equal(line.length, 104);
+      }
+    }
+  });
 });

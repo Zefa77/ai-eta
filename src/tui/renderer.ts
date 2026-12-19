@@ -697,7 +697,7 @@ export function renderHudFrame(
   const width = Math.max(58, cols);
   const padX = width >= 88 ? 4 : 2;
   const contentWidth = width - padX * 2;
-  const targetRows = Math.max(24, rows - 1);
+  const targetRows = Math.max(12, rows);
   const padCells: StyledCell[] = Array.from({ length: padX }, () => ({ ch: ' ', ansi: '' }));
   const activeTab: TuiTab = uiState?.activeTab ?? 'live';
 
@@ -735,7 +735,7 @@ export function renderHudFrame(
   pushPlainRow(hairline);
 
   const chromeRows = uiState && contentWidth < 74 ? 6 : 5;
-  const minBodyRows = Math.max(LYNX_BACKDROP_CHARS.length + 4, targetRows - chromeRows);
+  const bodyHeight = Math.max(6, targetRows - chromeRows);
   const useSplit = width >= 84;
 
   const buildLiveLeftRows = (colWidth: number): string[] => {
@@ -824,18 +824,10 @@ export function renderHudFrame(
       rightLines = buildRightSummaryLines(snapshot, rightWidth, uiState);
     }
 
-    const bodyHeight = Math.max(
-      minBodyRows,
-      leftRows.length + 1,
-      showLynxBackdrop
-        ? LYNX_BACKDROP_CHARS.length + rightLines.length + 2
-        : rightLines.length + 3
-    );
-
-    const lynxTop = 1;
+    const lynxTop = Math.max(0, Math.min(1, bodyHeight - LYNX_BACKDROP_CHARS.length));
     const summaryTop = showLynxBackdrop
-      ? Math.max(lynxTop + LYNX_BACKDROP_CHARS.length + 1, bodyHeight - rightLines.length - 1)
-      : 1;
+      ? Math.max(0, bodyHeight - rightLines.length - 1)
+      : Math.min(1, Math.max(0, bodyHeight - rightLines.length));
 
     for (let r = 0; r < bodyHeight; r++) {
       const leftText = leftRows[r] ?? '';
@@ -872,10 +864,11 @@ export function renderHudFrame(
       bodyRows = buildLiveLeftRows(contentWidth);
     }
 
-    while (bodyRows.length < minBodyRows) bodyRows.push('');
-    const wmStart = Math.floor((bodyRows.length - LYNX_BACKDROP_CHARS.length) / 2);
+    const clippedBody = bodyRows.slice(0, bodyHeight);
+    while (clippedBody.length < bodyHeight) clippedBody.push('');
+    const wmStart = Math.max(0, Math.floor((clippedBody.length - LYNX_BACKDROP_CHARS.length) / 2));
 
-    bodyRows.forEach((rowContent, idx) => {
+    clippedBody.forEach((rowContent, idx) => {
       const showWm = activeTab === 'live';
       const wmIdx = idx - wmStart;
       const wmChars =

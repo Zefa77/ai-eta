@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="Lynxpace logo" width="96" height="96" />
+<img src="assets/logo-transparent.png" alt="Lynxpace logo" width="96" height="96" />
 
 # Lynxpace
 
