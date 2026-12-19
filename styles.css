@@ -764,6 +764,8 @@ code {
 }
 
 .bento-card {
+  min-width: 0;
+  max-width: 100%;
   background: var(--bg-card);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -1007,27 +1009,42 @@ code {
   -webkit-backdrop-filter: blur(10px);
 }
 
-/* Snow Country Asymmetric Cockpit Terminal HUD Preview */
+/* Snow Country True Character-Cell ANSI Terminal Emulator */
 .hud-shell {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   border: 1px solid rgba(214, 218, 223, 0.22);
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.48;
   color: #f6f8fb;
+  background: #181c22;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+  box-shadow: 0 24px 48px -26px rgba(0, 0, 0, 0.88);
+}
+
+.hud-shell.is-focused {
+  border-color: rgba(125, 211, 252, 0.56);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 20px 44px -22px rgba(0, 0, 0, 0.85);
+    0 0 0 1px rgba(125, 211, 252, 0.26),
+    0 24px 48px -24px rgba(0, 0, 0, 0.92);
 }
 
 .hud-chrome {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
+  gap: 10px;
   padding: 9px 14px;
-  background: #484e57;
+  background: #3a4048;
   border-bottom: 1px solid rgba(214, 218, 223, 0.14);
+  user-select: none;
+}
+
+.hud-shell.is-shell .hud-chrome {
+  background: #1c212b;
+  border-bottom-color: rgba(214, 218, 223, 0.09);
 }
 
 .hud-chrome__dots {
@@ -1040,161 +1057,166 @@ code {
   height: 9px;
   border-radius: 50%;
   display: block;
-  background: rgba(214, 218, 223, 0.32);
+  background: rgba(214, 218, 223, 0.28);
+  transition: background 180ms ease;
 }
+
+.hud-shell.is-focused .hud-chrome__dots i:nth-child(1) { background: #f87171; }
+.hud-shell.is-focused .hud-chrome__dots i:nth-child(2) { background: #fbbf24; }
+.hud-shell.is-focused .hud-chrome__dots i:nth-child(3) { background: #4ade80; }
 
 .hud-chrome__title {
   font-size: 0.72rem;
-  color: #d6dadf;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  color: #e2e6eb;
+  letter-spacing: 0.015em;
+  text-align: center;
+  white-space: nowrap;
 }
 
-.hud-chrome__spacer {
-  width: 39px;
-}
-
-.hud-canvas {
-  background: linear-gradient(
-    180deg,
-    #596068 0%,
-    #444a52 25%,
-    #323841 50%,
-    #252a32 75%,
-    #181c22 100%
-  );
-  padding: 14px 20px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.hud-bar-head {
-  display: flex;
+.hud-chrome__meta {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(214, 218, 223, 0.22);
+  justify-content: flex-end;
+  gap: 7px;
+  font-size: 0.67rem;
+  letter-spacing: 0.04em;
+  color: #aeb6c0;
+  white-space: nowrap;
 }
 
-.hud-mode {
-  margin-left: 8px;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
+.hud-chrome__sep {
+  opacity: 0.45;
 }
 
-.hud-cockpit {
-  display: grid;
-  grid-template-columns: minmax(0, 1.48fr) minmax(240px, 1fr);
-  gap: 24px;
-  align-items: center;
-  padding: 4px 0;
+.hud-chrome__state {
+  color: #b8c2ce;
+  transition: color 160ms ease;
 }
 
-.hud-cockpit__left {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+.hud-shell.is-focused .hud-chrome__state {
+  color: #a5e6ff;
 }
 
-.hud-cockpit__right {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.hud-lynx-art {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  line-height: 1.08;
-  letter-spacing: 0;
-  user-select: none;
-  white-space: pre;
-}
-
-.hud-lynx-row {
-  display: block;
-}
-
-.hud-lynx-glow {
-  color: #d6dadf;
-  text-shadow: 0 0 8px rgba(214, 218, 223, 0.45);
-}
-
-.hud-summary {
+.tui-viewport {
+  position: relative;
   width: 100%;
-  max-width: 248px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 0.74rem;
-}
-
-.hud-session {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.hud-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.hud-line--sub {
-  font-size: 0.73rem;
-}
-
-.hud-title {
+  min-width: 0;
+  max-width: 100%;
+  contain: inline-size;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  outline: none;
+  background: #181c22;
+  cursor: default;
 }
 
-.hud-bar-text {
-  letter-spacing: -0.02em;
-  white-space: nowrap;
+.tui-viewport:focus-visible {
+  outline: none;
 }
 
-.hud-eta {
-  white-space: nowrap;
-  font-size: 0.74rem;
+.tui-screen {
+  margin: 0;
+  padding: 0;
+  display: block;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: clamp(9.5px, 1.24vw, 13px);
+  line-height: 1.38;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  white-space: pre;
+  color: #f6f8fb;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.hud-bar-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(214, 218, 223, 0.16);
-  font-size: 0.72rem;
+.tui-screen ::selection {
+  background: rgba(125, 211, 252, 0.3);
+  color: #ffffff;
 }
 
-.hud-white { color: #f6f8fb; }
-.hud-sec { color: #d6dadf; }
-.hud-ice { color: #a5e6ff; font-weight: 700; }
-.hud-ice-bar { color: #82dafc; }
-.hud-phase { color: #60cdfc; font-weight: 600; }
-.hud-green { color: #4ade80; font-weight: 600; }
-.hud-rose { color: #fda4af; font-weight: 600; }
-.hud-muted { color: #99a2ac; }
-.hud-track { color: #596068; }
+.tui-probe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: pre;
+  top: 0;
+  left: 0;
+}
 
-@media (max-width: 820px) {
-  .hud-cockpit {
-    grid-template-columns: 1fr;
-    gap: 16px;
+.tui-row {
+  display: block;
+  width: 100%;
+  min-height: 1.38em;
+  overflow: hidden;
+}
+
+.tui-b {
+  font-weight: 700;
+}
+
+.tui-glyph {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+  vertical-align: baseline;
+  line-height: inherit;
+  user-select: none;
+}
+
+.tui-glyph--glow {
+  text-shadow: 0 0 8px rgba(220, 224, 230, 0.45);
+}
+
+.tui-hit {
+  cursor: pointer;
+}
+
+.tui-hit:hover {
+  filter: brightness(1.16);
+}
+
+.tui-cursor {
+  animation: tui-blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes tui-blink {
+  0%, 54% { opacity: 1; }
+  55%, 100% { opacity: 0.14; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tui-cursor {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .hud-chrome {
+    grid-template-columns: auto 1fr;
+    padding: 8px 10px;
+    gap: 6px;
   }
 
-  .hud-cockpit__right {
-    border-top: 1px solid rgba(214, 218, 223, 0.14);
-    padding-top: 14px;
+  .hud-chrome__dots {
+    display: none;
+  }
+
+  .hud-chrome__title {
+    text-align: left;
+    font-size: 0.66rem;
+  }
+
+  .hud-chrome__meta {
+    font-size: 0.62rem;
+    gap: 5px;
+  }
+
+  .tui-screen {
+    font-size: clamp(8.5px, 2.35vw, 11px);
+    line-height: 1.34;
   }
 }
 
@@ -2279,99 +2301,7 @@ code {
   gap: 8px;
   flex-wrap: wrap;
 }
-.hud-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 8px;
-}
-.hud-tab-btn {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(153, 162, 172, 0.28);
-  color: #99a2ac;
-  font-family: inherit;
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
-}
-.hud-tab-btn:hover {
-  color: #e6f6ff;
-  border-color: rgba(125, 211, 252, 0.55);
-}
-.hud-tab-btn.is-active {
-  color: #a5e6ff;
-  border-color: rgba(96, 205, 252, 0.75);
-  background: rgba(96, 205, 252, 0.14);
-  font-weight: 700;
-}
-.hud-session--interactive,
-.hud-list-row,
-.hud-model-row {
-  cursor: pointer;
-  padding: 6px 8px;
-  border-radius: 7px;
-  border: 1px solid transparent;
-  transition: background 140ms ease, border-color 140ms ease;
-}
-.hud-session--interactive:hover,
-.hud-list-row:hover,
-.hud-model-row:hover {
-  background: rgba(165, 230, 255, 0.05);
-}
-.hud-session--interactive.is-selected,
-.hud-list-row.is-selected,
-.hud-model-row.is-selected {
-  background: rgba(96, 205, 252, 0.09);
-  border-color: rgba(96, 205, 252, 0.35);
-}
-.hud-inspector {
-  margin-top: 6px;
-  padding: 6px 8px;
-  border-left: 2px solid #60cdfc;
-  background: rgba(15, 23, 34, 0.55);
-  font-size: 11px;
-  line-height: 1.5;
-  border-radius: 0 5px 5px 0;
-}
-.hud-section-kicker {
-  color: #99a2ac;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  margin-bottom: 8px;
-}
-.hud-list-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
-  font-size: 12px;
-}
-.hud-model-row {
-  margin-bottom: 8px;
-}
-.hud-detail-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px;
-  border-radius: 8px;
-  background: rgba(15, 23, 34, 0.62);
-  border: 1px solid rgba(125, 211, 252, 0.25);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.hud-cmd-chip {
-  margin-top: 6px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.38);
-  border: 1px solid rgba(153, 162, 172, 0.25);
-  color: #a5e6ff;
-  font-size: 11px;
-  word-break: break-all;
-}
+/* Legacy fake-HUD web-widget styles removed; true character-cell TUI uses .tui-* above */
 
 /* ==========================================================================
    Monumental Benchmarks & Model Download Chooser (Dedicated Peak Section)

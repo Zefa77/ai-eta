@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=25" />
+  <link rel="stylesheet" href="styles.css?v=28" />
 </head>
 <body>
   <!-- Floating Glass Pill Navigation -->
@@ -760,16 +760,26 @@
               <h3 class="bento-title">Live Multi-Agent Terminal</h3>
               <span class="live-chip"><span class="live-dot"></span> All done by <strong id="mock-all-done-time" class="tabular-nums">8:44 PM</strong></span>
             </div>
-            <span class="bento-tag">INTERACTIVE TUI · CLICK TABS TO TRY</span>
+            <span class="bento-tag">REAL ANSI TUI · KEYBOARD + CLICK</span>
           </div>
 
-          <div id="preview-hud-panel" class="hud-shell">
+          <div id="preview-hud-panel" class="hud-shell tui-emulator">
             <div class="hud-chrome" aria-hidden="true">
               <span class="hud-chrome__dots"><i></i><i></i><i></i></span>
-              <span class="hud-chrome__title">lynxpace</span>
-              <span class="hud-chrome__spacer"></span>
+              <span class="hud-chrome__title" id="tui-chrome-title">lynxpace — live</span>
+              <span class="hud-chrome__meta">
+                <span id="tui-dimensions" class="tabular-nums">108×26</span>
+                <span class="hud-chrome__sep">·</span>
+                <span id="tui-focus-pill" class="hud-chrome__state">CLICK FOR KEYS</span>
+              </span>
             </div>
-            <div id="mock-hud-pre"></div>
+            <div
+              id="mock-hud-pre"
+              class="tui-viewport"
+              tabindex="0"
+              role="application"
+              aria-label="Interactive Lynxpace Terminal UI. Press 1, 2, or 3 for tabs, arrow keys to select, Enter to inspect or install, D to download model, M to mute, Q to quit."
+            ></div>
           </div>
         </article>
 
@@ -1019,6 +1029,7 @@
     </footer>
   </main>
 
-  <script src="app.js?v=19"></script>
+  <script src="tui-preview.js?v=3"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
