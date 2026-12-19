@@ -25,8 +25,8 @@
   ],
   "type": "module",
   "bin": {
-    "lynxpace": "./dist/cli.js",
-    "ai-eta": "./dist/cli.js"
+    "lynxpace": "dist/cli.js",
+    "ai-eta": "dist/cli.js"
   },
   "files": [
     "assets",
