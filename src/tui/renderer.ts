@@ -916,8 +916,19 @@ export function renderHudFrame(
         `${FG_SECONDARY}${truncatePlain('Start a prompt in Antigravity, Codex, Claude Code, Gemini CLI, or Cursor.', colWidth)}${RESET}`
       );
       leftRows.push('');
-      leftRows.push(`${FG_MUTED}Preview: ${FG_ICE_BRIGHT}npx github:Zefa77/lynxpace --demo${RESET}`);
-      leftRows.push(`${FG_MUTED}Models:  ${FG_ICE_BRIGHT}Press 3 to install lynxhorizon-1 lite (recommended)${RESET}`);
+      leftRows.push(`${FG_MUTED}Preview: ${FG_ICE_BRIGHT}lynxpace --demo${RESET}`);
+      const activeInstalled =
+        uiState?.models.find((m) => m.active && m.installed) ??
+        uiState?.models.find((m) => m.installed);
+      if (activeInstalled) {
+        leftRows.push(
+          `${FG_MUTED}Model:   ${FG_EMERALD}✓ ${activeInstalled.displayName} active${RESET} ${FG_MUTED}· Press 3 to switch${RESET}`
+        );
+      } else {
+        leftRows.push(
+          `${FG_MUTED}Models:  ${FG_ICE_BRIGHT}Press 3 to install lynxhorizon-1 lite (recommended)${RESET}`
+        );
+      }
       return leftRows;
     }
 
